@@ -3,10 +3,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { staffApi } from '../../lib/api';
 import type { ZiReportResponse } from '../../types/queue';
 
+function localIsoDate(dt: Date): string {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function isoDateDaysAgo(daysAgo: number): string {
   const dt = new Date();
   dt.setDate(dt.getDate() - daysAgo);
-  return dt.toISOString().slice(0, 10);
+  return localIsoDate(dt);
 }
 
 function firstDayOfMonthIso(): string {
@@ -22,6 +29,9 @@ export function ZiEvidencePanel() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadReport = useCallback(async (start: string, end: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end)) {
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
     try {
