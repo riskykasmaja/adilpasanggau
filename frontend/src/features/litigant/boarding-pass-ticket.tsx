@@ -94,10 +94,10 @@ export function BoardingPassTicket({
 
         <div className="mt-3 flex items-end justify-between gap-3">
           <div className="flex shrink-0 items-baseline gap-2">
-            <span className="font-editorial tabular-nums text-[90px] font-normal leading-[0.86] tracking-[-0.04em] text-[#12231d]">
+            <span className="tabular-nums text-[82px] font-semibold leading-[0.88] tracking-[-0.05em] text-[#111312]">
               {queueText}
             </span>
-            <span className="whitespace-nowrap font-mono text-[13px] text-[#6e6960]">
+            <span className="whitespace-nowrap font-mono text-[13px] text-[#676b69]">
               / {String(entry.total_room_active).padStart(2, '0')}
             </span>
           </div>

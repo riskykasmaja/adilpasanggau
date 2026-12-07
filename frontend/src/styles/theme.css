@@ -10,18 +10,18 @@
   --pa-gold-text: #866224;
   --pa-gold: #a47b34;
   --pa-gold-bright: #d4b475;
-  --pa-stone: #ece7dd;
-  --pa-canvas: #f7f4ee;
+  --pa-stone: #eceae5;
+  --pa-canvas: #fafafa;
   --pa-paper: #ffffff;
   --pa-surface: #ffffff;
-  --pa-surface-soft: #eee9df;
+  --pa-surface-soft: #f2f3f2;
   --pa-input-bg: #ffffff;
-  --pa-highlight: #f0ece3;
-  --pa-border: #e3ddd1;
-  --pa-ink: #1e1d1a;
-  --pa-ink-muted: #6e6960;
-  --pa-danger: #a61c1c;
-  --pa-danger-bg: #fdf2f2;
+  --pa-highlight: #f4f5f4;
+  --pa-border: #e5e7e6;
+  --pa-ink: #111312;
+  --pa-ink-muted: #676b69;
+  --pa-danger: #b42318;
+  --pa-danger-bg: #fef3f2;
   --pa-ok: #166534;
   --pa-ok-bg: #edf7f0;
 }
@@ -39,11 +39,6 @@
     overflow-x: hidden;
   }
 
-  .font-editorial {
-    font-family: 'Newsreader', Georgia, Cambria, serif;
-    font-optical-sizing: auto;
-  }
-
   .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -59,63 +54,55 @@
   border-radius: 12px;
 }
 
-/* Input tonal lembut ala aplikasi flagship modern (Airbnb / Apple / Wise) */
-.pa-soft-field {
+/* Input kontras tinggi gaya native iOS / Stripe / Airbnb di dalam bottom sheet */
+.pa-sheet-input {
   width: 100%;
-  background-color: rgba(235, 229, 218, 0.72);
-  border: 1px solid transparent;
-  border-radius: 14px;
-  padding: 0.86rem 1rem;
-  color: var(--pa-ink);
-  font-size: 0.98rem;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.pa-soft-field::placeholder {
-  color: #9e988c;
-}
-
-.pa-soft-field:focus {
-  outline: none;
   background-color: #ffffff;
-  border-color: rgba(18, 35, 29, 0.24);
-  box-shadow: 0 6px 20px -10px rgba(18, 35, 29, 0.16);
+  border: 1px solid #d7dad9;
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  color: #111312;
+  font-size: 1rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.pa-sheet-input::placeholder {
+  color: #9ca19f;
+}
+
+.pa-sheet-input:focus {
+  outline: none;
+  border-color: #12231d;
+  box-shadow: 0 0 0 3px rgba(18, 35, 29, 0.1);
 }
 
 .pa-btn-primary {
   background-color: #12231d;
-  color: #faf8f3;
+  color: #faf9f6;
   border: 1px solid #12231d;
   border-radius: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  box-shadow: 0 10px 22px -12px rgba(18, 35, 29, 0.45);
   transition:
     background-color 150ms ease,
-    box-shadow 150ms ease,
     opacity 150ms ease;
 }
 
 .pa-btn-primary:hover:not(:disabled) {
   background-color: #1b332a;
-  box-shadow: 0 12px 26px -12px rgba(18, 35, 29, 0.55);
 }
 
 .pa-btn-primary:disabled {
-  background-color: #2f3b36;
-  border-color: #2f3b36;
-  opacity: 0.52;
-  box-shadow: none;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .pa-btn-secondary {
-  background-color: rgba(235, 229, 218, 0.65);
-  color: #1e1d1a;
-  border: 1px solid transparent;
+  background-color: #f3f4f3;
+  color: #111312;
+  border: 1px solid #e5e7e6;
   border-radius: 13px;
   font-weight: 600;
   transition:
@@ -124,8 +111,8 @@
 }
 
 .pa-btn-secondary:hover:not(:disabled) {
-  background-color: #e7e1d5;
-  border-color: rgba(18, 35, 29, 0.14);
+  background-color: #eaedeb;
+  border-color: #d2d6d4;
 }
 
 .pa-input {

@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, CheckCircle2, Compass } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
@@ -6,21 +6,22 @@ import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
 import { BoardingPassTicket } from './boarding-pass-ticket';
 import { QrScannerModal } from './qr-scanner-modal';
+import { RegistrationSheet } from './registration-sheet';
 import { SatisfactionSurveyModal, SurveyStatusChip } from './satisfaction-survey-card';
 
 interface LitigantPortalProps {
   onOpenLegal: () => void;
 }
 
-function AdilMark({ floating = false }: { floating?: boolean }) {
+function AdilMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
   return (
     <img
       src="/brand/adil-mark.svg"
       alt="Logo ADIL"
       className={
-        floating
-          ? 'h-14 w-14 shrink-0 rounded-[16px] ring-4 ring-[#f7f4ee] shadow-[0_10px_24px_-8px_rgba(18,35,29,0.34)]'
-          : 'h-9 w-9 shrink-0 rounded-[10px]'
+        size === 'sm'
+          ? 'h-8 w-8 shrink-0 rounded-[9px]'
+          : 'h-9 w-9 shrink-0 rounded-[10px] ring-1 ring-white/20'
       }
     />
   );
@@ -38,6 +39,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [nama, setNama] = useState('');
   const [nik, setNik] = useState('');
   const [gpsConsent, setGpsConsent] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [autoTrack, setAutoTrack] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
@@ -60,6 +62,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     try {
       const res = await queueApi.getStatus();
       setEntry(res.entry);
+      setSheetOpen(false);
       if (res.entry !== null) {
         void loadRoomBoard(res.entry.ruangan_id);
       }
@@ -227,6 +230,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         setStoredQueueToken(res.session_token);
       }
       setEntry(res.entry);
+      setSheetOpen(false);
       if (res.entry !== null) {
         void loadRoomBoard(res.entry.ruangan_id);
       }
@@ -333,304 +337,242 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     );
   }
 
-  return (
-    <div className="min-h-screen w-full bg-[var(--pa-canvas)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-[var(--pa-canvas)]">
-        {entry === null ? (
-          <>
-            {/* Fasad 3/4 PA Sanggau utuh tanpa fog putih dan tanpa teks di atas foto */}
-            <header className="relative h-60 w-full overflow-hidden bg-[#12231d] sm:h-72">
-              <motion.img
-                initial={{ scale: 1.04, opacity: 0.92 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                src="/brand/hero-pa-sanggau-mobile.jpg"
-                alt="Fasad Gedung Pengadilan Agama Sanggau"
-                className="h-full w-full object-cover object-center"
-              />
-            </header>
+  if (entry === null) {
+    return (
+      <div className="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-[#0b120f] text-[#faf9f6]">
+        {/* Foto Fasad Asli 3/4 PA Sanggau menempati 68% atas layar lalu melarut mulus ke gelap (gaya Four Seasons) */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[68dvh] min-h-[430px] overflow-hidden">
+          <motion.img
+            initial={{ scale: 1.05, opacity: 0.9 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            src="/hero-atrium.jpg"
+            alt="Gedung Pengadilan Agama Sanggau"
+            className="h-full w-full object-cover object-[54%_38%]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(11,18,15,0) 0%, rgba(11,18,15,0.06) 40%, rgba(11,18,15,0.68) 76%, rgba(11,18,15,1) 100%)',
+            }}
+          />
+        </div>
 
-            {/* Lembar pargamen melengkung naik ala Aman / Airbnb / iOS native */}
-            <motion.main
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 -mt-7 flex-1 rounded-t-[28px] bg-[#f7f4ee] px-6 pb-8"
+        {/* Zona Bawah (Natural Thumb Zone): Identitas + Judul Tenang + 1 Tombol Utama + Footer Hukum */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 mx-auto flex w-full max-w-[540px] flex-col px-6 pb-6 pt-16"
+        >
+          <div className="flex items-center gap-3">
+            <AdilMark />
+            <div className="text-[12.5px] leading-snug">
+              <p className="font-semibold tracking-[0.04em] text-[#faf9f6]">ADIL</p>
+              <p className="text-[#c5c8c6]">Pengadilan Agama Sanggau</p>
+            </div>
+          </div>
+
+          <h1 className="mt-5 text-[34px] font-medium leading-[1.1] tracking-[-0.03em] text-[#faf9f6] sm:text-[38px]">
+            Antrean Dinamis
+            <span className="block font-normal text-[#b3b8b5]">&amp; Integrasi Lokasi</span>
+          </h1>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.985 }}
+            onClick={() => {
+              setErrorMsg(null);
+              setSheetOpen(true);
+            }}
+            className="mt-7 flex min-h-[54px] w-full items-center justify-between rounded-[14px] bg-[#faf9f6] px-5 py-3.5 text-[15px] font-semibold tracking-[-0.01em] text-[#0e1914] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)] transition-colors hover:bg-white"
+          >
+            <span>Ambil Nomor Antrean</span>
+            <ArrowRight className="h-4.5 w-4.5 text-[#12231d]" />
+          </motion.button>
+
+          <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#a2a8a5]">
+            <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
+            <p className="text-[11px] text-[#7c8380]">
+              Layanan {meta?.operating.open_time ?? '06:00'}–{meta?.operating.close_time ?? '14:00'}{' '}
+              WIB
+              {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
+            </p>
+          </div>
+
+          <footer className="mt-7 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-[10.5px] leading-relaxed text-[#8d9490] sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[#c8cdca]">&copy; 2026 Pengadilan Agama Sanggau</p>
+              <p>Ahmad Mufid Bisri &amp; Tim Inovasi Pengadilan Agama Sanggau</p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenLegal}
+              className="w-fit shrink-0 text-[11px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
             >
-              {/* Emblem squircle ADIL melayang pas di ambang foto & lembar */}
-              <div className="-mt-7 mb-4 flex items-end justify-between">
-                <AdilMark floating />
+              Hak Cipta &amp; Privasi
+            </button>
+          </footer>
+        </motion.div>
+
+        <RegistrationSheet
+          open={sheetOpen}
+          meta={meta}
+          nama={nama}
+          nik={nik}
+          gpsConsent={gpsConsent}
+          busy={busy}
+          errorMsg={errorMsg}
+          onNamaChange={setNama}
+          onNikChange={setNik}
+          onGpsConsentChange={setGpsConsent}
+          onSubmit={(e) => void handleRegister(e)}
+          onClose={() => setSheetOpen(false)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen w-full bg-[#fafafa]">
+      <div className="mx-auto flex min-h-screen w-full max-w-[540px] flex-col bg-[#fafafa]">
+        {/* Header Murni Pihak saat Tiket Aktif */}
+        <header className="flex items-center border-b border-[#e5e7e6] bg-white px-6 py-4">
+          <div className="flex items-center gap-3">
+            <AdilMark size="sm" />
+            <div>
+              <p className="text-[13.5px] font-semibold leading-none tracking-[0.02em] text-[#111312]">
+                ADIL
+              </p>
+              <p className="mt-1 text-[11px] text-[#676b69]">Pengadilan Agama Sanggau</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 space-y-6 px-6 pb-8 pt-6">
+          {errorMsg !== null && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-[12px] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{errorMsg}</p>
+            </div>
+          )}
+
+          {infoMsg !== null && (
+            <div
+              aria-live="polite"
+              className="flex items-start gap-2.5 rounded-[12px] bg-[#edf7f0] px-3.5 py-2.5 text-xs text-[#166534]"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{infoMsg}</p>
+            </div>
+          )}
+
+          <BoardingPassTicket
+            entry={entry}
+            busy={busy}
+            autoTrack={autoTrack}
+            onToggleAutoTrack={setAutoTrack}
+            onUpdateLocation={() => void handleUpdateLocation()}
+            onOpenQr={() => setQrOpen(true)}
+            onRequestAcc={() => void handleRequestAcc()}
+            onRefresh={() => void refreshStatus()}
+            onLeaveSession={() => void handleLeaveSession()}
+          />
+
+          {roomBoard !== null && (
+            <section className="mt-2 border-t border-[#e5e7e6] pt-6">
+              <div className="flex items-baseline justify-between pb-3">
+                <h2 className="text-[12.5px] font-semibold text-[#111312]">Antrean Berjalan</h2>
+                <span className="font-mono text-[11px] text-[#676b69]">
+                  {roomBoard.ruangan_nama}
+                </span>
               </div>
 
-              {/* Lockup identitas satu baris tenang + Judul editorial 2 baris Newsreader */}
-              <div className="space-y-1.5">
-                <p className="flex items-center gap-2 text-[12.5px] leading-none">
-                  <span className="font-semibold tracking-[0.04em] text-[#12231d]">ADIL</span>
-                  <span className="text-[#c5beb0]" aria-hidden="true">
-                    /
-                  </span>
-                  <span className="font-medium text-[#6e6960]">Pengadilan Agama Sanggau</span>
-                </p>
-
-                <h1 className="font-editorial text-[32px] font-normal leading-[1.12] tracking-[-0.02em] text-[#1e1d1a]">
-                  Antrean Dinamis
-                  <span className="block italic text-[#6e6960]">&amp; Integrasi Lokasi</span>
-                </h1>
-              </div>
-
-              {errorMsg !== null && (
-                <div
-                  role="alert"
-                  className="mt-5 flex items-start gap-2.5 rounded-[12px] bg-[#fdf2f2] px-3.5 py-3 text-xs text-[#a61c1c]"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{errorMsg}</p>
-                </div>
-              )}
-
-              {infoMsg !== null && (
-                <div
-                  aria-live="polite"
-                  className="mt-5 flex items-start gap-2.5 rounded-[12px] bg-[#edf7f0] px-3.5 py-3 text-xs text-[#166534]"
-                >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{infoMsg}</p>
-                </div>
-              )}
-
-              <form onSubmit={(e) => void handleRegister(e)} className="mt-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="litigant-nama"
-                    className="mb-1.5 block text-[12px] font-medium text-[#5f5a51]"
-                  >
-                    Nama
-                  </label>
-                  <input
-                    id="litigant-nama"
-                    type="text"
-                    value={nama}
-                    onChange={(e) => setNama(e.target.value)}
-                    className="pa-soft-field"
-                    autoComplete="name"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-baseline justify-between">
-                    <label
-                      htmlFor="litigant-nik"
-                      className="text-[12px] font-medium text-[#5f5a51]"
-                    >
-                      NIK
-                    </label>
-                    {nik.length > 0 && (
-                      <span
-                        className={`font-mono text-[11px] font-medium ${
-                          nik.length === 16 ? 'text-[#166534]' : 'text-[#6e6960]'
-                        }`}
-                      >
-                        {nik.length}/16
-                      </span>
-                    )}
-                  </div>
-                  <input
-                    id="litigant-nik"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={16}
-                    value={nik}
-                    onChange={(e) => setNik(e.target.value.replace(/[^0-9]/g, ''))}
-                    className="pa-soft-field font-mono tracking-[0.06em]"
-                    autoComplete="off"
-                    required
-                  />
-                </div>
-
-                <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[#6e6960]">
-                  <input
-                    type="checkbox"
-                    checked={gpsConsent}
-                    onChange={(e) => setGpsConsent(e.target.checked)}
-                    className="sr-only"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
-                      gpsConsent
-                        ? 'border-[#12231d] bg-[#12231d] text-[#faf8f3]'
-                        : 'border-[#c4bdb0] bg-transparent'
-                    }`}
-                  >
-                    {gpsConsent && <Check className="h-3 w-3 stroke-[2.5]" />}
-                  </span>
-                  <span>Aktifkan lokasi untuk verifikasi kehadiran di pengadilan.</span>
-                </label>
-
-                <motion.button
-                  type="submit"
-                  whileTap={{ scale: 0.985 }}
-                  disabled={busy || (meta !== null && !meta.operating.is_open)}
-                  className="pa-btn-primary mt-1 flex min-h-[52px] w-full items-center justify-center gap-2 px-5 py-3 text-[14.5px]"
-                >
-                  <Compass className="h-4 w-4 text-[#d4b475]" />
-                  {busy ? 'Memverifikasi...' : 'Ambil Nomor Antrean'}
-                </motion.button>
-              </form>
-
-              <div className="mt-5 space-y-1 text-[11.5px] leading-relaxed text-[#6e6960]">
-                <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
-                <p className="text-[11px] text-[#928c80]">
-                  Layanan antrean {meta?.operating.open_time ?? '06:00'}–
-                  {meta?.operating.close_time ?? '14:00'} WIB
-                  {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
-                </p>
-              </div>
-            </motion.main>
-          </>
-        ) : (
-          <>
-            {/* Header Murni Pihak saat Tiket Aktif */}
-            <header className="flex items-center border-b border-[#e3ddd1] px-6 py-4">
-              <div className="flex items-center gap-3">
-                <AdilMark />
-                <div>
-                  <p className="text-[13.5px] font-semibold leading-none tracking-[0.02em] text-[#12231d]">
-                    ADIL
-                  </p>
-                  <p className="mt-1 text-[11px] text-[#6e6960]">Pengadilan Agama Sanggau</p>
-                </div>
-              </div>
-            </header>
-
-            <main className="flex-1 space-y-6 px-6 pb-8 pt-6">
-              {errorMsg !== null && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{errorMsg}</p>
-                </div>
-              )}
-
-              {infoMsg !== null && (
-                <div
-                  aria-live="polite"
-                  className="flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#f1f8f3] px-3.5 py-2.5 text-xs text-[#166534]"
-                >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>{infoMsg}</p>
-                </div>
-              )}
-
-              <BoardingPassTicket
-                entry={entry}
-                busy={busy}
-                autoTrack={autoTrack}
-                onToggleAutoTrack={setAutoTrack}
-                onUpdateLocation={() => void handleUpdateLocation()}
-                onOpenQr={() => setQrOpen(true)}
-                onRequestAcc={() => void handleRequestAcc()}
-                onRefresh={() => void refreshStatus()}
-                onLeaveSession={() => void handleLeaveSession()}
-              />
-
-              {roomBoard !== null && (
-                <section className="pa-animate-enter mt-2 border-t border-[#e2ded4] pt-6">
-                  <div className="flex items-baseline justify-between pb-3">
-                    <h2 className="text-[12px] font-medium text-[#141311]">Antrean Berjalan</h2>
-                    <span className="font-mono text-[11px] text-[var(--pa-ink-muted)]">
-                      {roomBoard.ruangan_nama}
-                    </span>
-                  </div>
-
-                  {(() => {
-                    const arrivedAll = [
-                      ...(roomBoard.in_session !== null ? [roomBoard.in_session] : []),
-                      ...roomBoard.arrived,
-                    ];
-                    const combined = [
-                      ...arrivedAll.map((item) => ({ ...item, tier: 'HADIR' as const })),
-                      ...roomBoard.pre_queue.map((item) => ({ ...item, tier: 'OTW' as const })),
-                    ];
-                    return (
-                      <ul className="divide-y divide-[#e8e4da] border-t border-[#e8e4da] text-[13px]">
-                        {combined.map((row, idx) => {
-                          const isSelf = row.id === entry.id;
-                          return (
-                            <li
-                              key={row.id}
-                              className={`flex items-center justify-between gap-3 py-3 ${
-                                isSelf ? 'border-l-2 border-[#141311] pl-3' : ''
+              {(() => {
+                const arrivedAll = [
+                  ...(roomBoard.in_session !== null ? [roomBoard.in_session] : []),
+                  ...roomBoard.arrived,
+                ];
+                const combined = [
+                  ...arrivedAll.map((item) => ({ ...item, tier: 'HADIR' as const })),
+                  ...roomBoard.pre_queue.map((item) => ({ ...item, tier: 'OTW' as const })),
+                ];
+                return (
+                  <ul className="divide-y divide-[#eceeed] border-t border-[#eceeed] text-[13px]">
+                    {combined.map((row, idx) => {
+                      const isSelf = row.id === entry.id;
+                      return (
+                        <li
+                          key={row.id}
+                          className={`flex items-center justify-between gap-3 py-3 ${
+                            isSelf ? 'border-l-2 border-[#12231d] pl-3' : ''
+                          }`}
+                        >
+                          <div className="flex items-baseline gap-3.5">
+                            <span
+                              className={`tabular-nums w-6 font-mono text-[13px] ${
+                                isSelf ? 'font-semibold text-[#12231d]' : 'text-[#676b69]'
                               }`}
                             >
-                              <div className="flex items-baseline gap-3.5">
-                                <span
-                                  className={`tabular-nums w-6 font-mono text-[13px] ${
-                                    isSelf
-                                      ? 'font-semibold text-[#141311]'
-                                      : 'text-[var(--pa-ink-muted)]'
-                                  }`}
-                                >
-                                  {String(idx + 1).padStart(2, '0')}
-                                </span>
-                                <div>
-                                  <p className="font-medium text-[#141311]">
-                                    {row.nomor_perkara}
-                                    {isSelf && (
-                                      <span className="ml-2 text-[11px] font-normal text-[#855e24]">
-                                        &middot; Anda
-                                      </span>
-                                    )}
-                                  </p>
-                                  <p className="text-[12px] text-[var(--pa-ink-muted)]">
-                                    {row.pihak_nama_masked}
-                                  </p>
-                                </div>
-                              </div>
-                              <span
-                                className={`tabular-nums text-[12px] ${
-                                  row.tier === 'HADIR'
-                                    ? 'font-medium text-[#166534]'
-                                    : 'font-mono text-[var(--pa-ink-muted)]'
-                                }`}
-                              >
-                                {row.tier === 'HADIR'
-                                  ? 'Hadir'
-                                  : `${row.distance_km.toFixed(1)} km`}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    );
-                  })()}
-                </section>
-              )}
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div>
+                              <p className="font-medium text-[#111312]">
+                                {row.nomor_perkara}
+                                {isSelf && (
+                                  <span className="ml-2 text-[11px] font-semibold text-[#866224]">
+                                    &middot; Anda
+                                  </span>
+                                )}
+                              </p>
+                              <p className="text-[12px] text-[#676b69]">
+                                {row.pihak_nama_masked}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`tabular-nums text-[12px] ${
+                              row.tier === 'HADIR'
+                                ? 'font-semibold text-[#166534]'
+                                : 'font-mono text-[#676b69]'
+                            }`}
+                          >
+                            {row.tier === 'HADIR'
+                              ? 'Hadir'
+                              : `${row.distance_km.toFixed(1)} km`}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                );
+              })()}
+            </section>
+          )}
 
-              {(entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') && (
-                <SurveyStatusChip
-                  rating={entry.survey_rating}
-                  onOpenPopup={() => setSurveyOpen(true)}
-                />
-              )}
-            </main>
-          </>
-        )}
+          {(entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') && (
+            <SurveyStatusChip
+              rating={entry.survey_rating}
+              onOpenPopup={() => setSurveyOpen(true)}
+            />
+          )}
+        </main>
 
-        <footer className="flex flex-col gap-2 border-t border-[#e2ded4] px-6 py-4 text-[11px] leading-relaxed text-[var(--pa-ink-muted)] sm:flex-row sm:items-end sm:justify-between">
+        <footer className="flex flex-col gap-2 border-t border-[#e5e7e6] px-6 py-4 text-[11px] leading-relaxed text-[#676b69] sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[#2c2925]">&copy; 2026 Pengadilan Agama Sanggau</p>
-            <p className="text-[10.5px] text-[#7a7468]">
+            <p className="text-[#111312]">&copy; 2026 Pengadilan Agama Sanggau</p>
+            <p className="text-[10.5px]">
               Ahmad Mufid Bisri &amp; Tim Inovasi Pengadilan Agama Sanggau
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenLegal}
-            className="w-fit shrink-0 py-0.5 text-[11px] text-[#2c2925] underline underline-offset-4"
+            className="w-fit shrink-0 py-0.5 text-[11px] text-[#111312] underline underline-offset-4"
           >
             Hak Cipta &amp; Privasi
           </button>
@@ -648,9 +590,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         open={surveyOpen}
         onSubmitted={(rating) => {
           setSurveyOpen(false);
-          if (entry !== null) {
-            setEntry({ ...entry, survey_rating: rating });
-          }
+          setEntry({ ...entry, survey_rating: rating });
           setInfoMsg(`Terima kasih — penilaian bintang ${rating}/5 Anda tercatat.`);
         }}
         onClose={() => setSurveyOpen(false)}

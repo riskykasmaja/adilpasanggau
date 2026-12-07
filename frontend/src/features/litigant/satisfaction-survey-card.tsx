@@ -65,22 +65,22 @@ export function SatisfactionSurveyModal({
         initial={{ opacity: 0, y: 28, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[420px] overflow-hidden rounded-t-[26px] bg-[#f7f4ee] shadow-[0_24px_60px_-16px_rgba(18,35,29,0.35)] sm:rounded-[22px]"
+        className="w-full max-w-[420px] overflow-hidden rounded-t-[26px] bg-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.4)] sm:rounded-[22px]"
       >
         <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
-          <span className="h-1 w-10 rounded-full bg-[#d6cfc2]" />
+          <span className="h-1 w-10 rounded-full bg-[#e2e2e6]" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 border-b border-[#e5dfd3] px-6 pb-4 pt-4 sm:pt-5">
+        <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-6 pb-4 pt-4 sm:pt-5">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#166534]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Kehadiran Terkonfirmasi
             </p>
-            <h2 className="font-editorial mt-1 text-[24px] font-normal leading-tight text-[#1e1d1a]">
-              Beri penilaian <span className="italic text-[#6e6960]">layanan</span>
+            <h2 className="mt-1 text-[21px] font-semibold leading-tight tracking-[-0.025em] text-[#111312]">
+              Beri penilaian layanan
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#6e6960]">Masukan Anda bersifat anonim.</p>
+            <p className="mt-0.5 text-[12.5px] text-[#676b69]">Masukan Anda bersifat anonim.</p>
           </div>
           <button
             type="button"
@@ -154,7 +154,7 @@ export function SatisfactionSurveyModal({
               maxLength={400}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="pa-soft-field text-[13.5px]"
+              className="pa-sheet-input text-[13.5px]"
             />
           </div>
 
