@@ -57,6 +57,7 @@ Hak Cipta © 2026 Pengadilan Agama Sanggau • Pencipta (Hak Moral): **Ahmad Muf
 
 ## Kepatuhan Keamanan & Hak Cipta
 
+- Panduan instalasi & hosting cPanel lengkap: [INSTALL.md](INSTALL.md)
 - Rujukan keamanan & UU PDP: [SECURITY.md](SECURITY.md)
 - Standar penulisan kode: [CODING_STANDARDS.md](CODING_STANDARDS.md)
 - Hak Cipta & izin replikasi satker MA RI: [LICENSE](LICENSE)

@@ -30,6 +30,7 @@ final class GithubUpdaterService
         'database',
         'scripts',
         'VERSION',
+        'INSTALL.md',
         'LICENSE',
         'SECURITY.md',
         'README.md',
