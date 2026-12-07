@@ -55,29 +55,29 @@ export function SatisfactionSurveyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#070d1a]/70 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Survei Kepuasan Layanan Sidang"
     >
-      <div className="w-full max-w-[430px] overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[24px]">
-        <div className="pa-heritage-bg flex items-start justify-between gap-3 px-6 pb-5 pt-5 text-white">
+      <div className="w-full max-w-[420px] overflow-hidden rounded-t-[20px] border border-[#dfddd5] bg-white shadow-2xl sm:rounded-[16px]">
+        <div className="flex items-start justify-between gap-3 border-b border-[#efede6] px-6 pb-4 pt-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#052e16] px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-[#4ade80]">
-              <CheckCircle2 className="h-3 w-3" />
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#15803d]">
+              <CheckCircle2 className="h-3.5 w-3.5" />
               Kehadiran Terkonfirmasi
-            </span>
-            <h2 className="mt-2 text-lg font-bold leading-snug text-white">
-              Bagaimana Pengalaman Check-In Anda?
+            </p>
+            <h2 className="mt-1 text-lg font-bold tracking-[-0.02em] text-[#111110]">
+              Nilai pengalaman check-in Anda
             </h2>
-            <p className="mt-0.5 text-xs text-[#cbd5e1]">
-              Penilaian anonim Anda membantu peningkatan pelayanan Pengadilan Agama Sanggau.
+            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+              Penilaian anonim untuk peningkatan mutu layanan PA Sanggau.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-white/10 p-1.5 text-white/80 hover:bg-white/20"
+            className="rounded-[8px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[#f4f3ee]"
             aria-label="Tutup survei kepuasan"
           >
             <X className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function SatisfactionSurveyModal({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 px-6 pb-6 pt-5">
           {errorMsg !== null && (
-            <div className="rounded-xl border border-[var(--pa-danger)]/40 bg-[var(--pa-danger-bg)] p-3 text-xs text-[var(--pa-danger)]">
+            <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]">
               {errorMsg}
             </div>
           )}
@@ -107,31 +107,31 @@ export function SatisfactionSurveyModal({
                   onMouseEnter={() => setHovered(star)}
                   onMouseLeave={() => setHovered(0)}
                   onClick={() => setSelected(star)}
-                  className="rounded-xl p-1.5 transition-transform hover:scale-110 focus:outline-2 focus:outline-[var(--pa-emerald)]"
+                  className="rounded-[8px] p-1.5 transition-transform hover:scale-110"
                 >
                   <Star
-                    className={`h-10 w-10 transition-colors ${
+                    className={`h-9 w-9 transition-colors ${
                       star <= displayStar
-                        ? 'fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]'
-                        : 'text-[#cfd6e0]'
+                        ? 'fill-[#d97706] text-[#b45309]'
+                        : 'text-[#d5d2c8]'
                     }`}
                   />
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs font-bold text-[var(--pa-emerald-deep)]">
+            <p className="mt-2 text-xs font-semibold text-[#111110]">
               {displayStar > 0
                 ? `${displayStar}/5 — ${STAR_LABELS[displayStar]}`
-                : 'Ketuk bintang 1 hingga 5'}
+                : 'Pilih bintang 1 hingga 5'}
             </p>
           </div>
 
           <div>
             <label
               htmlFor="survey-popup-comment"
-              className="mb-1.5 block text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--pa-ink-muted)]"
+              className="mb-1.5 block text-xs font-semibold text-[#111110]"
             >
-              Saran Singkat (Opsional)
+              Saran singkat (opsional)
             </label>
             <textarea
               id="survey-popup-comment"
@@ -140,7 +140,7 @@ export function SatisfactionSurveyModal({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Contoh: Sangat praktis, langsung dapat urutan saat tiba."
-              className="pa-input-tactile text-sm"
+              className="pa-input text-sm"
             />
           </div>
 
@@ -148,16 +148,16 @@ export function SatisfactionSurveyModal({
             <button
               type="submit"
               disabled={submitting || selected < 1}
-              className="pa-btn-pill min-h-[50px] w-full px-5 py-3 text-sm"
+              className="pa-btn-primary min-h-[48px] w-full px-5 py-3 text-sm"
             >
-              {submitting ? 'Mengirim Penilaian...' : 'Kirim Penilaian'}
+              {submitting ? 'Mengirim...' : 'Kirim Penilaian'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] w-full text-xs font-medium text-[var(--pa-ink-muted)] hover:text-[var(--pa-ink)]"
+              className="min-h-[38px] w-full text-xs font-medium text-[var(--pa-ink-muted)] hover:text-[#111110]"
             >
-              Nanti Saja
+              Nanti saja
             </button>
           </div>
         </form>

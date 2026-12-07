@@ -110,27 +110,27 @@ export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
     board !== null ? Math.max(0, Math.min(100, (countdown / board.qr.step_seconds) * 100)) : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#070d1a] text-white">
-      {/* Header FIDS Midnight Navy — anti silau di layar TV ruang tunggu */}
-      <header className="pa-heritage-bg border-b-2 border-[var(--pa-gold-bright)] px-6 py-4">
+    <div className="flex min-h-screen flex-col bg-[#0e0f11] text-white">
+      {/* Header FIDS Matte Charcoal ala Bandara Zurich / SBB */}
+      <header className="border-b border-[#26292e] bg-[#141619] px-6 py-4">
         <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border-2 border-[var(--pa-gold-bright)] bg-[#070d1a]">
-              <Scale className="h-7 w-7 text-[var(--pa-gold-bright)]" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[#32363d] bg-[#0e0f11]">
+              <Scale className="h-6 w-6 text-[#f59e0b]" />
             </span>
             <div>
-              <h1 className="font-institutional text-xl font-bold leading-tight text-white sm:text-2xl">
-                ADIL — Papan Informasi Antrean Sidang
+              <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-2xl">
+                ADIL — Daftar Antrean Sidang
               </h1>
-              <p className="text-xs text-[#b8c4d9] sm:text-sm">
-                {board?.satker ?? 'Pengadilan Agama Sanggau'} • Tanggal Sidang:{' '}
-                <strong className="text-white">{board?.sidang_date ?? '-'}</strong> • Masking UU PDP
+              <p className="text-xs text-[#9ca3af] sm:text-sm">
+                {board?.satker ?? 'Pengadilan Agama Sanggau'} •{' '}
+                <strong className="text-white">{board?.sidang_date ?? '-'}</strong>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="tabular-nums rounded-[10px] border border-[var(--pa-gold-bright)] bg-[#070d1a] px-4 py-2 text-2xl font-extrabold tracking-wider text-[var(--pa-gold-bright)]">
+            <span className="tabular-nums rounded-[8px] border border-[#32363d] bg-[#0e0f11] px-4 py-2 font-mono text-2xl font-bold tracking-wider text-[#f59e0b]">
               {board?.server_time ? `${board.server_time.slice(11, 19)} WIB` : '--:--:-- WIB'}
             </span>
             <button
@@ -193,55 +193,53 @@ export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
                   return (
                     <article
                       key={room.ruangan_id}
-                      className="overflow-hidden rounded-2xl border border-[#1e3154] bg-[#0f1a2e]"
+                      className="overflow-hidden rounded-[12px] border border-[#26292e] bg-[#16181c]"
                     >
-                      <header className="flex items-center justify-between border-b border-[#1e3154] bg-[#162644] px-5 py-3.5">
+                      <header className="flex items-center justify-between border-b border-[#26292e] bg-[#1c1f24] px-5 py-3.5">
                         <h2 className="text-lg font-bold text-white">{room.ruangan_nama}</h2>
-                        <span className="rounded-full bg-black/30 px-3 py-0.5 text-xs font-semibold text-[#cbd5e1]">
-                          Aktif: {arrivedList.length + room.pre_queue.length}
+                        <span className="font-mono text-xs text-[#9ca3af]">
+                          {arrivedList.length + room.pre_queue.length} aktif
                         </span>
                       </header>
 
                       <div className="p-5">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#4ade80]">
-                          Sudah Sah Tiba di Pengadilan ({arrivedList.length})
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#4ade80]">
+                          Sudah Sah Tiba ({arrivedList.length})
                         </p>
                         {arrivedList.length === 0 ? (
-                          <p className="mt-1.5 text-sm text-[#8595b0]">
+                          <p className="mt-1.5 text-sm text-[#6b7280]">
                             Belum ada pihak check-in di ruang tunggu.
                           </p>
                         ) : (
-                          <ul className="mt-2.5 divide-y divide-[#1e3154]">
+                          <ul className="mt-2.5 divide-y divide-[#26292e]">
                             {arrivedList.slice(0, 8).map((item, idx) => (
                               <li
                                 key={item.id}
                                 className="flex items-center justify-between py-2.5 text-base"
                               >
                                 <div className="flex items-center gap-3">
-                                  <span className="tabular-nums inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--pa-gold-bright)] text-sm font-extrabold text-[#070d1a]">
-                                    #{idx + 1}
+                                  <span className="tabular-nums inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#f59e0b] font-mono text-sm font-extrabold text-[#0e0f11]">
+                                    {String(idx + 1).padStart(2, '0')}
                                   </span>
                                   <div>
-                                    <p className="font-bold text-white">{item.nomor_perkara}</p>
-                                    <p className="text-xs text-[#b8c4d9]">
+                                    <p className="font-semibold text-white">{item.nomor_perkara}</p>
+                                    <p className="text-xs text-[#9ca3af]">
                                       {item.pihak_nama_masked}
                                     </p>
                                   </div>
                                 </div>
-                                <span className="rounded-full border border-[#4ade80]/35 bg-[#052e16] px-2.5 py-0.5 text-xs font-bold text-[#4ade80]">
-                                  Hadir
-                                </span>
+                                <span className="text-xs font-semibold text-[#4ade80]">Hadir</span>
                               </li>
                             ))}
                           </ul>
                         )}
 
-                        <div className="mt-4 border-t border-[#1e3154] pt-3.5">
-                          <p className="text-xs font-bold uppercase tracking-wider text-[#fbbf24]">
-                            Dalam Perjalanan / OTW ({room.pre_queue.length})
+                        <div className="mt-4 border-t border-[#26292e] pt-3.5">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#fbbf24]">
+                            Dalam Perjalanan ({room.pre_queue.length})
                           </p>
                           {room.pre_queue.length === 0 ? (
-                            <p className="mt-1 text-xs text-[#8595b0]">
+                            <p className="mt-1 text-xs text-[#6b7280]">
                               Tidak ada pihak dalam perjalanan.
                             </p>
                           ) : (
@@ -249,15 +247,15 @@ export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
                               {room.pre_queue.slice(0, 6).map((item, idx) => (
                                 <li
                                   key={item.id}
-                                  className="flex items-center justify-between text-sm text-[#cbd5e1]"
+                                  className="flex items-center justify-between text-sm text-[#d1d5db]"
                                 >
                                   <span>
-                                    <strong className="tabular-nums text-white">
-                                      #{arrivedList.length + idx + 1}
+                                    <strong className="tabular-nums font-mono text-white">
+                                      {String(arrivedList.length + idx + 1).padStart(2, '0')}
                                     </strong>{' '}
                                     {item.nomor_perkara} ({item.pihak_nama_masked})
                                   </span>
-                                  <span className="inline-flex items-center gap-1 tabular-nums font-bold text-[#fbbf24]">
+                                  <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-[#fbbf24]">
                                     <MapPin className="h-3.5 w-3.5" />
                                     {item.distance_km.toFixed(1)} km
                                   </span>

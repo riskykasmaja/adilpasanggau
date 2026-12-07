@@ -44,10 +44,10 @@ export function App() {
   // Mode Kiosk TV FIDS murni untuk /display
   if (route === '/display') {
     return (
-      <div className="flex min-h-screen flex-col bg-[#041c13] text-white">
+      <div className="flex min-h-screen flex-col bg-[#0e0f11] text-white">
         <Suspense
           fallback={
-            <div className="mx-auto max-w-4xl px-4 py-12 text-center text-base text-[#b9d9ca]">
+            <div className="mx-auto max-w-4xl px-4 py-12 text-center text-base text-[#9ca3af]">
               Memuat papan ruang tunggu TV...
             </div>
           }
