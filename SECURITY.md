@@ -2,9 +2,10 @@
 
 Dokumen ini menetapkan kontrol keamanan permanen pada **Sistem Antrean Sidang Dinamis PA Sanggau** guna memenuhi **UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)** dan **SK KMA No. 2-144/KMA/SK/VIII/2022**.
 
-## 1. Isolasi Basis Data SIPP (100% Read-Only)
-- Sistem hanya membaca jadwal sidang hari berjalan melalui koneksi akun MySQL khusus baca-saja (`SELECT`) dengan `SET SESSION TRANSACTION READ ONLY` pada *SQL View* `v_sipp_jadwal_pihak_hari_ini`.
-- Pengguna publik **tidak pernah** mengakses atau menerima daftar nama/perkara mentah dari SIPP; pencocokan identitas Nama + NIK dilakukan sepenuhnya di server dengan ambang skor ≥ 80%.
+## 1. Isolasi Basis Data SIPP (100% Read-Only & Least-Privilege)
+- Sistem hanya membaca jadwal sidang hari berjalan melalui koneksi akun MySQL khusus baca-saja (`SELECT`) pada *SQL View* `v_sipp_jadwal_pihak_hari_ini`.
+- Hak akses akun SIPP wajib dibatasi secara ketat hanya pada **5 tabel dan kolom minimal** menggunakan skrip `database/sipp_least_privilege.sql` (`perkara_jadwal_sidang`, `perkara`, `perkara_pihak1`, `perkara_pihak2`, dan hanya 3 kolom `id, nama, nomor_indentitas` pada tabel `pihak` — seluruh tabel SIPP lain dan kolom sensitif seperti alamat/telepon/email tidak dapat dibaca).
+- Pengguna publik **tidak pernah** mengakses atau menerima daftar nama/perkara mentah dari SIPP; pencocokan identitas Nama utama (mengabaikan `bin`/`binti` dan setelahnya) + NIK dilakukan sepenuhnya di server dengan ambang skor ≥ 80%.
 
 ## 2. Pelindungan Data Pribadi (NIK & Lokasi GPS)
 - **NIK Tanpa Plaintext:** NIK yang dimasukkan pihak hanya dipakai di memori server untuk verifikasi kecocokan dan disimpan sebagai `HMAC-SHA256(nik, APP_KEY)` beserta 4 digit tersamar (`****1234`) guna deduplikasi dan audit.

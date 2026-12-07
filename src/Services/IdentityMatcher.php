@@ -120,20 +120,15 @@ final class IdentityMatcher
     }
 
     /**
-     * Menghitung kemiripan nama (0.0 - 1.0) terhadap nama penuh maupun nama pokok sebelum bin/binti.
+     * Menghitung kemiripan nama utama (0.0 - 1.0) dengan mengabaikan bagian bin/binti dan setelahnya.
+     * Jika tidak terdapat bin/binti, seluruh string dianggap sebagai nama asli utama.
      */
     private function nameSimilarity(string $normInput, string $candidateRaw): float
     {
-        $candFull = $this->normalizeName($candidateRaw);
-        $candBase = $this->normalizeName($this->stripLineage($candidateRaw));
-        $inputBase = $this->normalizeName($this->stripLineage($normInput));
+        $candPrimary = $this->normalizeName($this->stripLineage($candidateRaw));
+        $inputPrimary = $this->normalizeName($this->stripLineage($normInput));
 
-        $scores = [
-            $this->pairSimilarity($normInput, $candFull),
-            $this->pairSimilarity($inputBase, $candBase),
-        ];
-
-        return max($scores);
+        return $this->pairSimilarity($inputPrimary, $candPrimary);
     }
 
     /**

@@ -38,8 +38,14 @@ return [
         $matcher = new IdentityMatcher(0.80);
         $res = $matcher->findBestMatch('Siti Aminah', '6103014502910001', $sampleCandidates);
         TestAssert::isTrue($res['matched'], 'Harus lulus otomatis.');
-        TestAssert::gte(0.80, $res['score'], 'Skor harus >= 0.80.');
+        TestAssert::gte(0.99, $res['score'], 'Nama utama exact + NIK exact harus bernilai 1.0.');
         TestAssert::same(101, $res['candidate']['sipp_jadwal_id']);
+    },
+
+    'IdentityMatcher: abaikan nama orang tua setelah bin/binti sehingga tidak bisa dipakai mencocokkan' => static function () use ($sampleCandidates): void {
+        $matcher = new IdentityMatcher(0.80);
+        $res = $matcher->findBestMatch('Abdullah', '6103014502910001', $sampleCandidates);
+        TestAssert::isFalse($res['matched'], 'Nama setelah bin/binti wajib diabaikan.');
     },
 
     'IdentityMatcher: toleransi 1 digit typo NIK dengan nama sesuai tetap >= 80%' => static function () use ($sampleCandidates): void {
