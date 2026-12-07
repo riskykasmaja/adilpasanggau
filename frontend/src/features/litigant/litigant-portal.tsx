@@ -11,31 +11,13 @@ interface LitigantPortalProps {
   onOpenLegal: () => void;
 }
 
-/**
- * Monogram arsitektural tipis khusus identitas ADIL PA Sanggau.
- */
-function AdilCrest() {
+function AdilMark() {
   return (
-    <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" aria-hidden="true">
-      <rect
-        x="1"
-        y="1"
-        width="26"
-        height="26"
-        rx="6"
-        fill="#111110"
-        stroke="#c9a55c"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M14 6.5V21.5M9 10.5H19M9.5 10.5L7.5 15.5H11.5L9.5 10.5ZM18.5 10.5L16.5 15.5H20.5L18.5 10.5ZM10.5 21.5H17.5"
-        stroke="#f7f4ec"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
+    <img
+      src="/adil-mark.png"
+      alt="Logo ADIL"
+      className="h-8 w-8 shrink-0 rounded-[6px] object-cover ring-1 ring-white/15"
+    />
   );
 }
 
@@ -213,15 +195,15 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
     const digitsNik = nik.replace(/[^0-9]/g, '');
     if (nama.trim().length < 3) {
-      setErrorMsg('Tuliskan nama utama Anda minimal 3 karakter (tanpa bin/binti).');
+      setErrorMsg('Tuliskan nama lengkap Anda tanpa bin/binti (minimal 3 karakter).');
       return;
     }
     if (digitsNik.length !== 16) {
-      setErrorMsg('NIK wajib tepat 16 digit angka sesuai KTP.');
+      setErrorMsg('NIK harus terdiri dari 16 digit angka sesuai KTP.');
       return;
     }
     if (!gpsConsent) {
-      setErrorMsg('Centang persetujuan GPS agar jarak dan auto check-in dapat berjalan.');
+      setErrorMsg('Aktifkan izin lokasi terlebih dahulu untuk mengambil nomor antrean.');
       return;
     }
 
@@ -351,7 +333,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-[var(--pa-canvas)]">
         {entry === null ? (
           <>
-            {/* Fasad Asli PA Sanggau utuh tanpa pill mengambang */}
+            {/* Fasad Asli PA Sanggau utuh tanpa tanggal dan tanpa pill */}
             <header className="relative h-64 w-full overflow-hidden bg-[#181715] sm:h-72">
               <img
                 src="/hero-atrium.jpg"
@@ -365,43 +347,26 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     'linear-gradient(180deg, rgba(20,19,17,0.52) 0%, rgba(20,19,17,0.06) 52%, rgba(249,247,242,0.88) 92%, rgba(249,247,242,1) 100%)',
                 }}
               />
-              <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-5 text-white">
-                <div className="flex items-center gap-2.5">
-                  <AdilCrest />
+              <div className="absolute inset-x-0 top-0 flex items-center px-6 pt-5 text-white">
+                <div className="flex items-center gap-3">
+                  <AdilMark />
                   <div>
-                    <p className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
+                    <p className="text-[13.5px] font-semibold leading-none tracking-[-0.01em]">
                       ADIL
                     </p>
-                    <p className="mt-0.5 text-[11px] font-normal text-white/80">
+                    <p className="mt-1 text-[11px] font-normal text-white/85">
                       Pengadilan Agama Sanggau
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-[11px] text-white/85">
-                  {meta?.app.sidang_date ?? ''}
-                </span>
               </div>
             </header>
 
-            <main className="pa-animate-enter flex-1 px-6 pb-8 pt-1">
-              <div className="flex items-center justify-between border-b border-[#e2ded4] pb-3.5 text-[12px] text-[var(--pa-ink-muted)]">
-                <span className="inline-flex items-center gap-2 text-[#141311]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      meta?.operating.is_open ? 'bg-[#166534]' : 'bg-[#a67c37]'
-                    }`}
-                  />
-                  {meta?.operating.is_open
-                    ? `Buka hingga ${meta.operating.close_time} WIB`
-                    : `Jam layanan ${meta?.operating.open_time ?? '06:00'}–${meta?.operating.close_time ?? '14:00'} WIB`}
-                </span>
-                <span className="font-mono text-[11px]">Check-In Sidang</span>
-              </div>
-
+            <main className="pa-animate-enter flex-1 px-6 pb-8 pt-2">
               {errorMsg !== null && (
                 <div
                   role="alert"
-                  className="mt-4 flex items-start gap-2.5 border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]"
+                  className="mb-5 flex items-start gap-2.5 border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{errorMsg}</p>
@@ -411,20 +376,16 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               {infoMsg !== null && (
                 <div
                   aria-live="polite"
-                  className="mt-4 flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#f1f8f3] px-3.5 py-2.5 text-xs text-[#166534]"
+                  className="mb-5 flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#f1f8f3] px-3.5 py-2.5 text-xs text-[#166534]"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{infoMsg}</p>
                 </div>
               )}
 
-              <h1 className="mt-6 text-[28px] font-medium leading-[1.15] tracking-[-0.03em] text-[#141311]">
-                Ambil antrean sidang
+              <h1 className="text-[26px] font-medium leading-[1.18] tracking-[-0.03em] text-[#141311]">
+                Antrean sidang
               </h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-[var(--pa-ink-muted)]">
-                Masukkan nama utama dan NIK Anda. Nomor antrean menyesuaikan otomatis saat Anda tiba
-                di pengadilan.
-              </p>
 
               <form onSubmit={(e) => void handleRegister(e)} className="mt-7 space-y-6">
                 <div>
@@ -432,14 +393,13 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     htmlFor="litigant-nama"
                     className="block text-[12px] font-medium text-[var(--pa-ink-muted)]"
                   >
-                    Nama utama (tanpa bin / binti)
+                    Nama
                   </label>
                   <input
                     id="litigant-nama"
                     type="text"
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
-                    placeholder="Siti Aminah"
                     className="pa-field-line"
                     autoComplete="name"
                     required
@@ -452,15 +412,17 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                       htmlFor="litigant-nik"
                       className="text-[12px] font-medium text-[var(--pa-ink-muted)]"
                     >
-                      NIK (16 digit KTP)
+                      NIK
                     </label>
-                    <span
-                      className={`font-mono text-[11px] ${
-                        nik.length === 16 ? 'text-[#166534]' : 'text-[var(--pa-ink-muted)]'
-                      }`}
-                    >
-                      {nik.length}/16
-                    </span>
+                    {nik.length > 0 && (
+                      <span
+                        className={`font-mono text-[11px] ${
+                          nik.length === 16 ? 'text-[#166534]' : 'text-[var(--pa-ink-muted)]'
+                        }`}
+                      >
+                        {nik.length}/16
+                      </span>
+                    )}
                   </div>
                   <input
                     id="litigant-nik"
@@ -469,14 +431,13 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     maxLength={16}
                     value={nik}
                     onChange={(e) => setNik(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="610301xxxxxxxxxx"
                     className="pa-field-line font-mono tracking-[0.06em]"
                     autoComplete="off"
                     required
                   />
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-relaxed text-[var(--pa-ink-muted)]">
+                <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[var(--pa-ink-muted)]">
                   <input
                     type="checkbox"
                     checked={gpsConsent}
@@ -493,10 +454,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                   >
                     {gpsConsent && <Check className="h-3 w-3 stroke-[2.5]" />}
                   </span>
-                  <span>
-                    Izinkan GPS untuk memantau jarak dan auto check-in di area PA Sanggau. Koordinat
-                    dihapus otomatis setiap malam.
-                  </span>
+                  <span>Aktifkan lokasi untuk verifikasi kehadiran di pengadilan.</span>
                 </label>
 
                 <button
@@ -505,32 +463,33 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                   className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-5 py-3 text-[14px]"
                 >
                   <Compass className="h-4 w-4 text-[#c9a55c]" />
-                  {busy ? 'Memverifikasi...' : 'Lanjutkan dengan GPS'}
+                  {busy ? 'Memverifikasi...' : 'Ambil Nomor Antrean'}
                 </button>
               </form>
 
-              <p className="mt-7 border-t border-[#e2ded4] pt-4 text-[12px] leading-relaxed text-[var(--pa-ink-muted)]">
-                Pihak yang tiba lebih dahulu di pengadilan otomatis menempati urutan terdepan.
-                Antrean manual di meja pengadilan tetap melayani seperti biasa.
-              </p>
+              <div className="mt-5 space-y-1.5 text-[11.5px] leading-relaxed text-[var(--pa-ink-muted)]">
+                <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
+                <p className="text-[11px] text-[#8a857a]">
+                  Layanan antrean {meta?.operating.open_time ?? '06:00'}–
+                  {meta?.operating.close_time ?? '14:00'} WIB
+                  {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
+                </p>
+              </div>
             </main>
           </>
         ) : (
           <>
-            {/* Header Murni Pihak saat Tiket Aktif (tanpa pill, tanpa tautan petugas/TV) */}
-            <header className="flex items-center justify-between border-b border-[#e2ded4] px-6 py-4">
-              <div className="flex items-center gap-2.5">
-                <AdilCrest />
+            {/* Header Murni Pihak saat Tiket Aktif (tanpa tanggal, tanpa pill, tanpa tautan petugas/TV) */}
+            <header className="flex items-center border-b border-[#e2ded4] px-6 py-4">
+              <div className="flex items-center gap-3">
+                <AdilMark />
                 <div>
-                  <p className="text-[13px] font-semibold leading-none text-[#141311]">ADIL</p>
-                  <p className="mt-0.5 text-[11px] text-[var(--pa-ink-muted)]">
+                  <p className="text-[13.5px] font-semibold leading-none text-[#141311]">ADIL</p>
+                  <p className="mt-1 text-[11px] text-[var(--pa-ink-muted)]">
                     Pengadilan Agama Sanggau
                   </p>
                 </div>
               </div>
-              <span className="font-mono text-[11px] text-[var(--pa-ink-muted)]">
-                {entry.sidang_date}
-              </span>
             </header>
 
             <main className="flex-1 space-y-6 px-6 pb-8 pt-6">
@@ -649,12 +608,17 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           </>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2ded4] px-6 py-4 text-[11px] text-[var(--pa-ink-muted)]">
-          <span>&copy; 2026 PA Sanggau &middot; Ahmad Mufid Bisri &amp; Tim</span>
+        <footer className="flex items-end justify-between gap-4 border-t border-[#e2ded4] px-6 py-4 text-[11px] leading-relaxed text-[var(--pa-ink-muted)]">
+          <div>
+            <p className="text-[#141311]">&copy; 2026 Pengadilan Agama Sanggau</p>
+            <p className="text-[10.5px] text-[#8a857a]">
+              Ahmad Mufid Bisri &amp; Tim &middot; Data lokasi terhapus otomatis
+            </p>
+          </div>
           <button
             type="button"
             onClick={onOpenLegal}
-            className="min-h-[36px] text-[#141311] underline underline-offset-4"
+            className="shrink-0 py-1 text-[11px] text-[#141311] underline underline-offset-4"
           >
             Hak Cipta &amp; Privasi
           </button>

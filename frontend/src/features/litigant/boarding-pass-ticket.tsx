@@ -141,7 +141,7 @@ export function BoardingPassTicket({
       {/* Detail Perkara Berbatas Hairline */}
       <dl className="divide-y divide-[#e8e4da] border-y border-[#e2ded4] text-[13px]">
         <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-[var(--pa-ink-muted)]">Pihak</dt>
+          <dt className="text-[var(--pa-ink-muted)]">Nama</dt>
           <dd className="text-right font-medium text-[#141311]">
             {entry.pihak_nama_masked}{' '}
             <span className="font-mono text-[12px] font-normal text-[var(--pa-ink-muted)]">
@@ -154,7 +154,7 @@ export function BoardingPassTicket({
           <dd className="text-right text-[#141311]">{entry.agenda}</dd>
         </div>
         <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-[var(--pa-ink-muted)]">Konfirmasi</dt>
+          <dt className="text-[var(--pa-ink-muted)]">Verifikasi</dt>
           <dd className="text-right font-medium text-[#141311]">
             {verificationLabel(entry.verification_method)}
           </dd>
@@ -165,7 +165,7 @@ export function BoardingPassTicket({
         <div className="flex items-start gap-2.5 border-l-2 border-[#166534] pl-3.5 text-[13px] text-[#166534]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="leading-snug">
-            Kehadiran sah tercatat. Silakan menunggu panggilan di{' '}
+            Kehadiran terkonfirmasi. Silakan menunggu di{' '}
             <span className="font-semibold">{entry.ruangan_nama}</span>.
           </p>
         </div>
@@ -180,7 +180,7 @@ export function BoardingPassTicket({
             className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-4 py-3 text-[14px]"
           >
             <Compass className="h-4 w-4 text-[#c9a55c]" />
-            {busy ? 'Mendeteksi Lokasi...' : 'Deteksi Lokasi (Auto Check-In)'}
+            {busy ? 'Memeriksa Lokasi...' : 'Konfirmasi Lokasi'}
           </button>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -191,13 +191,13 @@ export function BoardingPassTicket({
               className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
             >
               <QrCode className="h-3.5 w-3.5 text-[#625f58]" />
-              Scan QR
+              Pindai QR
             </button>
 
             {accRequested ? (
               <div className="flex min-h-[46px] items-center justify-center gap-1.5 border border-[#dfd4bc] px-2.5 py-2 text-center text-[12px] font-medium text-[#855e24]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                Menunggu ACC
+                Menunggu Petugas
               </div>
             ) : (
               <button
@@ -207,14 +207,14 @@ export function BoardingPassTicket({
                 className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
               >
                 <UserCheck className="h-3.5 w-3.5 text-[#625f58]" />
-                Minta ACC Petugas
+                Konfirmasi Petugas
               </button>
             )}
           </div>
 
           <div className="flex items-center justify-between pt-1">
             <span className="text-[12.5px] text-[var(--pa-ink-muted)]">
-              Auto-deteksi GPS tiap 30 detik
+              Deteksi kehadiran otomatis
             </span>
             <button
               type="button"

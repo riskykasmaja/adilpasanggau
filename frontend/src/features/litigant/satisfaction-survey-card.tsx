@@ -68,10 +68,10 @@ export function SatisfactionSurveyModal({
               Kehadiran Terkonfirmasi
             </p>
             <h2 className="mt-1 text-[20px] font-medium leading-tight tracking-[-0.025em] text-[#141311]">
-              Nilai pengalaman check-in Anda
+              Beri penilaian layanan
             </h2>
             <p className="mt-1 text-[12.5px] text-[var(--pa-ink-muted)]">
-              Penilaian anonim untuk peningkatan mutu layanan PA Sanggau.
+              Masukan Anda bersifat anonim.
             </p>
           </div>
           <button
@@ -138,7 +138,7 @@ export function SatisfactionSurveyModal({
               htmlFor="survey-popup-comment"
               className="block text-[12px] font-medium text-[var(--pa-ink-muted)]"
             >
-              Saran singkat (opsional)
+              Catatan
             </label>
             <textarea
               id="survey-popup-comment"
@@ -146,7 +146,6 @@ export function SatisfactionSurveyModal({
               maxLength={400}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="Contoh: Sangat praktis, langsung dapat urutan saat tiba."
               className="pa-field-line text-[13.5px]"
             />
           </div>
