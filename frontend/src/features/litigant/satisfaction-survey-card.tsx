@@ -55,43 +55,48 @@ export function SatisfactionSurveyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#141311]/55 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Survei Kepuasan Layanan Sidang"
     >
-      <div className="w-full max-w-[420px] overflow-hidden rounded-t-[20px] border border-[#dfddd5] bg-white shadow-2xl sm:rounded-[16px]">
-        <div className="flex items-start justify-between gap-3 border-b border-[#efede6] px-6 pb-4 pt-5">
+      <div className="pa-animate-sheet w-full max-w-[420px] overflow-hidden rounded-t-[24px] border border-[#ddd8cb] bg-[#faf8f4] shadow-[0_28px_70px_-20px_rgba(20,19,17,0.45)] sm:rounded-[20px]">
+        <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-[#d8d3c6]" />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 border-b border-[#ece7dc] px-6 pb-4 pt-4 sm:pt-5">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#15803d]">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.04em] text-[#166534]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Kehadiran Terkonfirmasi
             </p>
-            <h2 className="mt-1 text-lg font-bold tracking-[-0.02em] text-[#111110]">
-              Nilai pengalaman check-in Anda
+            <h2 className="font-editorial mt-1 text-[23px] font-semibold leading-tight text-[#141311]">
+              Nilai pengalaman <span className="italic font-medium text-[#855e24]">check-in</span>{' '}
+              Anda
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+            <p className="mt-1 text-xs text-[var(--pa-ink-muted)]">
               Penilaian anonim untuk peningkatan mutu layanan PA Sanggau.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[8px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[#f4f3ee]"
+            className="rounded-full p-1.5 text-[var(--pa-ink-muted)] transition-colors hover:bg-[#ece7dc]"
             aria-label="Tutup survei kepuasan"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 px-6 pb-6 pt-5">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 bg-white px-6 pb-6 pt-5">
           {errorMsg !== null && (
-            <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]">
+            <div className="rounded-[10px] border border-[#fecaca] bg-[#fdf2f2] p-3 text-xs text-[#a61c1c]">
               {errorMsg}
             </div>
           )}
 
-          <div className="text-center">
+          <div className="rounded-[14px] border border-[#ece8de] bg-[#faf8f4] px-4 py-4 text-center">
             <div
               className="flex items-center justify-center gap-1.5"
               role="radiogroup"
@@ -107,29 +112,36 @@ export function SatisfactionSurveyModal({
                   onMouseEnter={() => setHovered(star)}
                   onMouseLeave={() => setHovered(0)}
                   onClick={() => setSelected(star)}
-                  className="rounded-[8px] p-1.5 transition-transform hover:scale-110"
+                  className="rounded-[10px] p-1.5 transition-transform duration-150 hover:scale-110 active:scale-95"
                 >
                   <Star
-                    className={`h-9 w-9 transition-colors ${
+                    className={`h-9 w-9 transition-colors duration-150 ${
                       star <= displayStar
-                        ? 'fill-[#d97706] text-[#b45309]'
-                        : 'text-[#d5d2c8]'
+                        ? 'fill-[#c9a55c] text-[#a67c37]'
+                        : 'text-[#d8d3c6]'
                     }`}
                   />
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs font-semibold text-[#111110]">
-              {displayStar > 0
-                ? `${displayStar}/5 — ${STAR_LABELS[displayStar]}`
-                : 'Pilih bintang 1 hingga 5'}
+            <p className="mt-2.5 text-xs font-semibold text-[#141311]">
+              {displayStar > 0 ? (
+                <span>
+                  <span className="font-mono text-[#855e24]">{displayStar}/5</span> &middot;{' '}
+                  {STAR_LABELS[displayStar]}
+                </span>
+              ) : (
+                <span className="font-normal text-[var(--pa-ink-muted)]">
+                  Ketuk bintang 1 hingga 5
+                </span>
+              )}
             </p>
           </div>
 
           <div>
             <label
               htmlFor="survey-popup-comment"
-              className="mb-1.5 block text-xs font-semibold text-[#111110]"
+              className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pa-ink-muted)]"
             >
               Saran singkat (opsional)
             </label>
@@ -144,18 +156,18 @@ export function SatisfactionSurveyModal({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 pt-1">
             <button
               type="submit"
               disabled={submitting || selected < 1}
-              className="pa-btn-primary min-h-[48px] w-full px-5 py-3 text-sm"
+              className="pa-btn-primary min-h-[50px] w-full px-5 py-3 text-sm"
             >
               {submitting ? 'Mengirim...' : 'Kirim Penilaian'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[38px] w-full text-xs font-medium text-[var(--pa-ink-muted)] hover:text-[#111110]"
+              className="min-h-[38px] w-full text-xs font-medium text-[var(--pa-ink-muted)] transition-colors hover:text-[#141311]"
             >
               Nanti saja
             </button>
@@ -174,13 +186,13 @@ interface SurveyStatusChipProps {
 export function SurveyStatusChip({ rating, onOpenPopup }: SurveyStatusChipProps) {
   if (rating !== null) {
     return (
-      <div className="flex items-center justify-between rounded-2xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-xs">
-        <span className="inline-flex items-center gap-1.5 font-bold text-[#15803d]">
+      <div className="flex items-center justify-between rounded-[14px] border border-[#cce5d4] bg-[#f1f8f3] px-4 py-3 text-xs">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[#166534]">
           <CheckCircle2 className="h-4 w-4" />
-          Survei Kepuasan Tercatat
+          Penilaian layanan tercatat
         </span>
-        <span className="inline-flex items-center gap-0.5 font-extrabold text-[var(--pa-gold-text)]">
-          <Star className="h-3.5 w-3.5 fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]" />
+        <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#855e24]">
+          <Star className="h-3.5 w-3.5 fill-[#c9a55c] text-[#a67c37]" />
           {rating}/5
         </span>
       </div>
@@ -191,15 +203,13 @@ export function SurveyStatusChip({ rating, onOpenPopup }: SurveyStatusChipProps)
     <button
       type="button"
       onClick={onOpenPopup}
-      className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-[var(--pa-gold-bright)]/60 bg-[#fffbeb] px-4 py-3 text-left text-xs transition-colors hover:bg-[#fef3c7]"
+      className="flex min-h-[50px] w-full items-center justify-between rounded-[14px] border border-[#e5d5b0] bg-[#fdf8ec] px-4 py-3 text-left text-xs transition-colors hover:bg-[#f8efd9]"
     >
-      <span className="font-bold text-[var(--pa-emerald-deep)]">
-        Beri Penilaian Layanan (Bintang 1–5)
-      </span>
-      <span className="inline-flex items-center gap-0.5 text-[var(--pa-gold)]">
-        <Star className="h-4 w-4 fill-[var(--pa-gold-bright)]" />
-        <Star className="h-4 w-4 fill-[var(--pa-gold-bright)]" />
-        <Star className="h-4 w-4 fill-[var(--pa-gold-bright)]" />
+      <span className="font-semibold text-[#141311]">Beri Penilaian Layanan (1–5)</span>
+      <span className="inline-flex items-center gap-0.5 text-[#a67c37]">
+        <Star className="h-3.5 w-3.5 fill-[#c9a55c]" />
+        <Star className="h-3.5 w-3.5 fill-[#c9a55c]" />
+        <Star className="h-3.5 w-3.5 fill-[#c9a55c]" />
       </span>
     </button>
   );

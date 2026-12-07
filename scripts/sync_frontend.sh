@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sinkronisasi hasil build PWA frontend/dist ke public/ tanpa menghapus endpoint API dan .htaccess.
+# Sinkronisasi hasil build frontend/dist ke public/ tanpa menghapus endpoint API dan .htaccess.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -16,4 +16,4 @@ rm -f "${PUBLIC_DIR}/index.html" "${PUBLIC_DIR}/manifest.webmanifest" "${PUBLIC_
 rm -f "${PUBLIC_DIR}"/workbox-*.js "${PUBLIC_DIR}/icon-192.png" "${PUBLIC_DIR}/icon-512.png" "${PUBLIC_DIR}/apple-touch-icon.png" "${PUBLIC_DIR}/hero-atrium.jpg"
 
 cp -r "${DIST_DIR}"/* "${PUBLIC_DIR}/"
-echo "Sinkronisasi aset PWA ke public/ selesai."
+echo "Sinkronisasi aset web ke public/ selesai."
