@@ -13,6 +13,7 @@ use App\Core\Helpers;
 use App\Core\SecurityGuard;
 use App\Services\DynamicQrService;
 use App\Services\GeoFenceService;
+use App\Services\GithubUpdaterService;
 use App\Services\IdentityMatcher;
 use App\Services\QueueEngineService;
 use App\Services\SippScheduleRepository;
@@ -49,6 +50,14 @@ function antrian_runtime(): array
     $engine = new QueueEngineService($pdo, $guard, $sippRepo, $matcher, $geo, $qr, $config);
     $zi = new ZiMetricsService($pdo, $guard, $db->driver());
     $staffAuth = new StaffAuthService($pdo, $guard, $db->driver());
+    $updaterCfg = is_array($config['updater'] ?? null) ? $config['updater'] : [];
+    $updater = new GithubUpdaterService(
+        APP_ROOT,
+        (string) ($updaterCfg['repo'] ?? 'riskykasmaja/adilpasanggau'),
+        (string) ($updaterCfg['branch'] ?? 'main'),
+        (string) ($updaterCfg['token'] ?? ''),
+        $guard
+    );
 
     return [
         'config' => $config,
@@ -60,5 +69,6 @@ function antrian_runtime(): array
         'engine' => $engine,
         'zi' => $zi,
         'staffAuth' => $staffAuth,
+        'updater' => $updater,
     ];
 }

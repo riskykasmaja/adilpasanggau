@@ -9,7 +9,13 @@ Options -Indexes
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
 </IfModule>
 
-<FilesMatch "(^\.|composer\.(json|lock)|\.sql$|\.env|^router\.php$|^_runtime\.php$)">
+<FilesMatch "^(index\.html|sw\.js)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "(^\.|composer\.(json|lock)|\.sql$|\.sqlite$|\.db$|\.log$|\.env|^router\.php$|^_runtime\.php$)">
     Require all denied
 </FilesMatch>
 

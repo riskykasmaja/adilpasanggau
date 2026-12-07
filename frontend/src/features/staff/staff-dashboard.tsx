@@ -4,9 +4,9 @@ import {
   Eye,
   EyeOff,
   ListOrdered,
-  Lock,
   LogOut,
   Map as MapIcon,
+  Monitor,
   RefreshCw,
   Settings,
   SkipForward,
@@ -144,18 +144,27 @@ export function StaffDashboard() {
 
   if (user === null) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
-        <div className="pa-card w-full p-6">
-          <div className="border-l-4 border-[var(--pa-gold)] pl-3">
-            <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-[var(--pa-emerald)]" />
-              <h1 className="text-lg font-bold text-[var(--pa-emerald-deep)]">
-                Panel Petugas Sidang &amp; Eviden ZI
-              </h1>
+      <div className="mx-auto flex min-h-[82vh] w-full max-w-md flex-1 items-center px-4 py-10">
+        <div className="pa-card w-full border-t-2 border-t-[#c9a252] p-6">
+          <div className="flex items-center gap-3.5 border-b border-[var(--pa-border)] pb-4">
+            <img
+              src="/brand/adil-mark-light.svg"
+              alt="Logo ADIL"
+              className="h-11 w-11 shrink-0"
+            />
+            <div className="border-l border-[#c9a252] pl-3.5">
+              <div className="flex items-center gap-2">
+                <h1 className="font-brand text-lg font-semibold tracking-[0.04em] text-[#0e1a15]">
+                  ADIL Petugas
+                </h1>
+                <span className="border border-[#c9a252] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#866224]">
+                  BETA
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+                Panel Kendali Sidang &amp; Admin PA Sanggau
+              </p>
             </div>
-            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
-              Khusus Petugas Sidang &amp; Admin Kepaniteraan PA Sanggau
-            </p>
           </div>
 
           {errorMsg !== null && (
@@ -237,19 +246,40 @@ export function StaffDashboard() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5">
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--pa-border)] pb-4">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--pa-emerald-deep)]">
-            Dasbor Kendali Antrean &amp; Eviden Zona Integritas
-          </h1>
-          <p className="text-xs text-[var(--pa-ink-muted)]">
-            Petugas: <strong>{user.full_name}</strong> ({user.role}) • Kode QR Aktif:{' '}
-            <code className="font-mono font-bold text-[var(--pa-emerald-deep)]">
-              {board?.qr.code ?? '-'}
-            </code>
-          </p>
+        <div className="flex items-center gap-3.5">
+          <img
+            src="/brand/adil-mark-light.svg"
+            alt="Logo ADIL"
+            className="h-10 w-10 shrink-0"
+          />
+          <div className="border-l border-[#c9a252] pl-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-brand text-xl font-semibold text-[#0e1a15]">
+                ADIL · Dasbor Petugas Sidang
+              </h1>
+              <span className="border border-[#c9a252] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#866224]">
+                BETA
+              </span>
+            </div>
+            <p className="text-xs text-[var(--pa-ink-muted)]">
+              Petugas: <strong>{user.full_name}</strong> ({user.role}) • Kode QR Aktif:{' '}
+              <code className="font-mono font-bold text-[#0e1a15]">
+                {board?.qr.code ?? '-'}
+              </code>
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/display"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            Layar TV
+          </a>
           <button
             type="button"
             onClick={() => void loadBoard()}
@@ -271,10 +301,14 @@ export function StaffDashboard() {
 
       <nav className="no-print mb-5 flex flex-wrap gap-2 border-b border-[var(--pa-border)] pb-3">
         {[
-          { id: 'queue' as const, label: 'Kontrol Antrean Live', icon: ListOrdered },
-          { id: 'map' as const, label: 'Peta Sebaran OTW', icon: MapIcon },
-          { id: 'zi' as const, label: 'Eviden Zona Integritas', icon: Award },
-          { id: 'settings' as const, label: 'Pengaturan & Audit', icon: Settings },
+          { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
+          { id: 'map' as const, label: 'Peta OTW', icon: MapIcon },
+          { id: 'zi' as const, label: 'Eviden ZI', icon: Award },
+          {
+            id: 'settings' as const,
+            label: user.role === 'admin' ? 'Pengaturan & Update GitHub' : 'Pengaturan & Audit',
+            icon: Settings,
+          },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;

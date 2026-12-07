@@ -1,7 +1,8 @@
 import { Save, ScrollText } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { staffApi } from '../../lib/api';
 import type { AuditLogRow, StaffSettings } from '../../types/queue';
+import { GithubUpdaterCard } from './github-updater-card';
 
 interface SettingsAndAuditPanelProps {
   initialSettings: StaffSettings;
@@ -21,6 +22,11 @@ export function SettingsAndAuditPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [logs, setLogs] = useState<AuditLogRow[]>([]);
+
+  const loadLogs = useCallback(async () => {
+    const res = await staffApi.getAuditLogs();
+    setLogs(res.logs);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -55,7 +61,17 @@ export function SettingsAndAuditPanel({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <div className="space-y-5">
+      {isAdmin && (
+        <GithubUpdaterCard
+          csrfToken={csrfToken}
+          onUpdated={() => {
+            void loadLogs();
+          }}
+        />
+      )}
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       <section className="pa-card p-5 lg:col-span-5">
         <h2 className="text-base font-bold text-[var(--pa-emerald-deep)]">
           Pengaturan Geofence &amp; Operasional
@@ -259,6 +275,7 @@ export function SettingsAndAuditPanel({
           </tbody>
         </table>
       </section>
+      </div>
     </div>
   );
 }

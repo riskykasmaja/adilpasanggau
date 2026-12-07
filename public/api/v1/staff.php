@@ -12,6 +12,7 @@ use App\Core\Helpers;
 use App\Core\HttpResponse;
 use App\Core\SecurityGuard;
 use App\Services\DynamicQrService;
+use App\Services\GithubUpdaterService;
 use App\Services\QueueEngineService;
 use App\Services\StaffAuthService;
 use App\Services\ZiMetricsService;
@@ -34,6 +35,8 @@ try {
     $zi = $rt['zi'];
     /** @var StaffAuthService $staffAuth */
     $staffAuth = $rt['staffAuth'];
+    /** @var GithubUpdaterService $updater */
+    $updater = $rt['updater'];
 
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $action = strtolower(trim((string) ($_GET['action'] ?? 'me')));
@@ -128,6 +131,35 @@ try {
         $report = $zi->getReport($start, $end);
         $report['satker'] = (string) $config['app']['satker'];
         HttpResponse::json($report);
+    }
+
+    if ($method === 'GET' && $action === 'update_status') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya akun Admin yang berhak mengakses pembaruan sistem.', 403, 'FORBIDDEN');
+        }
+        HttpResponse::json(['ok' => true, 'diagnostics' => $updater->getDiagnostics()]);
+    }
+
+    if ($method === 'GET' && $action === 'update_check') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya akun Admin yang berhak memeriksa pembaruan GitHub.', 403, 'FORBIDDEN');
+        }
+        $res = $updater->checkForUpdate((string) $staff['username']);
+        if (!$res['ok']) {
+            HttpResponse::error((string) $res['message'], 502, (string) ($res['code'] ?? 'UPDATE_CHECK_FAILED'));
+        }
+        HttpResponse::json($res);
+    }
+
+    if ($method === 'POST' && $action === 'update_apply') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya akun Admin yang berhak memasang pembaruan dari GitHub.', 403, 'FORBIDDEN');
+        }
+        $res = $updater->applyUpdate((string) $staff['username']);
+        if (!$res['ok']) {
+            HttpResponse::error((string) $res['message'], 422, (string) ($res['code'] ?? 'UPDATE_APPLY_FAILED'));
+        }
+        HttpResponse::json($res);
     }
 
     if ($method === 'GET' && $action === 'audit_logs') {

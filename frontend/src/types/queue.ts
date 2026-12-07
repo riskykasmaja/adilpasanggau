@@ -257,3 +257,46 @@ export interface AuditLogRow {
   detail_json: string;
   created_at: string;
 }
+
+export interface UpdaterDiagnostics {
+  app_version: string;
+  installed_sha: string;
+  installed_short_sha: string;
+  installed_at: string;
+  installed_message: string;
+  repo: string;
+  branch: string;
+  uses_token: boolean;
+  hosting: {
+    php_version: string;
+    has_curl: boolean;
+    has_zip: boolean;
+    has_openssl: boolean;
+    writable_root: boolean;
+    writable_public: boolean;
+    writable_storage: boolean;
+  };
+}
+
+export interface UpdateRemoteCommit {
+  sha: string;
+  short_sha: string;
+  message: string;
+  date: string;
+  author: string;
+  html_url: string;
+}
+
+export interface UpdateCheckResponse {
+  ok: true;
+  diagnostics: UpdaterDiagnostics;
+  remote: UpdateRemoteCommit;
+  has_update: boolean;
+}
+
+export interface UpdateApplyResponse {
+  ok: true;
+  message: string;
+  synced: string[];
+  diagnostics: UpdaterDiagnostics;
+}

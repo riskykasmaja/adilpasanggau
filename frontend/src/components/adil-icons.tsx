@@ -116,3 +116,12 @@ export function IconStar({ filled = false, ...props }: IconProps & { filled?: bo
     </svg>
   );
 }
+
+export function IconWhatsApp(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" {...props}>
+      <path d="M4 19.5L5.4 15.2A7.8 7.8 0 1 1 8.8 18.6L4 19.5Z" />
+      <path d="M9.6 9.2C9.4 10.6 10.7 13.1 12.7 14.1C13.5 14.5 14.3 14.5 14.8 14.1L15.4 13.3L13.9 12.2L13.2 12.8C12.4 12.4 11.4 11.4 11 10.6L11.6 9.9L10.5 8.4L9.6 9.2Z" />
+    </svg>
+  );
+}

@@ -8,6 +8,9 @@ import type {
   StaffMeResponse,
   StaffSettings,
   StaffUser,
+  UpdateApplyResponse,
+  UpdateCheckResponse,
+  UpdaterDiagnostics,
   ZiReportResponse,
 } from '../types/queue';
 
@@ -223,5 +226,23 @@ export const staffApi = {
 
   getAuditLogs(): Promise<{ ok: true; logs: AuditLogRow[] }> {
     return requestJson<{ ok: true; logs: AuditLogRow[] }>('/api/v1/staff.php?action=audit_logs');
+  },
+
+  getUpdateStatus(): Promise<{ ok: true; diagnostics: UpdaterDiagnostics }> {
+    return requestJson<{ ok: true; diagnostics: UpdaterDiagnostics }>(
+      '/api/v1/staff.php?action=update_status',
+    );
+  },
+
+  checkGithubUpdate(): Promise<UpdateCheckResponse> {
+    return requestJson<UpdateCheckResponse>('/api/v1/staff.php?action=update_check');
+  },
+
+  applyGithubUpdate(csrfToken: string): Promise<UpdateApplyResponse> {
+    return requestJson<UpdateApplyResponse>('/api/v1/staff.php?action=update_apply', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify({}),
+    });
   },
 };

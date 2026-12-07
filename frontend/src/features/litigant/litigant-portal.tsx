@@ -1,6 +1,8 @@
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IconAlert, IconArrowRight, IconCheck } from '../../components/adil-icons';
+import { IconAlert, IconArrowRight, IconCheck, IconWhatsApp } from '../../components/adil-icons';
+
+const PA_SANGGAU_WA_URL = 'https://wa.me/628115660040';
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
 import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
@@ -392,11 +394,22 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
           <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#a2a8a5]">
             <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
-            <p className="text-[11px] text-[#7c8380]">
-              Layanan {meta?.operating.open_time ?? '06:00'}–{meta?.operating.close_time ?? '14:00'}{' '}
-              WIB
-              {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-[#7c8380]">
+              <span>
+                Layanan {meta?.operating.open_time ?? '06:00'}–{meta?.operating.close_time ?? '14:00'}{' '}
+                WIB
+                {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
+              </span>
+              <a
+                href={PA_SANGGAU_WA_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#c9a252] transition-colors hover:text-[#faf9f6]"
+              >
+                <IconWhatsApp className="h-3.5 w-3.5" />
+                Bantuan WhatsApp
+              </a>
+            </div>
           </div>
 
           <footer className="mt-7 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-[10.5px] leading-relaxed text-[#8d9490] sm:flex-row sm:items-end sm:justify-between">
@@ -436,7 +449,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     <div className="min-h-screen w-full bg-[#fafafa]">
       <div className="mx-auto flex min-h-screen w-full max-w-[540px] flex-col bg-[#fafafa]">
         {/* Header Murni Pihak saat Tiket Aktif */}
-        <header className="flex items-center border-b border-[#e5e7e6] bg-white px-6 py-3.5">
+        <header className="flex items-center justify-between border-b border-[#e5e7e6] bg-white px-6 py-3.5">
           <div className="flex items-center gap-3">
             <AdilMark variant="light" />
             <div className="border-l border-[#c9a252] pl-3">
@@ -446,6 +459,16 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               <p className="mt-1 text-[11px] text-[#676b69]">Pengadilan Agama Sanggau</p>
             </div>
           </div>
+          <a
+            href={PA_SANGGAU_WA_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#0e1a15] transition-opacity hover:opacity-70"
+            aria-label="Hubungi WhatsApp Pengadilan Agama Sanggau"
+          >
+            <IconWhatsApp className="h-4 w-4 text-[#a67c32]" />
+            <span>Bantuan</span>
+          </a>
         </header>
 
         <main className="flex-1 space-y-6 px-6 pb-8 pt-6">

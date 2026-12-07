@@ -91,6 +91,11 @@ if (!function_exists('antrian_config')) {
                 'qr_step_seconds' => (int) antrian_env('QR_STEP_SECONDS', '45'),
                 'identity_min_score' => (float) antrian_env('IDENTITY_MIN_SCORE', '0.80'),
             ],
+            'updater' => [
+                'repo' => trim(antrian_env('GITHUB_UPDATE_REPO', 'riskykasmaja/adilpasanggau')),
+                'branch' => trim(antrian_env('GITHUB_UPDATE_BRANCH', 'main')),
+                'token' => trim(antrian_env('GITHUB_UPDATE_TOKEN', '')),
+            ],
         ];
     }
 }

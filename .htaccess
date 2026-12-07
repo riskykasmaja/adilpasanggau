@@ -1,0 +1,14 @@
+# Root .htaccess untuk Shared Hosting cPanel (bila DocumentRoot menunjuk ke root repo, bukan public/)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir akses langsung ke folder sensitif & rahasia
+    RewriteRule ^(bootstrap|config|database|frontend|scripts|src|storage|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env|\.git|VERSION|composer\.|README\.md|SECURITY\.md|CODING_STANDARDS\.md|GEMINI\.md) - [F,L,NC]
+
+    # Arahkan seluruh permintaan publik ke folder public/ secara transparan
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
