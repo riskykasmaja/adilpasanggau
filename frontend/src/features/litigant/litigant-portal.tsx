@@ -118,6 +118,13 @@ export function LitigantPortal() {
     let alive = true;
     const init = async () => {
       try {
+        // Baca token sesi harian dari URL hash (#ticket=...) tanpa mengirimnya ke server/log, lalu bersihkan URL.
+        const hashMatch = /^#ticket=([a-f0-9]{64})$/i.exec(window.location.hash);
+        if (hashMatch && hashMatch[1]) {
+          setStoredQueueToken(hashMatch[1]);
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+
         const [metaRes, statusRes] = await Promise.all([
           queueApi.getMeta(isPwaStandalone()),
           queueApi.getStatus(),
