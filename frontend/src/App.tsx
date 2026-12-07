@@ -41,14 +41,31 @@ export function App() {
     setRoute(next);
   };
 
+  // Mode Kiosk TV murni untuk /display (menghilangkan navigasi portal & footer agar fokus 3-5m).
+  if (route === '/display') {
+    return (
+      <div className="flex min-h-screen flex-col bg-[var(--pa-canvas)] text-[var(--pa-ink)]">
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-4xl px-4 py-12 text-center text-base text-[var(--pa-ink-muted)]">
+              Memuat papan ruang tunggu TV...
+            </div>
+          }
+        >
+          <DisplayBoard onExitKiosk={() => navigate('/')} />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[var(--pa-canvas)] text-[var(--pa-ink)]">
       <header className="no-print border-b-2 border-[var(--pa-gold-bright)] bg-[var(--pa-emerald)] text-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-h-[44px] items-center gap-2.5 text-left"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-[var(--pa-gold-bright)] bg-[var(--pa-emerald-deep)]">
               <Scale className="h-5 w-5 text-[var(--pa-gold-bright)]" />
@@ -63,60 +80,45 @@ export function App() {
             </div>
           </button>
 
-          <nav className="flex items-center gap-1.5 text-xs">
+          <nav className="flex items-center gap-1 text-xs" aria-label="Navigasi utama">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
                 route === '/'
                   ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
                   : 'text-white/90 hover:bg-white/10'
               }`}
             >
-              <Users className="h-3.5 w-3.5" />
-              Portal Pihak
+              <Users className="h-3.5 w-3.5 shrink-0" />
+              Pihak
             </button>
             <button
               type="button"
               onClick={() => navigate('/display')}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
-                route === '/display'
-                  ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
-                  : 'text-white/90 hover:bg-white/10'
-              }`}
+              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 py-1.5 font-medium text-white/90 transition-colors hover:bg-white/10"
             >
-              <Monitor className="h-3.5 w-3.5" />
+              <Monitor className="h-3.5 w-3.5 shrink-0" />
               Layar TV
             </button>
             <button
               type="button"
               onClick={() => navigate('/petugas')}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
                 route === '/petugas'
                   ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
                   : 'text-white/90 hover:bg-white/10'
               }`}
             >
-              <Shield className="h-3.5 w-3.5" />
-              Petugas &amp; ZI
+              <Shield className="h-3.5 w-3.5 shrink-0" />
+              Petugas
             </button>
           </nav>
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col">
         {route === '/' && <LitigantPortal />}
-        {route === '/display' && (
-          <Suspense
-            fallback={
-              <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
-                Memuat papan ruang tunggu...
-              </div>
-            }
-          >
-            <DisplayBoard />
-          </Suspense>
-        )}
         {route === '/petugas' && (
           <Suspense
             fallback={
@@ -130,16 +132,16 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print border-t border-[var(--pa-border)] bg-white px-4 py-4 text-xs text-[var(--pa-ink-muted)]">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2">
-          <p>
+      <footer className="no-print border-t border-[var(--pa-border)] bg-white px-4 py-2 text-xs text-[var(--pa-ink-muted)]">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2">
+          <p className="py-1">
             &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) • Ahmad Mufid Bisri &amp; Tim
             Inovasi PA Sanggau
           </p>
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="font-semibold text-[var(--pa-emerald)] underline-offset-2 hover:underline"
+            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--pa-emerald)] underline-offset-2 hover:underline"
           >
             Hak Cipta (DJKI) &amp; Privasi UU PDP
           </button>

@@ -127,4 +127,55 @@ return [
         TestAssert::contains('Rata-rata Bintang Kepuasan (1-5),4.5', $csv, 'CSV harus memuat rata-rata bintang.');
         TestAssert::notContains('6103014502910001', $csv, 'CSV eviden ZI tidak boleh memuat NIK.');
     },
+
+    'QueueEngine: auto check-in geofence saat tiba normal dan blokir saat anomali teleport' => static function (): void {
+        $config = antrian_config();
+        $config['db']['driver'] = 'sqlite';
+        $config['db']['sqlite_path'] = ':memory:';
+        $config['sipp']['mode'] = 'mock';
+
+        $db = new Database($config);
+        $pdo = $db->appPdo();
+        $guard = new SecurityGuard($pdo, 'kunci-uji-auto-checkin-2026', 'sqlite');
+        $sipp = new SippScheduleRepository($db, $config);
+        $matcher = new IdentityMatcher(0.80);
+        $geo = new GeoFenceService(0.130680, 110.587740, 150, 120);
+        $qr = new DynamicQrService('qr-secret-auto-2026', 45);
+        $engine = new QueueEngineService($pdo, $guard, $sipp, $matcher, $geo, $qr, $config);
+        $today = '2026-12-08';
+
+        // 1. Pihak daftar langsung di titik PA Sanggau -> langsung auto check-in ARRIVED_VERIFIED.
+        $atCourt = $engine->registerPreQueue([
+            'nama' => 'Hendra Wijaya',
+            'nik' => '6103012104850003',
+            'lat' => 0.130690,
+            'lng' => 110.587750,
+            'accuracy_m' => 18.0,
+        ], $today, '2026-12-08 07:10:00');
+        TestAssert::isTrue($atCourt['ok'], 'Pendaftaran di area pengadilan harus sukses.');
+        TestAssert::isTrue((bool) $atCourt['auto_checked_in'], 'Harus auto check-in.');
+        TestAssert::same('ARRIVED_VERIFIED', $atCourt['entry']['status']);
+        TestAssert::same('auto_geofence', $atCourt['entry']['verification_method']);
+
+        // 2. Pihak daftar dari 50 km jauh lalu teleport dalam 10 detik ke pengadilan -> auto check-in WAJIB diblokir.
+        $farReg = $engine->registerPreQueue([
+            'nama' => 'Siti Aminah',
+            'nik' => '6103014502910001',
+            'lat' => 0.580000,
+            'lng' => 110.587740,
+            'accuracy_m' => 20.0,
+        ], $today, '2026-12-08 07:15:00');
+        TestAssert::same('PRE_QUEUE', $farReg['entry']['status']);
+
+        $teleport = $engine->updateLocation(
+            $farReg['session_token_hash'],
+            0.130690,
+            110.587750,
+            15.0,
+            $today,
+            '2026-12-08 07:15:10'
+        );
+        TestAssert::isFalse((bool) $teleport['auto_checked_in'], 'Teleport GPS wajib memblokir auto check-in.');
+        TestAssert::same('PRE_QUEUE', $teleport['entry']['status'], 'Tetap PRE_QUEUE hingga verifikasi QR/petugas.');
+    },
 ];

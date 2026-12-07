@@ -2,6 +2,8 @@ import {
   AlertTriangle,
   Award,
   CheckCircle2,
+  Eye,
+  EyeOff,
   ListOrdered,
   Lock,
   LogOut,
@@ -29,6 +31,7 @@ export function StaffDashboard() {
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -143,18 +146,18 @@ export function StaffDashboard() {
 
   if (user === null) {
     return (
-      <div className="mx-auto w-full max-w-md px-4 py-10">
-        <div className="pa-card p-6">
-          <div className="flex items-center gap-2.5 border-b border-[var(--pa-border)] pb-4">
-            <Lock className="h-5 w-5 text-[var(--pa-emerald)]" />
-            <div>
+      <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
+        <div className="pa-card w-full p-6">
+          <div className="border-l-4 border-[var(--pa-gold)] pl-3">
+            <div className="flex items-center gap-2">
+              <Lock className="h-4 w-4 text-[var(--pa-emerald)]" />
               <h1 className="text-lg font-bold text-[var(--pa-emerald-deep)]">
                 Panel Petugas Sidang &amp; Eviden ZI
               </h1>
-              <p className="text-xs text-[var(--pa-ink-muted)]">
-                Khusus Petugas Sidang &amp; Admin Kepaniteraan PA Sanggau
-              </p>
             </div>
+            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+              Khusus Petugas Sidang &amp; Admin Kepaniteraan PA Sanggau
+            </p>
           </div>
 
           {errorMsg !== null && (
@@ -163,7 +166,7 @@ export function StaffDashboard() {
             </div>
           )}
 
-          <form onSubmit={(e) => void handleLogin(e)} className="mt-4 space-y-4">
+          <form onSubmit={(e) => void handleLogin(e)} className="mt-5 space-y-4">
             <div>
               <label htmlFor="staff-user" className="mb-1 block text-xs font-semibold">
                 Nama Pengguna
@@ -183,25 +186,40 @@ export function StaffDashboard() {
               <label htmlFor="staff-pass" className="mb-1 block text-xs font-semibold">
                 Kata Sandi
               </label>
-              <input
-                id="staff-pass"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pa-input"
-                autoComplete="current-password"
-                required
-              />
+              <div className="relative">
+                <input
+                  id="staff-pass"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pa-input pr-11"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[3px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={loginBusy}
-              className="pa-btn-primary w-full py-2.5 text-sm"
+              className="pa-btn-primary min-h-[44px] w-full py-2.5 text-sm"
             >
               {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}
             </button>
           </form>
+
+          <p className="mt-4 border-t border-[var(--pa-border)] pt-3 text-[11px] text-[var(--pa-ink-muted)]">
+            Seluruh aksi verifikasi dan pemanggilan tercatat otomatis dalam log audit Zona
+            Integritas.
+          </p>
         </div>
       </div>
     );

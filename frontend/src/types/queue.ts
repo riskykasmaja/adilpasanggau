@@ -6,7 +6,7 @@ export type QueueStatus =
   | 'COMPLETED'
   | 'CANCELLED';
 
-export type VerificationMethod = 'qr_geofence' | 'manual_staff' | null;
+export type VerificationMethod = 'auto_geofence' | 'qr_geofence' | 'manual_staff' | null;
 
 export interface GpsReading {
   lat: number;
@@ -64,6 +64,8 @@ export interface LitigantStatusResponse {
   ok: true;
   has_session?: boolean;
   session_token?: string;
+  auto_checked_in?: boolean;
+  auto_checkin_blocked_reason?: string;
   entry: LitigantEntry | null;
 }
 
@@ -196,6 +198,7 @@ export interface ZiReportResponse {
     total_hadir_terverifikasi: number;
     total_selesai_sidang: number;
     tingkat_kehadiran_persen: number;
+    metode_auto_geofence: number;
     metode_qr_geofence: number;
     metode_manual_petugas: number;
     rata_rata_jarak_km: number;

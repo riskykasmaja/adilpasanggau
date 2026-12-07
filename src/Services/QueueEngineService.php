@@ -91,11 +91,12 @@ final class QueueEngineService
         $nikHash = $this->guard->hmac($cleanNik, 'pihak_nik');
         $nikMasked = Helpers::maskNik($cleanNik);
         $tokenPair = $this->guard->issueLitigantToken();
+        $autoCheckIn = $geo['inside_geofence'] && $geo['accuracy_ok'];
 
         $this->pdo->beginTransaction();
         try {
             $existingStmt = $this->pdo->prepare(
-                'SELECT id, status, last_lat, last_lng, last_ping_at
+                'SELECT id, status, last_lat, last_lng, last_ping_at, gps_anomaly_flag
                  FROM queue_entries
                  WHERE sidang_date = :d AND sipp_jadwal_id = :jid AND pihak_role = :role AND nik_hash = :nh'
             );
@@ -109,9 +110,15 @@ final class QueueEngineService
 
             if (is_array($existing)) {
                 $entryId = (int) $existing['id'];
+                $canPromoteExisting = $autoCheckIn
+                    && (string) $existing['status'] === 'PRE_QUEUE'
+                    && (int) $existing['gps_anomaly_flag'] === 0;
                 $upd = $this->pdo->prepare(
                     'UPDATE queue_entries
                      SET session_token_hash = :sth,
+                         status = CASE WHEN :promote = 1 THEN \'ARRIVED_VERIFIED\' ELSE status END,
+                         verification_method = CASE WHEN :promote2 = 1 THEN \'auto_geofence\' ELSE verification_method END,
+                         verified_arrived_at = CASE WHEN :promote3 = 1 THEN COALESCE(verified_arrived_at, :arrived_at) ELSE verified_arrived_at END,
                          last_distance_m = :dist,
                          last_lat = :lat,
                          last_lng = :lng,
@@ -122,6 +129,10 @@ final class QueueEngineService
                 );
                 $upd->execute([
                     ':sth' => $tokenPair['hash'],
+                    ':promote' => $canPromoteExisting ? 1 : 0,
+                    ':promote2' => $canPromoteExisting ? 1 : 0,
+                    ':promote3' => $canPromoteExisting ? 1 : 0,
+                    ':arrived_at' => $now,
                     ':dist' => $geo['distance_m'],
                     ':lat' => $lat,
                     ':lng' => $lng,
@@ -130,21 +141,26 @@ final class QueueEngineService
                     ':pwa' => $isPwa,
                     ':id' => $entryId,
                 ]);
+                $autoCheckIn = $canPromoteExisting;
             } else {
                 $fullName = (string) $cand['pihak_nama'];
+                $initialStatus = $autoCheckIn ? 'ARRIVED_VERIFIED' : 'PRE_QUEUE';
+                $initialMethod = $autoCheckIn ? 'auto_geofence' : null;
+                $initialArrivedAt = $autoCheckIn ? $now : null;
+
                 $ins = $this->pdo->prepare(
                     'INSERT INTO queue_entries (
                         sidang_date, sipp_jadwal_id, sipp_perkara_id, nomor_perkara, jenis_perkara,
                         ruangan_id, ruangan_nama, agenda, pihak_role, pihak_nama_masked, pihak_nama_label,
-                        nik_hash, nik_masked, match_score, session_token_hash, status,
+                        nik_hash, nik_masked, match_score, session_token_hash, status, verification_method,
                         initial_distance_m, last_distance_m, last_lat, last_lng, last_accuracy_m,
-                        last_ping_at, is_pwa_standalone, created_at
+                        last_ping_at, is_pwa_standalone, created_at, verified_arrived_at
                     ) VALUES (
                         :sidang_date, :jadwal_id, :perkara_id, :nomor_perkara, :jenis_perkara,
                         :ruangan_id, :ruangan_nama, :agenda, :pihak_role, :nama_masked, :nama_label,
-                        :nik_hash, :nik_masked, :match_score, :session_hash, :status,
+                        :nik_hash, :nik_masked, :match_score, :session_hash, :status, :ver_method,
                         :init_dist, :last_dist, :lat, :lng, :acc,
-                        :ping_at, :is_pwa, :created_at
+                        :ping_at, :is_pwa, :created_at, :arrived_at
                     )'
                 );
                 $ins->execute([
@@ -163,7 +179,8 @@ final class QueueEngineService
                     ':nik_masked' => $nikMasked,
                     ':match_score' => $match['score'],
                     ':session_hash' => $tokenPair['hash'],
-                    ':status' => 'PRE_QUEUE',
+                    ':status' => $initialStatus,
+                    ':ver_method' => $initialMethod,
                     ':init_dist' => $geo['distance_m'],
                     ':last_dist' => $geo['distance_m'],
                     ':lat' => $lat,
@@ -172,16 +189,25 @@ final class QueueEngineService
                     ':ping_at' => $now,
                     ':is_pwa' => $isPwa,
                     ':created_at' => $now,
+                    ':arrived_at' => $initialArrivedAt,
                 ]);
                 $entryId = (int) $this->pdo->lastInsertId();
             }
 
             $this->insertPing($entryId, $today, $lat, $lng, $accuracyM, $geo['distance_m'], null, 0, $now);
-            $this->guard->audit('litigant', (string) $entryId, 'PRE_QUEUE_REGISTERED', 'queue_entry', (string) $entryId, [
-                'match_score' => $match['score'],
-                'distance_m' => $geo['distance_m'],
-                'ruangan_id' => (int) ($cand['ruangan_id'] ?? 1),
-            ]);
+            $this->guard->audit(
+                'litigant',
+                (string) $entryId,
+                $autoCheckIn ? 'ARRIVAL_AUTO_GEOFENCE' : 'PRE_QUEUE_REGISTERED',
+                'queue_entry',
+                (string) $entryId,
+                [
+                    'match_score' => $match['score'],
+                    'distance_m' => $geo['distance_m'],
+                    'ruangan_id' => (int) ($cand['ruangan_id'] ?? 1),
+                    'auto_checked_in' => $autoCheckIn,
+                ]
+            );
             $this->pdo->commit();
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
@@ -193,6 +219,7 @@ final class QueueEngineService
         $statusRes = $this->getLitigantStatus($tokenPair['hash'], $today);
         $statusRes['session_token'] = $tokenPair['raw'];
         $statusRes['session_token_hash'] = $tokenPair['hash'];
+        $statusRes['auto_checked_in'] = $autoCheckIn;
         return $statusRes;
     }
 
@@ -244,11 +271,19 @@ final class QueueEngineService
             }
         }
 
+        $canAutoCheckIn = (string) $entry['status'] === 'PRE_QUEUE'
+            && $geo['inside_geofence']
+            && $geo['accuracy_ok']
+            && $anomalyFlag === 0;
+
         $this->pdo->beginTransaction();
         try {
             $upd = $this->pdo->prepare(
                 'UPDATE queue_entries
-                 SET last_distance_m = :dist,
+                 SET status = CASE WHEN :auto_ci = 1 THEN \'ARRIVED_VERIFIED\' ELSE status END,
+                     verification_method = CASE WHEN :auto_ci2 = 1 THEN \'auto_geofence\' ELSE verification_method END,
+                     verified_arrived_at = CASE WHEN :auto_ci3 = 1 THEN COALESCE(verified_arrived_at, :arrived_at) ELSE verified_arrived_at END,
+                     last_distance_m = :dist,
                      last_lat = :lat,
                      last_lng = :lng,
                      last_accuracy_m = :acc,
@@ -258,6 +293,10 @@ final class QueueEngineService
                  WHERE id = :id'
             );
             $upd->execute([
+                ':auto_ci' => $canAutoCheckIn ? 1 : 0,
+                ':auto_ci2' => $canAutoCheckIn ? 1 : 0,
+                ':auto_ci3' => $canAutoCheckIn ? 1 : 0,
+                ':arrived_at' => $now,
                 ':dist' => $geo['distance_m'],
                 ':lat' => $lat,
                 ':lng' => $lng,
@@ -269,6 +308,12 @@ final class QueueEngineService
             ]);
 
             $this->insertPing((int) $entry['id'], $today, $lat, $lng, $accuracyM, $geo['distance_m'], $speedKmh, $anomalyFlag, $now);
+            if ($canAutoCheckIn) {
+                $this->guard->audit('litigant', (string) $entry['id'], 'ARRIVAL_AUTO_GEOFENCE', 'queue_entry', (string) $entry['id'], [
+                    'distance_m' => $geo['distance_m'],
+                    'accuracy_m' => $accuracyM,
+                ]);
+            }
             $this->pdo->commit();
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
@@ -279,6 +324,10 @@ final class QueueEngineService
 
         $res = $this->getLitigantStatus($tokenHash, $today);
         $res['geofence'] = $geo;
+        $res['auto_checked_in'] = $canAutoCheckIn;
+        if ((string) $entry['status'] === 'PRE_QUEUE' && $geo['inside_geofence'] && $anomalyFlag === 1) {
+            $res['auto_checkin_blocked_reason'] = 'Anomali perpindahan GPS terdeteksi. Silakan check-in fisik melalui QR Dinamis ruang tunggu atau petugas sidang.';
+        }
         return $res;
     }
 

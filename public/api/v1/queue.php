@@ -104,6 +104,7 @@ try {
             'ok' => true,
             'has_session' => true,
             'session_token' => $rawToken,
+            'auto_checked_in' => !empty($res['auto_checked_in']),
             'entry' => $res['entry'],
         ], 201);
     }

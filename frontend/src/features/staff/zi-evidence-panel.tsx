@@ -226,9 +226,9 @@ export function ZiEvidencePanel() {
                 </span>
               </div>
               <div className="rounded-[3px] border border-[var(--pa-border)] px-3 py-2">
-                Validasi Mandiri QR + Geofence:{' '}
+                Validasi Mandiri (Auto GPS / QR):{' '}
                 <strong className="tabular-nums text-[var(--pa-emerald-deep)]">
-                  {report.summary.metode_qr_geofence}
+                  {report.summary.metode_auto_geofence} / {report.summary.metode_qr_geofence}
                 </strong>
               </div>
               <div className="rounded-[3px] border border-[var(--pa-border)] px-3 py-2">

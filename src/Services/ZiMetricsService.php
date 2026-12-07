@@ -160,6 +160,7 @@ final class ZiMetricsService
         $totalPendaftar = 0;
         $totalHadir = 0;
         $totalSelesai = 0;
+        $autoGeoCount = 0;
         $qrCount = 0;
         $manualCount = 0;
         $anomalyCount = 0;
@@ -221,7 +222,10 @@ final class ZiMetricsService
                 $byRoom[$room]['selesai_sidang']++;
             }
 
-            if ($method === 'qr_geofence') {
+            if ($method === 'auto_geofence') {
+                $autoGeoCount++;
+                $daily[$d]['metode_qr_geofence']++;
+            } elseif ($method === 'qr_geofence') {
                 $qrCount++;
                 $daily[$d]['metode_qr_geofence']++;
             } elseif ($method === 'manual_staff') {
@@ -358,6 +362,7 @@ final class ZiMetricsService
                 'total_hadir_terverifikasi' => $totalHadir,
                 'total_selesai_sidang' => $totalSelesai,
                 'tingkat_kehadiran_persen' => $totalPendaftar > 0 ? round(($totalHadir / $totalPendaftar) * 100.0, 1) : 0.0,
+                'metode_auto_geofence' => $autoGeoCount,
                 'metode_qr_geofence' => $qrCount,
                 'metode_manual_petugas' => $manualCount,
                 'rata_rata_jarak_km' => $totalPendaftar > 0 ? round(($distanceSumM / $totalPendaftar) / 1000.0, 2) : 0.0,
