@@ -351,7 +351,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-[var(--pa-canvas)]">
         {entry === null ? (
           <>
-            {/* Foto Arsitektural Fasad Asli PA Sanggau — Editorial Luxury (HP & Tablet) */}
+            {/* Fasad Asli PA Sanggau utuh tanpa pill mengambang */}
             <header className="relative h-64 w-full overflow-hidden bg-[#181715] sm:h-72">
               <img
                 src="/hero-atrium.jpg"
@@ -362,26 +362,30 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(20,19,17,0.58) 0%, rgba(20,19,17,0.14) 48%, rgba(249,247,242,0.72) 86%, rgba(249,247,242,1) 100%)',
+                    'linear-gradient(180deg, rgba(20,19,17,0.52) 0%, rgba(20,19,17,0.06) 52%, rgba(249,247,242,0.88) 92%, rgba(249,247,242,1) 100%)',
                 }}
               />
-              <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-4 text-white sm:px-6 sm:pt-5">
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-5 text-white">
                 <div className="flex items-center gap-2.5">
                   <AdilCrest />
                   <div>
-                    <p className="text-sm font-bold leading-none tracking-tight">ADIL</p>
-                    <p className="mt-0.5 text-[10px] tracking-[0.14em] uppercase text-white/85">
+                    <p className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
+                      ADIL
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-normal text-white/80">
                       Pengadilan Agama Sanggau
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full border border-white/20 bg-black/25 px-2.5 py-1 font-mono text-[10px] font-medium text-white/95">
+                <span className="font-mono text-[11px] text-white/85">
                   {meta?.app.sidang_date ?? ''}
                 </span>
               </div>
+            </header>
 
-              <div className="absolute bottom-3 left-5 sm:left-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#e2ded4] bg-[#faf8f4]/95 px-3 py-1 text-[11px] font-medium text-[#141311] shadow-xs">
+            <main className="pa-animate-enter flex-1 px-6 pb-8 pt-1">
+              <div className="flex items-center justify-between border-b border-[#e2ded4] pb-3.5 text-[12px] text-[var(--pa-ink-muted)]">
+                <span className="inline-flex items-center gap-2 text-[#141311]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       meta?.operating.is_open ? 'bg-[#166534]' : 'bg-[#a67c37]'
@@ -391,15 +395,13 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     ? `Buka hingga ${meta.operating.close_time} WIB`
                     : `Jam layanan ${meta?.operating.open_time ?? '06:00'}–${meta?.operating.close_time ?? '14:00'} WIB`}
                 </span>
+                <span className="font-mono text-[11px]">Check-In Sidang</span>
               </div>
-            </header>
-
-            <main className="pa-animate-enter flex-1 px-5 pb-6 pt-2 sm:px-6">
 
               {errorMsg !== null && (
                 <div
                   role="alert"
-                  className="mb-4 flex items-start gap-2 rounded-[11px] border border-[#fecaca] bg-[#fdf2f2] p-3 text-xs text-[#a61c1c]"
+                  className="mt-4 flex items-start gap-2.5 border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{errorMsg}</p>
@@ -409,26 +411,26 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               {infoMsg !== null && (
                 <div
                   aria-live="polite"
-                  className="mb-4 flex items-start gap-2 rounded-[11px] border border-[#cce5d4] bg-[#f1f8f3] p-3 text-xs text-[#166534]"
+                  className="mt-4 flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#f1f8f3] px-3.5 py-2.5 text-xs text-[#166534]"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{infoMsg}</p>
                 </div>
               )}
 
-              <h1 className="font-editorial text-[34px] font-semibold leading-[1.06] text-[#141311]">
-                Ambil antrean <span className="italic font-medium text-[#855e24]">sidang.</span>
+              <h1 className="mt-6 text-[28px] font-medium leading-[1.15] tracking-[-0.03em] text-[#141311]">
+                Ambil antrean sidang
               </h1>
-              <p className="mt-2.5 text-[13.5px] leading-relaxed text-[var(--pa-ink-muted)]">
+              <p className="mt-2 text-[14px] leading-relaxed text-[var(--pa-ink-muted)]">
                 Masukkan nama utama dan NIK Anda. Nomor antrean menyesuaikan otomatis saat Anda tiba
                 di pengadilan.
               </p>
 
-              <form onSubmit={(e) => void handleRegister(e)} className="mt-6 space-y-4">
+              <form onSubmit={(e) => void handleRegister(e)} className="mt-7 space-y-6">
                 <div>
                   <label
                     htmlFor="litigant-nama"
-                    className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pa-ink-muted)]"
+                    className="block text-[12px] font-medium text-[var(--pa-ink-muted)]"
                   >
                     Nama utama (tanpa bin / binti)
                   </label>
@@ -438,22 +440,22 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     value={nama}
                     onChange={(e) => setNama(e.target.value)}
                     placeholder="Siti Aminah"
-                    className="pa-input"
+                    className="pa-field-line"
                     autoComplete="name"
                     required
                   />
                 </div>
 
                 <div>
-                  <div className="mb-1.5 flex items-baseline justify-between">
+                  <div className="flex items-baseline justify-between">
                     <label
                       htmlFor="litigant-nik"
-                      className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--pa-ink-muted)]"
+                      className="text-[12px] font-medium text-[var(--pa-ink-muted)]"
                     >
                       NIK (16 digit KTP)
                     </label>
                     <span
-                      className={`font-mono text-[10px] font-semibold ${
+                      className={`font-mono text-[11px] ${
                         nik.length === 16 ? 'text-[#166534]' : 'text-[var(--pa-ink-muted)]'
                       }`}
                     >
@@ -468,13 +470,13 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                     value={nik}
                     onChange={(e) => setNik(e.target.value.replace(/[^0-9]/g, ''))}
                     placeholder="610301xxxxxxxxxx"
-                    className="pa-input font-mono tracking-[0.08em]"
+                    className="pa-field-line font-mono tracking-[0.06em]"
                     autoComplete="off"
                     required
                   />
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-3 rounded-[11px] border border-[#e6e2d8] bg-white px-3.5 py-3 text-xs leading-relaxed text-[var(--pa-ink-muted)] transition-colors hover:border-[#cfc9bc]">
+                <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-relaxed text-[var(--pa-ink-muted)]">
                   <input
                     type="checkbox"
                     checked={gpsConsent}
@@ -483,10 +485,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                   />
                   <span
                     aria-hidden="true"
-                    className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
                       gpsConsent
                         ? 'border-[#141311] bg-[#141311] text-[#faf8f3]'
-                        : 'border-[#c8c3b6] bg-[#faf8f4]'
+                        : 'border-[#bdb8ab] bg-transparent'
                     }`}
                   >
                     {gpsConsent && <Check className="h-3 w-3 stroke-[2.5]" />}
@@ -500,14 +502,14 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 <button
                   type="submit"
                   disabled={busy || (meta !== null && !meta.operating.is_open)}
-                  className="pa-btn-primary mt-1 flex min-h-[52px] w-full items-center justify-center gap-2 px-5 py-3 text-sm"
+                  className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-5 py-3 text-[14px]"
                 >
                   <Compass className="h-4 w-4 text-[#c9a55c]" />
                   {busy ? 'Memverifikasi...' : 'Lanjutkan dengan GPS'}
                 </button>
               </form>
 
-              <p className="mt-5 border-t border-[#e8e4da] pt-4 text-[11.5px] leading-relaxed text-[var(--pa-ink-muted)]">
+              <p className="mt-7 border-t border-[#e2ded4] pt-4 text-[12px] leading-relaxed text-[var(--pa-ink-muted)]">
                 Pihak yang tiba lebih dahulu di pengadilan otomatis menempati urutan terdepan.
                 Antrean manual di meja pengadilan tetap melayani seperti biasa.
               </p>
@@ -515,28 +517,27 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           </>
         ) : (
           <>
-            {/* Header Murni Pihak saat Tiket Aktif (tanpa tautan petugas/TV) */}
-            <header className="flex items-center justify-between border-b border-[#e8e4da] bg-[#faf8f4] px-5 py-3.5">
+            {/* Header Murni Pihak saat Tiket Aktif (tanpa pill, tanpa tautan petugas/TV) */}
+            <header className="flex items-center justify-between border-b border-[#e2ded4] px-6 py-4">
               <div className="flex items-center gap-2.5">
                 <AdilCrest />
                 <div>
-                  <p className="text-sm font-bold leading-none text-[#141311]">ADIL</p>
-                  <p className="mt-0.5 text-[10px] tracking-[0.14em] uppercase text-[var(--pa-ink-muted)]">
-                    PA Sanggau
+                  <p className="text-[13px] font-semibold leading-none text-[#141311]">ADIL</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--pa-ink-muted)]">
+                    Pengadilan Agama Sanggau
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#e2ded4] bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--pa-ink-muted)]">
+              <span className="font-mono text-[11px] text-[var(--pa-ink-muted)]">
                 {entry.sidang_date}
               </span>
             </header>
 
-            <main className="flex-1 space-y-4 px-5 pb-6 pt-5 sm:px-6">
-
+            <main className="flex-1 space-y-6 px-6 pb-8 pt-6">
               {errorMsg !== null && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-[11px] border border-[#fecaca] bg-[#fdf2f2] p-3 text-xs text-[#a61c1c]"
+                  className="flex items-start gap-2.5 border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]"
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{errorMsg}</p>
@@ -546,7 +547,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               {infoMsg !== null && (
                 <div
                   aria-live="polite"
-                  className="flex items-start gap-2 rounded-[11px] border border-[#cce5d4] bg-[#f1f8f3] p-3 text-xs text-[#166534]"
+                  className="flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#f1f8f3] px-3.5 py-2.5 text-xs text-[#166534]"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{infoMsg}</p>
@@ -566,14 +567,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               />
 
               {roomBoard !== null && (
-                <section className="pa-animate-enter rounded-[16px] border border-[#ded9cc] bg-white px-5 py-4 shadow-[0_6px_20px_-14px_rgba(20,19,17,0.14)]">
-                  <div className="flex items-center justify-between border-b border-[#efece3] pb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-[#166534]" />
-                      <h2 className="font-sans text-[11px] font-bold uppercase tracking-[0.12em] text-[#141311]">
-                        Antrean Berjalan
-                      </h2>
-                    </div>
+                <section className="pa-animate-enter border-t border-[#e2ded4] pt-5">
+                  <div className="flex items-baseline justify-between pb-3">
+                    <h2 className="text-[12px] font-medium text-[#141311]">Antrean Berjalan</h2>
                     <span className="font-mono text-[11px] text-[var(--pa-ink-muted)]">
                       {roomBoard.ruangan_nama}
                     </span>
@@ -589,45 +585,45 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                       ...roomBoard.pre_queue.map((item) => ({ ...item, tier: 'OTW' as const })),
                     ];
                     return (
-                      <ul className="divide-y divide-[#efece3] text-xs">
+                      <ul className="divide-y divide-[#e8e4da] border-t border-[#e8e4da] text-[13px]">
                         {combined.map((row, idx) => {
                           const isSelf = row.id === entry.id;
                           return (
                             <li
                               key={row.id}
-                              className={`flex items-center justify-between gap-3 py-2.5 ${
-                                isSelf
-                                  ? '-mx-2.5 rounded-[10px] bg-[#f5f2ea] px-2.5 ring-1 ring-[#e2dcd0]'
-                                  : ''
+                              className={`flex items-center justify-between gap-3 py-3 ${
+                                isSelf ? 'border-l-2 border-[#141311] pl-3' : ''
                               }`}
                             >
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-baseline gap-3.5">
                                 <span
-                                  className={`tabular-nums w-6 font-mono text-sm font-bold ${
-                                    isSelf ? 'text-[#855e24]' : 'text-[#141311]'
+                                  className={`tabular-nums w-6 font-mono text-[13px] ${
+                                    isSelf
+                                      ? 'font-semibold text-[#141311]'
+                                      : 'text-[var(--pa-ink-muted)]'
                                   }`}
                                 >
                                   {String(idx + 1).padStart(2, '0')}
                                 </span>
                                 <div>
-                                  <p className="font-semibold text-[#141311]">
+                                  <p className="font-medium text-[#141311]">
                                     {row.nomor_perkara}
                                     {isSelf && (
-                                      <span className="ml-1.5 rounded-[4px] bg-[#141311] px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#faf8f3]">
-                                        ANDA
+                                      <span className="ml-2 text-[11px] font-normal text-[#855e24]">
+                                        &middot; Anda
                                       </span>
                                     )}
                                   </p>
-                                  <p className="text-[11px] text-[var(--pa-ink-muted)]">
+                                  <p className="text-[12px] text-[var(--pa-ink-muted)]">
                                     {row.pihak_nama_masked}
                                   </p>
                                 </div>
                               </div>
                               <span
-                                className={`tabular-nums rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                                className={`tabular-nums text-[12px] ${
                                   row.tier === 'HADIR'
-                                    ? 'bg-[#f1f8f3] text-[#166534]'
-                                    : 'bg-[#fdf8ec] font-mono text-[#855e24]'
+                                    ? 'font-medium text-[#166534]'
+                                    : 'font-mono text-[var(--pa-ink-muted)]'
                                 }`}
                               >
                                 {row.tier === 'HADIR'
@@ -653,12 +649,12 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           </>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8e4da] bg-[#faf8f4] px-5 py-3.5 text-[11px] text-[var(--pa-ink-muted)]">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2ded4] px-6 py-4 text-[11px] text-[var(--pa-ink-muted)]">
           <span>&copy; 2026 PA Sanggau &middot; Ahmad Mufid Bisri &amp; Tim</span>
           <button
             type="button"
             onClick={onOpenLegal}
-            className="min-h-[36px] font-medium text-[#141311] underline underline-offset-2"
+            className="min-h-[36px] text-[#141311] underline underline-offset-4"
           >
             Hak Cipta &amp; Privasi
           </button>

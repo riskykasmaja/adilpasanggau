@@ -67,85 +67,63 @@ export function BoardingPassTicket({
   const accRequested = entry.manual_acc_requested_at !== null;
 
   return (
-    <article className="pa-pass-shell pa-animate-enter" aria-live="polite">
-      {/* Pita atas berlatar foto arsitektural travertine + garis kuningan tipis */}
-      <div
-        className="relative overflow-hidden border-b border-[#c9a55c]/30 bg-[#141311] px-5 py-3.5 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#faf8f3]"
-        style={{
-          backgroundImage:
-            'linear-gradient(96deg, rgba(20,19,17,0.92) 0%, rgba(20,19,17,0.72) 100%), url(/hero-atrium.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[#e6dcc6]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#c9a55c]" />
-            ADIL Pass &middot; PA Sanggau
-          </span>
-          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white">
-            {entry.ruangan_nama}
-          </span>
+    <article className="pa-animate-enter space-y-6" aria-live="polite">
+      {/* Blok Nomor Antrean Arsitektural — Tanpa kotak, tanpa pill */}
+      <div>
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="text-[var(--pa-ink-muted)]">{entry.ruangan_nama}</span>
+          {isArrived ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#166534]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#166534]" />
+              Hadir Sah
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#855e24]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#a67c37]" />
+              Dalam Perjalanan
+            </span>
+          )}
         </div>
-      </div>
 
-      {/* Blok Nomor Antrean Editorial + Status */}
-      <div className="px-5 pb-4 pt-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--pa-ink-muted)]">
-              Nomor Antrean
-            </p>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-editorial tabular-nums text-[84px] font-semibold leading-[0.94] tracking-[-0.045em] text-[#141311]">
-                {queueText}
-              </span>
-              <span className="font-mono text-xs font-medium text-[var(--pa-ink-muted)]">
-                / {String(entry.total_room_active).padStart(2, '0')}
-              </span>
-            </div>
+        <div className="mt-3 flex items-end justify-between gap-4">
+          <div className="flex items-baseline gap-2.5">
+            <span className="tabular-nums text-[92px] font-light leading-[0.88] tracking-[-0.055em] text-[#141311]">
+              {queueText}
+            </span>
+            <span className="font-mono text-[13px] text-[var(--pa-ink-muted)]">
+              / {String(entry.total_room_active).padStart(2, '0')}
+            </span>
           </div>
 
-          <div className="pt-0.5 text-right">
-            {isArrived ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bbf7d0] bg-[#f1f8f3] px-2.5 py-1 text-[11px] font-semibold text-[#166534]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#166534]" />
-                Hadir Sah
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead9b0] bg-[#fdf8ec] px-2.5 py-1 text-[11px] font-semibold text-[#855e24]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#a67c37]" />
-                Dalam Perjalanan
-              </span>
-            )}
-            <p className="mt-2.5 font-mono text-[12px] font-semibold tracking-tight text-[#141311]">
+          <div className="pb-1 text-right">
+            <p className="font-mono text-[13px] font-medium text-[#141311]">
               {entry.nomor_perkara}
             </p>
-            <p className="mt-0.5 text-[11px] text-[var(--pa-ink-muted)]">{entry.jenis_perkara}</p>
+            <p className="mt-0.5 text-[12px] text-[var(--pa-ink-muted)]">{entry.jenis_perkara}</p>
           </div>
         </div>
 
-        {/* Jalur Progres Kedatangan Presisi (Origin -> PA Sanggau) */}
-        <div className="mt-5 rounded-[11px] border border-[#ece8de] bg-[#faf8f4] px-3.5 py-3">
-          <div className="flex items-center justify-between text-[11px]">
+        {/* Garis Progres Kedatangan 2px Langsung di Kanvas */}
+        <div className="mt-6">
+          <div className="flex items-center justify-between text-[12px]">
             <span className="text-[var(--pa-ink-muted)]">
               {isArrived
                 ? 'Posisi prioritas aktif di ruang tunggu'
                 : `${entry.arrived_ahead_count} pihak sah hadir di depan Anda`}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-[#141311]">
+            <span className="font-mono text-[12px] font-medium text-[#141311]">
               {isArrived ? 'Di Lokasi' : formatDistanceId(entry.last_distance_m)}
             </span>
           </div>
           <div className="mt-2.5 flex items-center gap-2">
             <span
-              className={`h-2 w-2 shrink-0 rounded-full ${
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                 isArrived ? 'bg-[#166534]' : 'bg-[#141311]'
               }`}
             />
-            <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-[#e4dfd3]">
+            <div className="relative h-[2px] flex-1 overflow-hidden bg-[#e2ded4]">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
+                className={`h-full transition-all duration-500 ${
                   isArrived ? 'bg-[#166534]' : 'bg-[#141311]'
                 }`}
                 style={{ width: `${progressPct}%` }}
@@ -153,137 +131,129 @@ export function BoardingPassTicket({
             </div>
             <MapPin
               className={`h-3.5 w-3.5 shrink-0 ${
-                isArrived ? 'text-[#166534]' : 'text-[#a67c37]'
+                isArrived ? 'text-[#166534]' : 'text-[#855e24]'
               }`}
             />
           </div>
         </div>
       </div>
 
-      {/* Garis Sobekan Tiket */}
-      <div className="pa-pass-seam" aria-hidden="true">
-        <div className="pa-pass-dash" />
-      </div>
+      {/* Detail Perkara Berbatas Hairline */}
+      <dl className="divide-y divide-[#e8e4da] border-y border-[#e2ded4] text-[13px]">
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-[var(--pa-ink-muted)]">Pihak</dt>
+          <dd className="text-right font-medium text-[#141311]">
+            {entry.pihak_nama_masked}{' '}
+            <span className="font-mono text-[12px] font-normal text-[var(--pa-ink-muted)]">
+              ({entry.nik_masked})
+            </span>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-[var(--pa-ink-muted)]">Agenda</dt>
+          <dd className="text-right text-[#141311]">{entry.agenda}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 py-3">
+          <dt className="text-[var(--pa-ink-muted)]">Konfirmasi</dt>
+          <dd className="text-right font-medium text-[#141311]">
+            {verificationLabel(entry.verification_method)}
+          </dd>
+        </div>
+      </dl>
 
-      {/* Detail Perkara & 3 Jalur Konfirmasi Kehadiran */}
-      <div className="space-y-4 px-5 pb-5 pt-2">
-        <dl className="divide-y divide-[#efece3] text-xs">
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-[var(--pa-ink-muted)]">Pihak</dt>
-            <dd className="text-right font-semibold text-[#141311]">
-              {entry.pihak_nama_masked}{' '}
-              <span className="font-mono text-[11px] font-normal text-[var(--pa-ink-muted)]">
-                ({entry.nik_masked})
-              </span>
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-[var(--pa-ink-muted)]">Agenda</dt>
-            <dd className="text-right font-medium text-[#141311]">{entry.agenda}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3 py-2.5">
-            <dt className="text-[var(--pa-ink-muted)]">Konfirmasi</dt>
-            <dd className="text-right font-semibold text-[#141311]">
-              {verificationLabel(entry.verification_method)}
-            </dd>
-          </div>
-        </dl>
+      {isArrived && (
+        <div className="flex items-start gap-2.5 border-l-2 border-[#166534] pl-3.5 text-[13px] text-[#166534]">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="leading-snug">
+            Kehadiran sah tercatat. Silakan menunggu panggilan di{' '}
+            <span className="font-semibold">{entry.ruangan_nama}</span>.
+          </p>
+        </div>
+      )}
 
-        {isArrived && (
-          <div className="flex items-center gap-2.5 rounded-[11px] border border-[#cce5d4] bg-[#f1f8f3] px-3.5 py-3 text-xs text-[#166534]">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <p className="leading-snug">
-              Kehadiran sah tercatat. Silakan menunggu panggilan di{' '}
-              <strong className="font-semibold">{entry.ruangan_nama}</strong>.
-            </p>
-          </div>
-        )}
-
-        {entry.status === 'PRE_QUEUE' && (
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onUpdateLocation}
-              className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-4 py-3 text-sm"
-            >
-              <Compass className="h-4 w-4 text-[#c9a55c]" />
-              {busy ? 'Mendeteksi Lokasi...' : 'Deteksi Lokasi (Auto Check-In)'}
-            </button>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onOpenQr}
-                className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-xs"
-              >
-                <QrCode className="h-3.5 w-3.5 text-[#625f58]" />
-                Scan QR
-              </button>
-
-              {accRequested ? (
-                <div className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[11px] border border-[#ead9b0] bg-[#fdf8ec] px-2.5 py-2 text-center text-[11px] font-semibold text-[#855e24]">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                  Menunggu ACC
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onRequestAcc}
-                  className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-xs"
-                >
-                  <UserCheck className="h-3.5 w-3.5 text-[#625f58]" />
-                  Minta ACC Petugas
-                </button>
-              )}
-            </div>
-
-            {/* Sakelar iOS-grade untuk auto-deteksi GPS berkala */}
-            <div className="flex items-center justify-between rounded-[11px] border border-[#ece8de] bg-[#faf8f4] px-3.5 py-2.5">
-              <span className="text-xs text-[var(--pa-ink-muted)]">
-                Auto-deteksi GPS tiap 30 detik
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={autoTrack}
-                aria-label="Aktifkan auto-deteksi GPS tiap 30 detik"
-                onClick={() => onToggleAutoTrack(!autoTrack)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-                  autoTrack ? 'bg-[#141311]' : 'bg-[#d9d4c7]'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                    autoTrack ? 'translate-x-[22px]' : 'translate-x-[3px]'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="flex items-center justify-between border-t border-[#efece3] pt-3 text-xs">
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-[#141311] transition-opacity hover:opacity-75"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Segarkan
-          </button>
+      {entry.status === 'PRE_QUEUE' && (
+        <div className="space-y-3">
           <button
             type="button"
             disabled={busy}
-            onClick={onLeaveSession}
-            className="inline-flex min-h-[38px] items-center gap-1.5 text-[var(--pa-ink-muted)] transition-colors hover:text-[var(--pa-danger)]"
+            onClick={onUpdateLocation}
+            className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-4 py-3 text-[14px]"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            Keluar Sesi
+            <Compass className="h-4 w-4 text-[#c9a55c]" />
+            {busy ? 'Mendeteksi Lokasi...' : 'Deteksi Lokasi (Auto Check-In)'}
           </button>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onOpenQr}
+              className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#625f58]" />
+              Scan QR
+            </button>
+
+            {accRequested ? (
+              <div className="flex min-h-[46px] items-center justify-center gap-1.5 border border-[#dfd4bc] px-2.5 py-2 text-center text-[12px] font-medium text-[#855e24]">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                Menunggu ACC
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onRequestAcc}
+                className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
+              >
+                <UserCheck className="h-3.5 w-3.5 text-[#625f58]" />
+                Minta ACC Petugas
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-[12.5px] text-[var(--pa-ink-muted)]">
+              Auto-deteksi GPS tiap 30 detik
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoTrack}
+              aria-label="Aktifkan auto-deteksi GPS tiap 30 detik"
+              onClick={() => onToggleAutoTrack(!autoTrack)}
+              className={`relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+                autoTrack ? 'bg-[#141311]' : 'bg-[#d4cfc3]'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
+                  autoTrack ? 'translate-x-[21px]' : 'translate-x-[3px]'
+                }`}
+              />
+            </button>
+          </div>
         </div>
+      )}
+
+      <div className="flex items-center justify-between pt-1 text-[12.5px]">
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-[#141311] transition-opacity hover:opacity-70"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Segarkan
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onLeaveSession}
+          className="inline-flex min-h-[38px] items-center gap-1.5 text-[var(--pa-ink-muted)] transition-colors hover:text-[var(--pa-danger)]"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Keluar Sesi
+        </button>
       </div>
     </article>
   );
