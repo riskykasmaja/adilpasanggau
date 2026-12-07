@@ -2,27 +2,28 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --pa-emerald-obsidian: #111110;
-  --pa-emerald-board: #181715;
-  --pa-emerald-deep: #141311;
-  --pa-emerald: #23211e;
-  --pa-emerald-hover: #33302c;
-  --pa-gold-text: #855e24;
-  --pa-gold: #a67c37;
-  --pa-gold-bright: #c9a55c;
-  --pa-stone: #ebe8df;
-  --pa-canvas: #f9f7f2;
+  --pa-emerald-obsidian: #101d18;
+  --pa-emerald-board: #16241e;
+  --pa-emerald-deep: #12231d;
+  --pa-emerald: #1c332a;
+  --pa-emerald-hover: #244035;
+  --pa-gold-text: #866224;
+  --pa-gold: #a47b34;
+  --pa-gold-bright: #d4b475;
+  --pa-stone: #ece7dd;
+  --pa-canvas: #f7f4ee;
   --pa-paper: #ffffff;
   --pa-surface: #ffffff;
+  --pa-surface-soft: #eee9df;
   --pa-input-bg: #ffffff;
-  --pa-highlight: #f3f0e8;
-  --pa-border: #e2ded4;
-  --pa-ink: #141311;
-  --pa-ink-muted: #625f58;
+  --pa-highlight: #f0ece3;
+  --pa-border: #e3ddd1;
+  --pa-ink: #1e1d1a;
+  --pa-ink-muted: #6e6960;
   --pa-danger: #a61c1c;
   --pa-danger-bg: #fdf2f2;
   --pa-ok: #166534;
-  --pa-ok-bg: #f1f8f3;
+  --pa-ok-bg: #edf7f0;
 }
 
 @layer base {
@@ -32,21 +33,19 @@
     padding: 0;
     background-color: var(--pa-canvas);
     color: var(--pa-ink);
-    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  h1,
-  h2,
   .font-editorial {
-    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    letter-spacing: -0.03em;
+    font-family: 'Newsreader', Georgia, Cambria, serif;
+    font-optical-sizing: auto;
   }
 
   .font-mono {
-    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
 
@@ -57,70 +56,83 @@
 .pa-card {
   background-color: var(--pa-surface);
   border: 1px solid var(--pa-border);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
-/* Input garis bawah arsitektural tanpa kotak kaku (POV Pihak) */
-.pa-field-line {
+/* Input tonal lembut ala aplikasi flagship modern (Airbnb / Apple / Wise) */
+.pa-soft-field {
   width: 100%;
-  background-color: transparent;
-  border: 0;
-  border-bottom: 1px solid #c4beb2;
-  border-radius: 0;
-  padding: 0.72rem 0;
-  color: #24221f;
-  font-size: 1rem;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  background-color: rgba(235, 229, 218, 0.72);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 0.86rem 1rem;
+  color: var(--pa-ink);
+  font-size: 0.98rem;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.pa-field-line::placeholder {
-  color: #a6a196;
+.pa-soft-field::placeholder {
+  color: #9e988c;
 }
 
-.pa-field-line:focus {
+.pa-soft-field:focus {
   outline: none;
-  border-bottom-color: #1c1b18;
-  box-shadow: inset 0 -1px 0 0 #1c1b18;
+  background-color: #ffffff;
+  border-color: rgba(18, 35, 29, 0.24);
+  box-shadow: 0 6px 20px -10px rgba(18, 35, 29, 0.16);
 }
 
 .pa-btn-primary {
-  background-color: #1c1b18;
-  color: #faf9f6;
-  border: 1px solid #1c1b18;
-  border-radius: 4px;
-  font-weight: 500;
+  background-color: #12231d;
+  color: #faf8f3;
+  border: 1px solid #12231d;
+  border-radius: 14px;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  transition: background-color 140ms ease, opacity 140ms ease;
+  box-shadow: 0 10px 22px -12px rgba(18, 35, 29, 0.45);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
 }
 
 .pa-btn-primary:hover:not(:disabled) {
-  background-color: #2e2c28;
+  background-color: #1b332a;
+  box-shadow: 0 12px 26px -12px rgba(18, 35, 29, 0.55);
 }
 
 .pa-btn-primary:disabled {
-  opacity: 0.38;
+  background-color: #2f3b36;
+  border-color: #2f3b36;
+  opacity: 0.52;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .pa-btn-secondary {
-  background-color: transparent;
-  color: #141311;
-  border: 1px solid #d2cdc2;
-  border-radius: 4px;
-  font-weight: 500;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  background-color: rgba(235, 229, 218, 0.65);
+  color: #1e1d1a;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-weight: 600;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .pa-btn-secondary:hover:not(:disabled) {
-  border-color: #141311;
-  background-color: #f3f0e8;
+  background-color: #e7e1d5;
+  border-color: rgba(18, 35, 29, 0.14);
 }
 
 .pa-input {
   width: 100%;
   background-color: #ffffff;
   border: 1px solid #d6d1c6;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.72rem 0.85rem;
   color: var(--pa-ink);
   font-size: 0.95rem;
@@ -133,7 +145,7 @@
 
 .pa-input:focus {
   outline: none;
-  border-color: #141311;
+  border-color: #12231d;
 }
 
 @keyframes paFadeLift {

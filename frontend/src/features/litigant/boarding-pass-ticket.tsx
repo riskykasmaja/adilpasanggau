@@ -7,6 +7,7 @@ import {
   RefreshCw,
   UserCheck,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { formatDistanceId } from '../../lib/gps';
 import type { LitigantEntry } from '../../types/queue';
 
@@ -67,102 +68,108 @@ export function BoardingPassTicket({
   const accRequested = entry.manual_acc_requested_at !== null;
 
   return (
-    <article className="pa-animate-enter space-y-6" aria-live="polite">
-      {/* Blok Nomor Antrean Arsitektural — Tanpa kotak, tanpa pill */}
+    <motion.article
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-6"
+      aria-live="polite"
+    >
+      {/* Blok Nomor Antrean Editorial Newsreader */}
       <div>
         <div className="flex items-center justify-between text-[12px]">
-          <span className="text-[var(--pa-ink-muted)]">{entry.ruangan_nama}</span>
+          <span className="font-medium text-[#6e6960]">{entry.ruangan_nama}</span>
           {isArrived ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#166534]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#166534]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#166534]" />
               Hadir Sah
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#855e24]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#a67c37]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#866224]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#a47b34]" />
               Dalam Perjalanan
             </span>
           )}
         </div>
 
-        <div className="mt-3 flex items-end justify-between gap-4">
-          <div className="flex items-baseline gap-2.5">
-            <span className="tabular-nums text-[92px] font-light leading-[0.88] tracking-[-0.055em] text-[#141311]">
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="flex shrink-0 items-baseline gap-2">
+            <span className="font-editorial tabular-nums text-[90px] font-normal leading-[0.86] tracking-[-0.04em] text-[#12231d]">
               {queueText}
             </span>
-            <span className="font-mono text-[13px] text-[var(--pa-ink-muted)]">
+            <span className="whitespace-nowrap font-mono text-[13px] text-[#6e6960]">
               / {String(entry.total_room_active).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="pb-1 text-right">
-            <p className="font-mono text-[13px] font-medium text-[#141311]">
+          <div className="min-w-0 pb-1 text-right">
+            <p className="truncate font-mono text-[12.5px] font-semibold text-[#1e1d1a]">
               {entry.nomor_perkara}
             </p>
-            <p className="mt-0.5 text-[12px] text-[var(--pa-ink-muted)]">{entry.jenis_perkara}</p>
+            <p className="mt-0.5 text-[12px] text-[#6e6960]">{entry.jenis_perkara}</p>
           </div>
         </div>
 
-        {/* Garis Progres Kedatangan 2px Langsung di Kanvas */}
+        {/* Jalur Progres Kedatangan Halus */}
         <div className="mt-6">
           <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[var(--pa-ink-muted)]">
+            <span className="text-[#6e6960]">
               {isArrived
-                ? 'Posisi prioritas aktif di ruang tunggu'
+                ? 'Terkonfirmasi di ruang tunggu'
                 : `${entry.arrived_ahead_count} pihak sah hadir di depan Anda`}
             </span>
-            <span className="font-mono text-[12px] font-medium text-[#141311]">
+            <span className="font-mono text-[12px] font-semibold text-[#12231d]">
               {isArrived ? 'Di Lokasi' : formatDistanceId(entry.last_distance_m)}
             </span>
           </div>
           <div className="mt-2.5 flex items-center gap-2">
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                isArrived ? 'bg-[#166534]' : 'bg-[#141311]'
+                isArrived ? 'bg-[#166534]' : 'bg-[#12231d]'
               }`}
             />
-            <div className="relative h-[2px] flex-1 overflow-hidden bg-[#e2ded4]">
+            <div className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-[#e3ddd1]">
               <div
-                className={`h-full transition-all duration-500 ${
-                  isArrived ? 'bg-[#166534]' : 'bg-[#141311]'
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isArrived ? 'bg-[#166534]' : 'bg-[#12231d]'
                 }`}
                 style={{ width: `${progressPct}%` }}
               />
             </div>
             <MapPin
               className={`h-3.5 w-3.5 shrink-0 ${
-                isArrived ? 'text-[#166534]' : 'text-[#855e24]'
+                isArrived ? 'text-[#166534]' : 'text-[#a47b34]'
               }`}
             />
           </div>
         </div>
       </div>
 
-      {/* Detail Perkara Berbatas Hairline */}
-      <dl className="divide-y divide-[#e8e4da] border-y border-[#e2ded4] text-[13px]">
+      {/* Detail Perkara */}
+      <dl className="divide-y divide-[#e8e3d8] border-y border-[#e3ddd1] text-[13px]">
         <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-[var(--pa-ink-muted)]">Nama</dt>
-          <dd className="text-right font-medium text-[#141311]">
+          <dt className="text-[#6e6960]">Nama</dt>
+          <dd className="text-right font-medium text-[#1e1d1a]">
             {entry.pihak_nama_masked}{' '}
-            <span className="font-mono text-[12px] font-normal text-[var(--pa-ink-muted)]">
+            <span className="font-mono text-[12px] font-normal text-[#6e6960]">
               ({entry.nik_masked})
             </span>
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-[var(--pa-ink-muted)]">Agenda</dt>
-          <dd className="text-right text-[#141311]">{entry.agenda}</dd>
+          <dt className="text-[#6e6960]">Agenda</dt>
+          <dd className="text-right text-[#1e1d1a]">{entry.agenda}</dd>
         </div>
         <div className="flex items-center justify-between gap-3 py-3">
-          <dt className="text-[var(--pa-ink-muted)]">Verifikasi</dt>
-          <dd className="text-right font-medium text-[#141311]">
+          <dt className="text-[#6e6960]">Verifikasi</dt>
+          <dd className="text-right font-medium text-[#1e1d1a]">
             {verificationLabel(entry.verification_method)}
           </dd>
         </div>
       </dl>
 
       {isArrived && (
-        <div className="flex items-start gap-2.5 border-l-2 border-[#166534] pl-3.5 text-[13px] text-[#166534]">
+        <div className="flex items-start gap-2.5 rounded-[12px] bg-[#edf7f0] px-4 py-3 text-[13px] text-[#166534]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="leading-snug">
             Kehadiran terkonfirmasi. Silakan menunggu di{' '}
@@ -173,61 +180,62 @@ export function BoardingPassTicket({
 
       {entry.status === 'PRE_QUEUE' && (
         <div className="space-y-3">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.985 }}
             disabled={busy}
             onClick={onUpdateLocation}
-            className="pa-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 px-4 py-3 text-[14px]"
+            className="pa-btn-primary flex min-h-[52px] w-full items-center justify-center gap-2 px-4 py-3 text-[14px]"
           >
-            <Compass className="h-4 w-4 text-[#c9a55c]" />
+            <Compass className="h-4 w-4 text-[#d4b475]" />
             {busy ? 'Memeriksa Lokasi...' : 'Konfirmasi Lokasi'}
-          </button>
+          </motion.button>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.98 }}
               disabled={busy}
               onClick={onOpenQr}
               className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
             >
-              <QrCode className="h-3.5 w-3.5 text-[#625f58]" />
+              <QrCode className="h-3.5 w-3.5 text-[#5f5a51]" />
               Pindai QR
-            </button>
+            </motion.button>
 
             {accRequested ? (
-              <div className="flex min-h-[46px] items-center justify-center gap-1.5 border border-[#dfd4bc] px-2.5 py-2 text-center text-[12px] font-medium text-[#855e24]">
+              <div className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[13px] bg-[#f5eedc] px-2.5 py-2 text-center text-[12px] font-semibold text-[#866224]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                 Menunggu Petugas
               </div>
             ) : (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.98 }}
                 disabled={busy}
                 onClick={onRequestAcc}
-                className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 px-3 py-2 text-[13px]"
+                className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-[12.5px]"
               >
-                <UserCheck className="h-3.5 w-3.5 text-[#625f58]" />
-                Konfirmasi Petugas
-              </button>
+                <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#5f5a51]" />
+                ACC Petugas
+              </motion.button>
             )}
           </div>
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[12.5px] text-[var(--pa-ink-muted)]">
-              Deteksi kehadiran otomatis
-            </span>
+            <span className="text-[12.5px] text-[#6e6960]">Deteksi kehadiran otomatis</span>
             <button
               type="button"
               role="switch"
               aria-checked={autoTrack}
-              aria-label="Aktifkan auto-deteksi GPS tiap 30 detik"
+              aria-label="Aktifkan deteksi kehadiran otomatis"
               onClick={() => onToggleAutoTrack(!autoTrack)}
-              className={`relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-                autoTrack ? 'bg-[#141311]' : 'bg-[#d4cfc3]'
+              className={`relative inline-flex h-6 w-10.5 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+                autoTrack ? 'bg-[#12231d]' : 'bg-[#d4cfc3]'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 ${
+                className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
                   autoTrack ? 'translate-x-[21px]' : 'translate-x-[3px]'
                 }`}
               />
@@ -240,7 +248,7 @@ export function BoardingPassTicket({
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-[#141311] transition-opacity hover:opacity-70"
+          className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-[#12231d] transition-opacity hover:opacity-70"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Segarkan
@@ -249,12 +257,12 @@ export function BoardingPassTicket({
           type="button"
           disabled={busy}
           onClick={onLeaveSession}
-          className="inline-flex min-h-[38px] items-center gap-1.5 text-[var(--pa-ink-muted)] transition-colors hover:text-[var(--pa-danger)]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 text-[#6e6960] transition-colors hover:text-[var(--pa-danger)]"
         >
           <LogOut className="h-3.5 w-3.5" />
           Keluar Sesi
         </button>
       </div>
-    </article>
+    </motion.article>
   );
 }

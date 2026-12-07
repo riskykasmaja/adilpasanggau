@@ -1,4 +1,5 @@
 import { CheckCircle2, Star, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { queueApi } from '../../lib/api';
 
@@ -55,29 +56,36 @@ export function SatisfactionSurveyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#141311]/55 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#12231d]/45 p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Survei Kepuasan Layanan Sidang"
     >
-      <div className="pa-animate-sheet w-full max-w-[420px] overflow-hidden rounded-t-[10px] border-t border-[#e2ded4] bg-[#faf9f6] sm:rounded-[6px] sm:border">
-        <div className="flex items-start justify-between gap-3 border-b border-[#e8e4da] px-6 pb-4 pt-5">
+      <motion.div
+        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-[420px] overflow-hidden rounded-t-[26px] bg-[#f7f4ee] shadow-[0_24px_60px_-16px_rgba(18,35,29,0.35)] sm:rounded-[22px]"
+      >
+        <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-[#d6cfc2]" />
+        </div>
+
+        <div className="flex items-start justify-between gap-3 border-b border-[#e5dfd3] px-6 pb-4 pt-4 sm:pt-5">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#166534]">
+            <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#166534]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Kehadiran Terkonfirmasi
             </p>
-            <h2 className="mt-1 text-[20px] font-medium leading-tight tracking-[-0.025em] text-[#141311]">
-              Beri penilaian layanan
+            <h2 className="font-editorial mt-1 text-[24px] font-normal leading-tight text-[#1e1d1a]">
+              Beri penilaian <span className="italic text-[#6e6960]">layanan</span>
             </h2>
-            <p className="mt-1 text-[12.5px] text-[var(--pa-ink-muted)]">
-              Masukan Anda bersifat anonim.
-            </p>
+            <p className="mt-0.5 text-[12.5px] text-[#6e6960]">Masukan Anda bersifat anonim.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[var(--pa-ink-muted)] transition-colors hover:text-[#141311]"
+            className="rounded-full p-1.5 text-[#6e6960] transition-colors hover:bg-[#eae4d8] hover:text-[#1e1d1a]"
             aria-label="Tutup survei kepuasan"
           >
             <X className="h-4 w-4" />
@@ -86,49 +94,49 @@ export function SatisfactionSurveyModal({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5 px-6 pb-6 pt-5">
           {errorMsg !== null && (
-            <div className="border-l-2 border-[#a61c1c] bg-[#fdf2f2] px-3 py-2 text-xs text-[#a61c1c]">
+            <div className="rounded-[12px] bg-[#fdf2f2] px-3.5 py-2.5 text-xs text-[#a61c1c]">
               {errorMsg}
             </div>
           )}
 
-          <div className="border-b border-[#e8e4da] pb-5 text-center">
+          <div className="border-b border-[#e5dfd3] pb-5 text-center">
             <div
               className="flex items-center justify-center gap-2"
               role="radiogroup"
               aria-label="Penilaian bintang 1 sampai 5"
             >
               {[1, 2, 3, 4, 5].map((star) => (
-                <button
+                <motion.button
                   key={star}
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  whileHover={{ scale: 1.12 }}
                   role="radio"
                   aria-checked={selected === star}
                   aria-label={`${star} bintang - ${STAR_LABELS[star]}`}
                   onMouseEnter={() => setHovered(star)}
                   onMouseLeave={() => setHovered(0)}
                   onClick={() => setSelected(star)}
-                  className="p-1.5 transition-transform duration-150 hover:scale-110 active:scale-95"
+                  className="p-1.5"
                 >
                   <Star
-                    className={`h-8 w-8 transition-colors duration-150 ${
+                    className={`h-9 w-9 transition-colors duration-150 ${
                       star <= displayStar
-                        ? 'fill-[#b48a3c] text-[#946e26]'
-                        : 'text-[#d4cfc3]'
+                        ? 'fill-[#d4b475] text-[#a47b34]'
+                        : 'text-[#d4cec2]'
                     }`}
                   />
-                </button>
+                </motion.button>
               ))}
             </div>
-            <p className="mt-2.5 text-[12.5px] font-medium text-[#141311]">
+            <p className="mt-2.5 text-[12.5px] font-medium text-[#1e1d1a]">
               {displayStar > 0 ? (
                 <span>
-                  <span className="font-mono text-[#855e24]">{displayStar}/5</span> &middot;{' '}
+                  <span className="font-mono text-[#866224]">{displayStar}/5</span> &middot;{' '}
                   {STAR_LABELS[displayStar]}
                 </span>
               ) : (
-                <span className="font-normal text-[var(--pa-ink-muted)]">
-                  Ketuk bintang 1 hingga 5
-                </span>
+                <span className="font-normal text-[#6e6960]">Ketuk bintang 1 hingga 5</span>
               )}
             </p>
           </div>
@@ -136,7 +144,7 @@ export function SatisfactionSurveyModal({
           <div>
             <label
               htmlFor="survey-popup-comment"
-              className="block text-[12px] font-medium text-[var(--pa-ink-muted)]"
+              className="mb-1.5 block text-[12px] font-medium text-[#5f5a51]"
             >
               Catatan
             </label>
@@ -146,28 +154,29 @@ export function SatisfactionSurveyModal({
               maxLength={400}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              className="pa-field-line text-[13.5px]"
+              className="pa-soft-field text-[13.5px]"
             />
           </div>
 
           <div className="flex flex-col gap-2 pt-1">
-            <button
+            <motion.button
               type="submit"
+              whileTap={{ scale: 0.985 }}
               disabled={submitting || selected < 1}
-              className="pa-btn-primary min-h-[48px] w-full px-5 py-3 text-[14px]"
+              className="pa-btn-primary min-h-[50px] w-full px-5 py-3 text-[14px]"
             >
               {submitting ? 'Mengirim...' : 'Kirim Penilaian'}
-            </button>
+            </motion.button>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[38px] w-full text-[12.5px] text-[var(--pa-ink-muted)] transition-colors hover:text-[#141311]"
+              className="min-h-[38px] w-full text-[12.5px] text-[#6e6960] transition-colors hover:text-[#1e1d1a]"
             >
               Nanti saja
             </button>
           </div>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

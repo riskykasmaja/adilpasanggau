@@ -14,6 +14,16 @@ $uriPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL
 $publicDir = __DIR__;
 $targetFile = realpath($publicDir . $uriPath);
 
+if ($uriPath === '/sw.js') {
+    $swFile = $publicDir . '/sw.js';
+    if (is_file($swFile)) {
+        header('Content-Type: application/javascript; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        readfile($swFile);
+        return true;
+    }
+}
+
 if ($uriPath !== '/' && $targetFile !== false && str_starts_with($targetFile, $publicDir) && is_file($targetFile)) {
     return false;
 }
@@ -21,6 +31,7 @@ if ($uriPath !== '/' && $targetFile !== false && str_starts_with($targetFile, $p
 $indexHtml = $publicDir . '/index.html';
 if (is_file($indexHtml)) {
     header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     readfile($indexHtml);
     return true;
 }
