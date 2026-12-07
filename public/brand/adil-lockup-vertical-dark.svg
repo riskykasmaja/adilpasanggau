@@ -1,11 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" fill="none">
-  <rect x="116" y="20" width="88" height="88" rx="4" fill="#0E1A15"/>
-  <path d="M131 58L160 36.5L189 58" stroke="#FAF9F6" stroke-width="3.6" stroke-linecap="square"/>
-  <path d="M138 63.2L160 46.8L182 63.2" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="2.5" stroke-linecap="square"/>
-  <rect x="156.8" y="54.8" width="6.4" height="6.4" transform="rotate(45 160 58)" fill="#C9A252"/>
-  <path d="M138 90.5H161.5C171 90.5 176 86 176 80.5C176 75 171 71.5 162 71.5H155.2C150 71.5 147.2 69 147.2 66C147.2 63 150 61.2 155.2 61.2H160" stroke="#C9A252" stroke-width="3.6" stroke-linecap="square"/>
-  <text x="160" y="152" text-anchor="middle" fill="#0E1A15" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="30" font-weight="600" letter-spacing="2.4">ADIL</text>
-  <line x1="138" y1="168" x2="182" y2="168" stroke="#C9A252" stroke-width="1.5"/>
-  <text x="160" y="194" text-anchor="middle" fill="#232826" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="14" font-weight="500">Antrean Dinamis &amp; Integrasi Lokasi</text>
-  <text x="160" y="220" text-anchor="middle" fill="#707573" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="11" font-weight="500" letter-spacing="1.2">PENGADILAN AGAMA SANGGAU</text>
+  <defs>
+    <mask id="adil-lv-d">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M52.5 25.5L64 37L75.5 25.5L71.5 21.5L64 29L56.5 21.5Z" fill="black"/>
+      <path d="M64 37L46 55L51.5 60.5L60 52V68H18V75H61L68 68V52L76.5 60.5L82 55L64 37Z" fill="black"/>
+      <path d="M29 82.5H61L68 75.5H76L65 86.5H33Z" fill="black"/>
+      <path d="M43 96.5H61L68 89.5H76L65 100.5H47Z" fill="black"/>
+    </mask>
+  </defs>
+  <g transform="translate(102,10) scale(0.9)" mask="url(#adil-lv-d)">
+    <polygon points="64,14 114,64 64,114 14,64" fill="#0E1A15"/>
+    <polygon points="64,14 72,22 64,30 56,22" fill="#C9A252"/>
+    <polygon points="75.5,25.5 114,64 91,64 64,37" fill="#C9A252"/>
+  </g>
+  <text x="160" y="160" text-anchor="middle" fill="#0E1A15" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="34" font-weight="700" letter-spacing="1.6">ADIL</text>
+  <text x="160" y="186" text-anchor="middle" fill="#232826" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.4">ANTREAN DINAMIS &amp; INTEGRASI LOKASI</text>
+  <text x="160" y="210" text-anchor="middle" fill="#676B69" font-family="'Satoshi', sans-serif" font-size="12" font-weight="500">Pengadilan Agama Sanggau</text>
 </svg>

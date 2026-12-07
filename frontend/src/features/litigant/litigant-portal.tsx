@@ -13,16 +13,12 @@ interface LitigantPortalProps {
   onOpenLegal: () => void;
 }
 
-function AdilMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
+function AdilMark({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   return (
     <img
-      src="/brand/adil-mark.svg"
+      src={variant === 'dark' ? '/brand/adil-mark-dark-bg.svg' : '/brand/adil-mark-light.svg'}
       alt="Logo ADIL"
-      className={
-        size === 'sm'
-          ? 'h-8 w-8 shrink-0 rounded-[2px]'
-          : 'h-9 w-9 shrink-0 rounded-[2px] ring-1 ring-white/20'
-      }
+      className={variant === 'dark' ? 'h-11 w-11 shrink-0' : 'h-9 w-9 shrink-0'}
     />
   );
 }
@@ -366,10 +362,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 mx-auto flex w-full max-w-[540px] flex-col px-6 pb-6 pt-16"
         >
-          <div className="flex items-center gap-3">
-            <AdilMark />
-            <div className="border-l border-white/20 pl-3 leading-snug">
-              <p className="font-brand text-[15px] font-semibold tracking-[0.06em] text-[#faf9f6]">
+          <div className="flex items-center gap-3.5">
+            <AdilMark variant="dark" />
+            <div className="border-l border-[#c9a252]/70 pl-3.5 leading-snug">
+              <p className="font-brand text-[16px] font-semibold tracking-[0.06em] text-[#faf9f6]">
                 ADIL
               </p>
               <p className="text-[11.5px] text-[#c2c7c4]">Pengadilan Agama Sanggau</p>
@@ -440,11 +436,11 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     <div className="min-h-screen w-full bg-[#fafafa]">
       <div className="mx-auto flex min-h-screen w-full max-w-[540px] flex-col bg-[#fafafa]">
         {/* Header Murni Pihak saat Tiket Aktif */}
-        <header className="flex items-center border-b border-[#e5e7e6] bg-white px-6 py-4">
+        <header className="flex items-center border-b border-[#e5e7e6] bg-white px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <AdilMark size="sm" />
-            <div className="border-l border-[#e2e4e3] pl-3">
-              <p className="font-brand text-[14px] font-semibold leading-none tracking-[0.05em] text-[#0e1a15]">
+            <AdilMark variant="light" />
+            <div className="border-l border-[#c9a252] pl-3">
+              <p className="font-brand text-[15px] font-semibold leading-none tracking-[0.05em] text-[#0e1a15]">
                 ADIL
               </p>
               <p className="mt-1 text-[11px] text-[#676b69]">Pengadilan Agama Sanggau</p>

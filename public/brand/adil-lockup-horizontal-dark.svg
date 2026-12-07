@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" fill="none">
-  <rect x="4" y="8" width="56" height="56" rx="2" fill="#0E1A15"/>
-  <path d="M13.5 32L32 18.5L50.5 32" stroke="#FAF9F6" stroke-width="2.4" stroke-linecap="square"/>
-  <path d="M18 35.5L32 25L46 35.5" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="1.7" stroke-linecap="square"/>
-  <rect x="30" y="30" width="4" height="4" transform="rotate(45 32 32)" fill="#C9A252"/>
-  <path d="M18 52.5H33C39 52.5 42 49.8 42 46.2C42 42.8 39 40.5 33.2 40.5H29C25.8 40.5 24 38.8 24 37C24 35.2 25.8 34 29 34H32" stroke="#C9A252" stroke-width="2.4" stroke-linecap="square"/>
-  <line x1="76" y1="16" x2="76" y2="56" stroke="#D8D5CD" stroke-width="1"/>
-  <text x="92" y="36" fill="#0E1A15" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="22" font-weight="600" letter-spacing="1.2">ADIL</text>
-  <text x="92" y="53" fill="#686B69" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="11.5" font-weight="500" letter-spacing="0.4">Pengadilan Agama Sanggau</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 76" fill="none">
+  <defs>
+    <mask id="adil-sh-d">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M52.5 25.5L64 37L75.5 25.5L71.5 21.5L64 29L56.5 21.5Z" fill="black"/>
+      <path d="M64 37L46 55L51.5 60.5L60 52V68H18V75H61L68 68V52L76.5 60.5L82 55L64 37Z" fill="black"/>
+      <path d="M29 82.5H61L68 75.5H76L65 86.5H33Z" fill="black"/>
+      <path d="M43 96.5H61L68 89.5H76L65 100.5H47Z" fill="black"/>
+    </mask>
+  </defs>
+  <g transform="translate(6,4) scale(0.54)" mask="url(#adil-sh-d)">
+    <polygon points="64,14 114,64 64,114 14,64" fill="#0E1A15"/>
+    <polygon points="64,14 72,22 64,30 56,22" fill="#C9A252"/>
+    <polygon points="75.5,25.5 114,64 91,64 64,37" fill="#C9A252"/>
+  </g>
+  <line x1="82" y1="16" x2="82" y2="60" stroke="#C9A252" stroke-width="1.5"/>
+  <text x="98" y="38" fill="#0E1A15" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="24" font-weight="700" letter-spacing="1">ADIL</text>
+  <text x="98" y="56" fill="#5C615F" font-family="'Satoshi', sans-serif" font-size="12" font-weight="500">Pengadilan Agama Sanggau</text>
 </svg>

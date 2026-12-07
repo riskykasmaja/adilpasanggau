@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <mask id="adil-cut-trans-l">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M52.5 25.5L64 37L75.5 25.5L71.5 21.5L64 29L56.5 21.5Z" fill="black"/>
+      <path d="M64 37L46 55L51.5 60.5L60 52V68H18V75H61L68 68V52L76.5 60.5L82 55L64 37Z" fill="black"/>
+      <path d="M29 82.5H61L68 75.5H76L65 86.5H33Z" fill="black"/>
+      <path d="M43 96.5H61L68 89.5H76L65 100.5H47Z" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#adil-cut-trans-l)">
+    <polygon points="64,14 114,64 64,114 14,64" fill="#FAF9F6"/>
+    <polygon points="64,14 72,22 64,30 56,22" fill="#C9A252"/>
+    <polygon points="75.5,25.5 114,64 91,64 64,37" fill="#C9A252"/>
+  </g>
+</svg>

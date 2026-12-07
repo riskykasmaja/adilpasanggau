@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 96" fill="none">
-  <rect x="4" y="12" width="72" height="72" rx="3" fill="#0E1A15" stroke="#FAF9F6" stroke-opacity="0.22" stroke-width="1"/>
-  <path d="M16.5 43L40 25.5L63.5 43" stroke="#FAF9F6" stroke-width="3" stroke-linecap="square"/>
-  <path d="M22 47.2L40 33.8L58 47.2" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="2.1" stroke-linecap="square"/>
-  <rect x="37.4" y="40.4" width="5.2" height="5.2" transform="rotate(45 40 43)" fill="#C9A252"/>
-  <path d="M22 69.5H41C48.8 69.5 52.8 65.8 52.8 61.3C52.8 56.8 48.8 54 41.5 54H36C31.8 54 29.6 51.9 29.6 49.5C29.6 47.1 31.8 45.5 36 45.5H40" stroke="#C9A252" stroke-width="3" stroke-linecap="square"/>
-  <line x1="96" y1="18" x2="96" y2="78" stroke="#FAF9F6" stroke-opacity="0.2" stroke-width="1"/>
-  <text x="114" y="40" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="25" font-weight="600" letter-spacing="1.4">ADIL</text>
-  <text x="190" y="40" fill="#C9A252" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="11.5" font-weight="500" letter-spacing="1">PENGADILAN AGAMA SANGGAU</text>
-  <text x="114" y="67" fill="#B6BCB9" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="15.5" font-weight="400" letter-spacing="-0.2">Antrean Dinamis &amp; Integrasi Lokasi</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" fill="none">
+  <defs>
+    <mask id="adil-lh-l">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M52.5 25.5L64 37L75.5 25.5L71.5 21.5L64 29L56.5 21.5Z" fill="black"/>
+      <path d="M64 37L46 55L51.5 60.5L60 52V68H18V75H61L68 68V52L76.5 60.5L82 55L64 37Z" fill="black"/>
+      <path d="M29 82.5H61L68 75.5H76L65 86.5H33Z" fill="black"/>
+      <path d="M43 96.5H61L68 89.5H76L65 100.5H47Z" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="560" height="112" fill="#0E1A15"/>
+  <g transform="translate(8,4) scale(0.8)" mask="url(#adil-lh-l)">
+    <polygon points="64,14 114,64 64,114 14,64" fill="#FAF9F6"/>
+    <polygon points="64,14 72,22 64,30 56,22" fill="#C9A252"/>
+    <polygon points="75.5,25.5 114,64 91,64 64,37" fill="#C9A252"/>
+  </g>
+  <text x="122" y="71" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="48" font-weight="700" letter-spacing="1">ADIL</text>
+  <line x1="256" y1="22" x2="256" y2="90" stroke="#C9A252" stroke-width="2"/>
+  <text x="274" y="46" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="21" font-weight="600">Antrean Dinamis &amp;</text>
+  <text x="274" y="69" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="21" font-weight="600">Integrasi Lokasi</text>
+  <text x="274" y="90" fill="#B6BCB9" font-family="'Satoshi', sans-serif" font-size="13.5" font-weight="400">Pengadilan Agama Sanggau</text>
 </svg>

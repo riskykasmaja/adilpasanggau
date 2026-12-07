@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <path d="M22 55L64 24L106 55" stroke="#FAF9F6" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M32 62.5L64 38.5L96 62.5" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="3.8" stroke-linecap="square" stroke-linejoin="miter"/>
-  <rect x="59.5" y="50.5" width="9" height="9" transform="rotate(45 64 55)" fill="#FAF9F6"/>
-  <path d="M32 102H66C80 102 87 95.5 87 87.5C87 79.5 80 74.5 67 74.5H57C49.5 74.5 45.5 70.8 45.5 66.5C45.5 62.2 49.5 59.5 57 59.5H64" stroke="#FAF9F6" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <defs>
+    <mask id="adil-cut-mono-l">
+      <rect width="128" height="128" fill="white"/>
+      <path d="M52.5 25.5L64 37L75.5 25.5L71.5 21.5L64 29L56.5 21.5Z" fill="black"/>
+      <path d="M64 37L46 55L51.5 60.5L60 52V68H18V75H61L68 68V52L76.5 60.5L82 55L64 37Z" fill="black"/>
+      <path d="M29 82.5H61L68 75.5H76L65 86.5H33Z" fill="black"/>
+      <path d="M43 96.5H61L68 89.5H76L65 100.5H47Z" fill="black"/>
+    </mask>
+  </defs>
+  <g mask="url(#adil-cut-mono-l)">
+    <polygon points="64,14 114,64 64,114 14,64" fill="#FAF9F6"/>
+  </g>
 </svg>
