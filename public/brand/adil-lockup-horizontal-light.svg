@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" fill="none">
+  <rect x="4" y="8" width="56" height="56" rx="2" fill="#0E1A15" stroke="#FAF9F6" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M13.5 32L32 18.5L50.5 32" stroke="#FAF9F6" stroke-width="2.4" stroke-linecap="square"/>
+  <path d="M18 35.5L32 25L46 35.5" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="1.7" stroke-linecap="square"/>
+  <rect x="30" y="30" width="4" height="4" transform="rotate(45 32 32)" fill="#C9A252"/>
+  <path d="M18 52.5H33C39 52.5 42 49.8 42 46.2C42 42.8 39 40.5 33.2 40.5H29C25.8 40.5 24 38.8 24 37C24 35.2 25.8 34 29 34H32" stroke="#C9A252" stroke-width="2.4" stroke-linecap="square"/>
+  <line x1="76" y1="16" x2="76" y2="56" stroke="#FAF9F6" stroke-opacity="0.2" stroke-width="1"/>
+  <text x="92" y="36" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="22" font-weight="600" letter-spacing="1.2">ADIL</text>
+  <text x="92" y="53" fill="#B6BCB9" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="11.5" font-weight="400" letter-spacing="0.4">Pengadilan Agama Sanggau</text>
+</svg>

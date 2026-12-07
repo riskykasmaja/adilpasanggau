@@ -1,5 +1,5 @@
-import { AlertTriangle, Check, Compass, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { IconAlert, IconCheck, IconClose, IconLocate } from '../../components/adil-icons';
 import type { QueueMetaResponse } from '../../types/queue';
 
 interface RegistrationSheetProps {
@@ -50,42 +50,38 @@ export function RegistrationSheet({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#070d0a]/65"
+            className="fixed inset-0 bg-[#070d0a]/70"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 36 }}
-            transition={{ type: 'spring', damping: 30, stiffness: 340 }}
-            className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-t-[26px] bg-white shadow-[0_-16px_50px_-12px_rgba(0,0,0,0.4)] sm:rounded-[22px]"
+            exit={{ opacity: 0, y: 32 }}
+            transition={{ type: 'spring', damping: 32, stiffness: 360 }}
+            className="relative z-10 w-full max-w-[480px] overflow-hidden border-t-2 border-[#c9a252] bg-white shadow-[0_-20px_50px_-14px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
           >
-            <div className="flex justify-center pt-3 sm:hidden" aria-hidden="true">
-              <span className="h-1 w-10 rounded-full bg-[#e2e2e6]" />
-            </div>
-
-            <div className="flex items-start justify-between gap-3 px-6 pb-2 pt-4 sm:pt-6">
+            <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-6 pb-4 pt-5">
               <div>
-                <h2 className="text-[20px] font-semibold leading-tight tracking-[-0.025em] text-[#111312]">
+                <h2 className="font-brand text-[21px] font-medium leading-tight tracking-[-0.015em] text-[#0e1a15]">
                   Ambil Nomor Antrean
                 </h2>
-                <p className="mt-1 text-[12.5px] text-[#6e7170]">
+                <p className="mt-1 text-[12.5px] text-[#676b69]">
                   Verifikasi identitas terjadwal sidang hari ini.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full p-1.5 text-[#6e7170] transition-colors hover:bg-[#f2f3f2] hover:text-[#111312]"
+                className="p-1 text-[#676b69] transition-colors hover:text-[#0e1a15]"
                 aria-label="Tutup"
               >
-                <X className="h-4.5 w-4.5" />
+                <IconClose className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={onSubmit} className="space-y-4 px-6 pb-7 pt-4">
+            <form onSubmit={onSubmit} className="space-y-4 px-6 pb-7 pt-5">
               {isClosed && (
-                <div className="rounded-[12px] bg-[#fdf6e7] px-3.5 py-2.5 text-[12px] text-[#866224]">
+                <div className="border-l-2 border-[#a67c32] pl-3 text-[12px] text-[#5e5c56]">
                   Layanan antrean dibuka pukul {meta.operating.open_time}–
                   {meta.operating.close_time} WIB.
                 </div>
@@ -94,9 +90,9 @@ export function RegistrationSheet({
               {errorMsg !== null && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-[12px] bg-[#fdf2f2] px-3.5 py-2.5 text-[12px] text-[#a61c1c]"
+                  className="flex items-start gap-2.5 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-[12px] text-[#b42318]"
                 >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>{errorMsg}</p>
                 </div>
               )}
@@ -104,7 +100,7 @@ export function RegistrationSheet({
               <div>
                 <label
                   htmlFor="litigant-nama"
-                  className="mb-1.5 block text-[12.5px] font-medium text-[#3b3e3d]"
+                  className="mb-1.5 block text-[12.5px] font-medium text-[#2d3330]"
                 >
                   Nama
                 </label>
@@ -124,14 +120,14 @@ export function RegistrationSheet({
                 <div className="mb-1.5 flex items-baseline justify-between">
                   <label
                     htmlFor="litigant-nik"
-                    className="text-[12.5px] font-medium text-[#3b3e3d]"
+                    className="text-[12.5px] font-medium text-[#2d3330]"
                   >
                     NIK
                   </label>
                   {nik.length > 0 && (
                     <span
                       className={`font-mono text-[11px] font-medium ${
-                        nik.length === 16 ? 'text-[#166534]' : 'text-[#6e7170]'
+                        nik.length === 16 ? 'text-[#166534]' : 'text-[#676b69]'
                       }`}
                     >
                       {nik.length}/16
@@ -151,7 +147,7 @@ export function RegistrationSheet({
                 />
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[#5b5e5d]">
+              <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[#535856]">
                 <input
                   type="checkbox"
                   checked={gpsConsent}
@@ -160,28 +156,28 @@ export function RegistrationSheet({
                 />
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border transition-colors ${
                     gpsConsent
-                      ? 'border-[#12231d] bg-[#12231d] text-white'
-                      : 'border-[#c7cac9] bg-white'
+                      ? 'border-[#0e1a15] bg-[#0e1a15] text-white'
+                      : 'border-[#bcc1bf] bg-white'
                   }`}
                 >
-                  {gpsConsent && <Check className="h-3 w-3 stroke-[2.5]" />}
+                  {gpsConsent && <IconCheck className="h-3 w-3" />}
                 </span>
                 <span>Aktifkan lokasi untuk verifikasi kehadiran di pengadilan.</span>
               </label>
 
               <motion.button
                 type="submit"
-                whileTap={{ scale: 0.985 }}
+                whileTap={{ scale: 0.99 }}
                 disabled={busy || isClosed}
-                className="pa-btn-primary mt-2 flex min-h-[52px] w-full items-center justify-center gap-2 px-5 py-3 text-[14.5px]"
+                className="pa-btn-primary mt-2 flex min-h-[52px] w-full items-center justify-center gap-2.5 px-5 py-3 text-[14.5px]"
               >
-                <Compass className="h-4 w-4 text-[#d4b475]" />
+                <IconLocate className="h-4.5 w-4.5 text-[#c9a252]" />
                 {busy ? 'Memverifikasi...' : 'Ambil Nomor Antrean'}
               </motion.button>
 
-              <p className="text-center text-[11.5px] text-[#7c807e]">
+              <p className="text-[11.5px] text-[#757a78]">
                 Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.
               </p>
             </form>

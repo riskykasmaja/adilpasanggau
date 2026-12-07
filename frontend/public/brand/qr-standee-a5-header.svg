@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" fill="none">
+  <rect width="600" height="220" fill="#0B120F"/>
+  <line x1="0" y1="218" x2="600" y2="218" stroke="#C9A252" stroke-width="4"/>
+  <rect x="44" y="48" width="84" height="84" rx="3" fill="#0E1A15" stroke="#FAF9F6" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M58 84L86 63.5L114 84" stroke="#FAF9F6" stroke-width="3.4" stroke-linecap="square"/>
+  <path d="M65 89L86 73.5L107 89" stroke="#FAF9F6" stroke-opacity="0.48" stroke-width="2.4" stroke-linecap="square"/>
+  <rect x="83" y="81" width="6" height="6" transform="rotate(45 86 84)" fill="#C9A252"/>
+  <path d="M65 115H87.5C96.5 115 101 110.8 101 105.5C101 100.2 96.5 97 88 97H81.5C76.5 97 74 94.5 74 91.8C74 89 76.5 87 81.5 87H86" stroke="#C9A252" stroke-width="3.4" stroke-linecap="square"/>
+  <text x="154" y="82" fill="#FAF9F6" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="34" font-weight="600" letter-spacing="2">ADIL</text>
+  <text x="154" y="112" fill="#C9A252" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="14" font-weight="500" letter-spacing="0.8">ANTREAN DINAMIS &amp; INTEGRASI LOKASI</text>
+  <text x="154" y="138" fill="#A2A8A5" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="13" font-weight="400">Pengadilan Agama Sanggau · Konfirmasi Kehadiran Sidang</text>
+  <text x="44" y="184" fill="#7D8481" font-family="'Clash Grotesk', 'Satoshi', sans-serif" font-size="11.5" font-weight="400">Pindai kode QR pada layar ruang tunggu untuk mengesahkan kehadiran sidang Anda.</text>
+</svg>

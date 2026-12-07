@@ -1,6 +1,6 @@
-import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { IconAlert, IconArrowRight, IconCheck } from '../../components/adil-icons';
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
 import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
@@ -20,8 +20,8 @@ function AdilMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
       alt="Logo ADIL"
       className={
         size === 'sm'
-          ? 'h-8 w-8 shrink-0 rounded-[9px]'
-          : 'h-9 w-9 shrink-0 rounded-[10px] ring-1 ring-white/20'
+          ? 'h-8 w-8 shrink-0 rounded-[2px]'
+          : 'h-9 w-9 shrink-0 rounded-[2px] ring-1 ring-white/20'
       }
     />
   );
@@ -368,13 +368,15 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         >
           <div className="flex items-center gap-3">
             <AdilMark />
-            <div className="text-[12.5px] leading-snug">
-              <p className="font-semibold tracking-[0.04em] text-[#faf9f6]">ADIL</p>
-              <p className="text-[#c5c8c6]">Pengadilan Agama Sanggau</p>
+            <div className="border-l border-white/20 pl-3 leading-snug">
+              <p className="font-brand text-[15px] font-semibold tracking-[0.06em] text-[#faf9f6]">
+                ADIL
+              </p>
+              <p className="text-[11.5px] text-[#c2c7c4]">Pengadilan Agama Sanggau</p>
             </div>
           </div>
 
-          <h1 className="mt-5 text-[34px] font-medium leading-[1.1] tracking-[-0.03em] text-[#faf9f6] sm:text-[38px]">
+          <h1 className="font-brand mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.02em] text-[#faf9f6] sm:text-[40px]">
             Antrean Dinamis
             <span className="block font-normal text-[#b3b8b5]">&amp; Integrasi Lokasi</span>
           </h1>
@@ -386,10 +388,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               setErrorMsg(null);
               setSheetOpen(true);
             }}
-            className="mt-7 flex min-h-[54px] w-full items-center justify-between rounded-[14px] bg-[#faf9f6] px-5 py-3.5 text-[15px] font-semibold tracking-[-0.01em] text-[#0e1914] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)] transition-colors hover:bg-white"
+            className="mt-7 flex min-h-[54px] w-full items-center justify-between rounded-[2px] bg-[#faf9f6] px-5 py-3.5 text-[15px] font-semibold tracking-[-0.005em] text-[#0e1a15] transition-colors hover:bg-white"
           >
             <span>Ambil Nomor Antrean</span>
-            <ArrowRight className="h-4.5 w-4.5 text-[#12231d]" />
+            <IconArrowRight className="h-4.5 w-4.5 text-[#0e1a15]" />
           </motion.button>
 
           <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#a2a8a5]">
@@ -441,8 +443,8 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         <header className="flex items-center border-b border-[#e5e7e6] bg-white px-6 py-4">
           <div className="flex items-center gap-3">
             <AdilMark size="sm" />
-            <div>
-              <p className="text-[13.5px] font-semibold leading-none tracking-[0.02em] text-[#111312]">
+            <div className="border-l border-[#e2e4e3] pl-3">
+              <p className="font-brand text-[14px] font-semibold leading-none tracking-[0.05em] text-[#0e1a15]">
                 ADIL
               </p>
               <p className="mt-1 text-[11px] text-[#676b69]">Pengadilan Agama Sanggau</p>
@@ -454,9 +456,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           {errorMsg !== null && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-[12px] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
+              className="flex items-start gap-2.5 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <p>{errorMsg}</p>
             </div>
           )}
@@ -464,9 +466,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           {infoMsg !== null && (
             <div
               aria-live="polite"
-              className="flex items-start gap-2.5 rounded-[12px] bg-[#edf7f0] px-3.5 py-2.5 text-xs text-[#166534]"
+              className="flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#edf7f0] px-3.5 py-2.5 text-xs text-[#166534]"
             >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <IconCheck className="mt-0.5 h-4 w-4 shrink-0" />
               <p>{infoMsg}</p>
             </div>
           )}
