@@ -2,21 +2,23 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --pa-emerald-obsidian: #041c13;
-  --pa-emerald-board: #082d20;
-  --pa-emerald-deep: #083b28;
-  --pa-emerald: #0b4f35;
-  --pa-emerald-hover: #146c43;
-  --pa-gold-text: #9a6700;
-  --pa-gold: #c98a00;
-  --pa-gold-bright: #ffb300;
-  --pa-canvas: #f2f5f2;
-  --pa-paper: #fffdf8;
+  --pa-emerald-obsidian: #070d1a;
+  --pa-emerald-board: #0f1a2e;
+  --pa-emerald-deep: #0b1324;
+  --pa-emerald: #162644;
+  --pa-emerald-hover: #1f355c;
+  --pa-gold-text: #946800;
+  --pa-gold: #c69214;
+  --pa-gold-bright: #e5b84b;
+  --pa-stone: #eceae4;
+  --pa-canvas: #f4f3ef;
+  --pa-paper: #fffdf9;
   --pa-surface: #ffffff;
-  --pa-highlight: #eaf3ee;
-  --pa-border: #c9dcd2;
-  --pa-ink: #0d2119;
-  --pa-ink-muted: #3d584c;
+  --pa-input-bg: #f4f3ee;
+  --pa-highlight: #eef2f7;
+  --pa-border: #d7dde6;
+  --pa-ink: #0f172a;
+  --pa-ink-muted: #475569;
   --pa-danger: #b42318;
   --pa-danger-bg: #fef3f2;
 }
@@ -38,7 +40,7 @@
   h3,
   .font-institutional {
     font-family: 'Source Serif 4', 'Merriweather', Georgia, Cambria, serif;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -46,91 +48,108 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pola anyaman geometris halus bernuansa kelembagaan untuk hero & stub tiket zamrud */
 .pa-heritage-bg {
   background-color: var(--pa-emerald-deep);
   background-image:
+    radial-gradient(circle at 50% 0%, rgba(229, 184, 75, 0.14), transparent 58%),
     repeating-linear-gradient(
       45deg,
-      rgba(255, 179, 0, 0.055) 0px,
-      rgba(255, 179, 0, 0.055) 1px,
+      rgba(255, 255, 255, 0.024) 0px,
+      rgba(255, 255, 255, 0.024) 1px,
       transparent 1px,
-      transparent 18px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 179, 0, 0.045) 0px,
-      rgba(255, 179, 0, 0.045) 1px,
-      transparent 1px,
-      transparent 18px
+      transparent 20px
     );
 }
 
 .pa-card {
   background-color: var(--pa-surface);
   border: 1px solid var(--pa-border);
-  border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(8, 59, 40, 0.05);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(11, 19, 36, 0.05);
 }
 
-/* Struktur Boarding Pass Taktil dengan lekukan sobekan samping asli */
-.pa-ticket-shell {
+/* Boarding Pass Luxury ala Apple Wallet & Aviation Check-In */
+.pa-pass-shell {
   position: relative;
-  border-radius: 6px;
-  border: 1px solid var(--pa-border);
+  border-radius: 24px;
   background-color: var(--pa-paper);
-  box-shadow: 0 10px 28px rgba(8, 59, 40, 0.11);
+  box-shadow:
+    0 24px 52px -12px rgba(7, 13, 26, 0.28),
+    0 4px 12px rgba(7, 13, 26, 0.08);
   overflow: hidden;
 }
 
-.pa-ticket-seam {
+.pa-pass-seam {
   position: relative;
   display: flex;
   align-items: center;
   background-color: var(--pa-paper);
-  height: 24px;
+  height: 30px;
 }
 
-.pa-ticket-seam::before,
-.pa-ticket-seam::after {
+.pa-pass-seam::before,
+.pa-pass-seam::after {
   content: '';
   position: absolute;
   top: 50%;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
-  background-color: var(--pa-canvas);
-  border: 1px solid var(--pa-border);
+  background-color: var(--pa-stone);
   transform: translateY(-50%);
+  box-shadow: inset 0 2px 4px rgba(7, 13, 26, 0.12);
 }
 
-.pa-ticket-seam::before {
-  left: -12px;
+.pa-pass-seam::before {
+  left: -15px;
 }
 
-.pa-ticket-seam::after {
-  right: -12px;
+.pa-pass-seam::after {
+  right: -15px;
 }
 
-.pa-ticket-dash {
+.pa-pass-dash {
   width: 100%;
-  margin: 0 18px;
-  border-top: 2px dashed #bfd5c9;
+  margin: 0 24px;
+  border-top: 2px dashed #d3dae5;
 }
 
 @keyframes pa-pulse-ring {
   0% {
-    transform: scale(0.9);
-    opacity: 0.85;
+    transform: scale(0.85);
+    opacity: 0.9;
   }
-  70% {
-    transform: scale(1.75);
+  75% {
+    transform: scale(1.9);
     opacity: 0;
   }
   100% {
-    transform: scale(1.75);
+    transform: scale(1.9);
     opacity: 0;
   }
+}
+
+@keyframes pa-radar-wave {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.pa-radar-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pa-radar-wave 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.pa-radar-wave-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pa-radar-wave 3.4s cubic-bezier(0.16, 1, 0.3, 1) 1.7s infinite;
 }
 
 .pa-live-dot {
@@ -146,7 +165,7 @@
   inset: 0;
   border-radius: 9999px;
   background-color: currentColor;
-  animation: pa-pulse-ring 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation: pa-pulse-ring 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
 
 .pa-live-dot::after {
@@ -160,32 +179,57 @@
 }
 
 .pa-btn-primary {
-  background-color: var(--pa-emerald);
+  background-color: var(--pa-emerald-deep);
   color: #ffffff;
-  border: 1px solid var(--pa-emerald-deep);
-  border-radius: 4px;
+  border: 1px solid #070d1a;
+  border-radius: 10px;
   font-weight: 600;
-  transition: background-color 150ms ease, transform 100ms ease;
+  transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
 }
 
 .pa-btn-primary:hover:not(:disabled) {
-  background-color: var(--pa-emerald-hover);
+  background-color: var(--pa-emerald);
+  box-shadow: 0 8px 20px -6px rgba(11, 19, 36, 0.45);
 }
 
 .pa-btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.99);
 }
 
 .pa-btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.pa-btn-pill {
+  background-color: var(--pa-emerald-deep);
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 28px -8px rgba(7, 13, 26, 0.55);
+  transition: background-color 160ms ease, transform 110ms ease;
+}
+
+.pa-btn-pill:hover:not(:disabled) {
+  background-color: var(--pa-emerald);
+}
+
+.pa-btn-pill:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.pa-btn-pill:disabled {
+  opacity: 0.45;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .pa-btn-secondary {
   background-color: var(--pa-surface);
-  color: var(--pa-emerald);
-  border: 1px solid var(--pa-emerald);
-  border-radius: 4px;
+  color: var(--pa-emerald-deep);
+  border: 1px solid #c3cddb;
+  border-radius: 10px;
   font-weight: 600;
   transition: background-color 150ms ease;
 }
@@ -197,17 +241,41 @@
 .pa-input {
   width: 100%;
   background-color: #ffffff;
-  border: 1px solid #9db7aa;
-  border-radius: 4px;
-  padding: 0.65rem 0.75rem;
+  border: 1px solid #c3cddb;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
   color: var(--pa-ink);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .pa-input:focus {
   outline: 2px solid var(--pa-emerald);
   outline-offset: 1px;
   border-color: var(--pa-emerald);
+}
+
+.pa-input-tactile {
+  width: 100%;
+  background-color: var(--pa-input-bg);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  color: var(--pa-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pa-input-tactile::placeholder {
+  color: #8492a6;
+  font-weight: 400;
+}
+
+.pa-input-tactile:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--pa-emerald);
+  box-shadow: 0 0 0 4px rgba(22, 38, 68, 0.12);
 }
 
 @media print {
@@ -219,7 +287,7 @@
     color: #000000 !important;
   }
   .pa-card,
-  .pa-ticket-shell {
+  .pa-pass-shell {
     border: 1px solid #999999 !important;
     box-shadow: none !important;
     break-inside: avoid;

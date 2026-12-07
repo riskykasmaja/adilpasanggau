@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'ADIL PA Sgu',
         description:
           'ADIL (Antrean Dinamis & Integrasi Lokasi): layanan antrean sidang berbasis GPS dan QR ruang tunggu Pengadilan Agama Sanggau.',
-        theme_color: '#0b4f35',
-        background_color: '#f7faf8',
+        theme_color: '#0b1324',
+        background_color: '#eceae4',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
