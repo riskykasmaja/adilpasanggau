@@ -14,9 +14,9 @@ interface LitigantPortalProps {
 function AdilMark() {
   return (
     <img
-      src="/adil-mark.png"
+      src="/brand/adil-mark.svg"
       alt="Logo ADIL"
-      className="h-8 w-8 shrink-0 rounded-[6px] object-cover ring-1 ring-white/15"
+      className="h-9 w-9 shrink-0 rounded-[9px]"
     />
   );
 }
@@ -333,36 +333,23 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       <div className="mx-auto flex min-h-screen w-full max-w-[560px] flex-col bg-[var(--pa-canvas)]">
         {entry === null ? (
           <>
-            {/* Fasad Asli PA Sanggau utuh tanpa tanggal dan tanpa pill */}
-            <header className="relative h-64 w-full overflow-hidden bg-[#181715] sm:h-72">
+            {/* Fasad Asli PA Sanggau murni tanpa teks/logo di atas foto */}
+            <header className="relative h-56 w-full overflow-hidden bg-[#181715] sm:h-68">
               <img
-                src="/hero-atrium.jpg"
+                src="/brand/hero-pa-sanggau-mobile.jpg"
                 alt="Fasad Gedung Pengadilan Agama Sanggau"
                 className="h-full w-full object-cover object-center"
               />
               <div
-                className="absolute inset-0"
+                className="absolute inset-x-0 bottom-0 h-20"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(17,25,22,0.62) 0%, rgba(17,25,22,0.12) 42%, rgba(249,247,242,0.78) 88%, rgba(249,247,242,1) 100%)',
+                    'linear-gradient(180deg, rgba(249,247,242,0) 0%, rgba(249,247,242,0.82) 72%, rgba(249,247,242,1) 100%)',
                 }}
               />
-              <div className="absolute inset-x-0 top-0 flex items-center px-6 pt-5 text-white">
-                <div className="flex items-center gap-3">
-                  <AdilMark />
-                  <div>
-                    <p className="text-[13.5px] font-semibold leading-none tracking-[-0.01em]">
-                      ADIL
-                    </p>
-                    <p className="mt-1 text-[11px] font-normal text-white/90">
-                      Pengadilan Agama Sanggau
-                    </p>
-                  </div>
-                </div>
-              </div>
             </header>
 
-            <main className="pa-animate-enter flex-1 px-6 pb-8 pt-3">
+            <main className="pa-animate-enter flex-1 px-6 pb-8 pt-1">
               {errorMsg !== null && (
                 <div
                   role="alert"
@@ -383,15 +370,23 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 </div>
               )}
 
-              <div>
-                <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#8a6930]">
-                  ADIL
-                </p>
-                <h1 className="mt-1 text-[23px] font-normal leading-[1.24] tracking-[-0.025em] text-[#2c2925]">
-                  Antrean Dinamis{' '}
-                  <span className="text-[#7a7468]">&amp; Integrasi Lokasi</span>
-                </h1>
+              {/* Identitas ADIL PA Sanggau berada tenang di bawah foto fasad */}
+              <div className="flex items-center gap-3 pb-4">
+                <AdilMark />
+                <div>
+                  <p className="text-[13px] font-semibold leading-none tracking-[-0.01em] text-[#2c2925]">
+                    ADIL
+                  </p>
+                  <p className="mt-1 text-[11px] font-normal text-[#7a7468]">
+                    Pengadilan Agama Sanggau
+                  </p>
+                </div>
               </div>
+
+              <h1 className="text-[22px] font-normal leading-[1.26] tracking-[-0.025em] text-[#2c2925]">
+                Antrean Dinamis{' '}
+                <span className="text-[#7a7468]">&amp; Integrasi Lokasi</span>
+              </h1>
 
               <form onSubmit={(e) => void handleRegister(e)} className="mt-7 space-y-6">
                 <div className="group">
