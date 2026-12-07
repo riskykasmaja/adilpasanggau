@@ -2,18 +2,21 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
+  --pa-emerald-obsidian: #041c13;
+  --pa-emerald-board: #082d20;
   --pa-emerald-deep: #083b28;
   --pa-emerald: #0b4f35;
   --pa-emerald-hover: #146c43;
   --pa-gold-text: #9a6700;
   --pa-gold: #c98a00;
   --pa-gold-bright: #ffb300;
-  --pa-canvas: #f7faf8;
+  --pa-canvas: #f2f5f2;
+  --pa-paper: #fffdf8;
   --pa-surface: #ffffff;
-  --pa-highlight: #eef5f1;
-  --pa-border: #cfe0d7;
-  --pa-ink: #0f241b;
-  --pa-ink-muted: #3b5549;
+  --pa-highlight: #eaf3ee;
+  --pa-border: #c9dcd2;
+  --pa-ink: #0d2119;
+  --pa-ink-muted: #3d584c;
   --pa-danger: #b42318;
   --pa-danger-bg: #fef3f2;
 }
@@ -43,23 +46,134 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Pola anyaman geometris halus bernuansa kelembagaan untuk hero & stub tiket zamrud */
+.pa-heritage-bg {
+  background-color: var(--pa-emerald-deep);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 179, 0, 0.055) 0px,
+      rgba(255, 179, 0, 0.055) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 179, 0, 0.045) 0px,
+      rgba(255, 179, 0, 0.045) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
+
 .pa-card {
   background-color: var(--pa-surface);
   border: 1px solid var(--pa-border);
   border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(8, 59, 40, 0.05);
+}
+
+/* Struktur Boarding Pass Taktil dengan lekukan sobekan samping asli */
+.pa-ticket-shell {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--pa-border);
+  background-color: var(--pa-paper);
+  box-shadow: 0 10px 28px rgba(8, 59, 40, 0.11);
+  overflow: hidden;
+}
+
+.pa-ticket-seam {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--pa-paper);
+  height: 24px;
+}
+
+.pa-ticket-seam::before,
+.pa-ticket-seam::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--pa-canvas);
+  border: 1px solid var(--pa-border);
+  transform: translateY(-50%);
+}
+
+.pa-ticket-seam::before {
+  left: -12px;
+}
+
+.pa-ticket-seam::after {
+  right: -12px;
+}
+
+.pa-ticket-dash {
+  width: 100%;
+  margin: 0 18px;
+  border-top: 2px dashed #bfd5c9;
+}
+
+@keyframes pa-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.pa-live-dot {
+  position: relative;
+  display: inline-flex;
+  height: 10px;
+  width: 10px;
+}
+
+.pa-live-dot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: pa-pulse-ring 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.pa-live-dot::after {
+  content: '';
+  position: relative;
+  margin: auto;
+  height: 8px;
+  width: 8px;
+  border-radius: 9999px;
+  background-color: currentColor;
 }
 
 .pa-btn-primary {
   background-color: var(--pa-emerald);
   color: #ffffff;
   border: 1px solid var(--pa-emerald-deep);
-  border-radius: 3px;
+  border-radius: 4px;
   font-weight: 600;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 100ms ease;
 }
 
 .pa-btn-primary:hover:not(:disabled) {
   background-color: var(--pa-emerald-hover);
+}
+
+.pa-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .pa-btn-primary:disabled {
@@ -71,7 +185,7 @@
   background-color: var(--pa-surface);
   color: var(--pa-emerald);
   border: 1px solid var(--pa-emerald);
-  border-radius: 3px;
+  border-radius: 4px;
   font-weight: 600;
   transition: background-color 150ms ease;
 }
@@ -84,7 +198,7 @@
   width: 100%;
   background-color: #ffffff;
   border: 1px solid #9db7aa;
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 0.65rem 0.75rem;
   color: var(--pa-ink);
   font-size: 0.95rem;
@@ -104,8 +218,10 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
-  .pa-card {
+  .pa-card,
+  .pa-ticket-shell {
     border: 1px solid #999999 !important;
+    box-shadow: none !important;
     break-inside: avoid;
   }
 }
