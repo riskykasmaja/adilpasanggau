@@ -1,14 +1,12 @@
 import {
   AlertTriangle,
   Award,
-  CheckCircle2,
   Eye,
   EyeOff,
   ListOrdered,
   Lock,
   LogOut,
   Map as MapIcon,
-  Play,
   RefreshCw,
   Settings,
   SkipForward,
@@ -230,10 +228,11 @@ export function StaffDashboard() {
   const filteredEntries =
     roomFilter === 'ALL' ? entries : entries.filter((e) => e.ruangan_nama === roomFilter);
 
-  const countArrived = entries.filter((e) => e.status === 'ARRIVED_VERIFIED').length;
+  const countArrived = entries.filter(
+    (e) => e.status === 'ARRIVED_VERIFIED' || e.status === 'IN_SESSION',
+  ).length;
   const countOtw = entries.filter((e) => e.status === 'PRE_QUEUE').length;
-  const countSession = entries.filter((e) => e.status === 'IN_SESSION').length;
-  const countCompleted = entries.filter((e) => e.status === 'COMPLETED').length;
+  const countAnomaly = entries.filter((e) => e.gps_anomaly_flag).length;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5">
@@ -307,14 +306,14 @@ export function StaffDashboard() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Sedang Sidang</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-emerald)]">
-                {countSession}
+              <p className="text-xs text-[var(--pa-ink-muted)]">Total Terdaftar</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-ink)]">
+                {entries.length}
               </p>
             </div>
             <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Sah Tiba (Prioritas)</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+              <p className="text-xs text-[var(--pa-ink-muted)]">Sah Tiba (Hadir)</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[#15803d]">
                 {countArrived}
               </p>
             </div>
@@ -325,9 +324,9 @@ export function StaffDashboard() {
               </p>
             </div>
             <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Selesai Hari Ini</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-ink)]">
-                {countCompleted}
+              <p className="text-xs text-[var(--pa-ink-muted)]">Anomali GPS</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-danger)]">
+                {countAnomaly}
               </p>
             </div>
           </div>
@@ -439,37 +438,26 @@ export function StaffDashboard() {
                                 Konfirmasi Hadir
                               </button>
                             )}
-                            {(item.status === 'ARRIVED_VERIFIED' || item.status === 'SKIPPED') && (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={busy}
-                                  onClick={() => void handleTransition(item.id, 'START_SESSION')}
-                                  className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
-                                >
-                                  <Play className="h-3 w-3" />
-                                  Mulai Sidang
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={busy}
-                                  onClick={() => void handleTransition(item.id, 'SKIP')}
-                                  className="pa-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
-                                >
-                                  <SkipForward className="h-3 w-3" />
-                                  Tunda
-                                </button>
-                              </>
-                            )}
-                            {item.status === 'IN_SESSION' && (
+                            {(item.status === 'ARRIVED_VERIFIED' || item.status === 'IN_SESSION') && (
                               <button
                                 type="button"
                                 disabled={busy}
-                                onClick={() => void handleTransition(item.id, 'COMPLETE')}
+                                onClick={() => void handleTransition(item.id, 'SKIP')}
+                                className="pa-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                              >
+                                <SkipForward className="h-3 w-3" />
+                                Geser / Tunda
+                              </button>
+                            )}
+                            {item.status === 'SKIPPED' && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
                                 className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
                               >
-                                <CheckCircle2 className="h-3 w-3" />
-                                Selesai Sidang
+                                <UserCheck className="h-3 w-3" />
+                                Aktifkan Hadir
                               </button>
                             )}
                           </div>

@@ -17,7 +17,7 @@ import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/
 import { BoardingPassTicket } from './boarding-pass-ticket';
 import { PwaInstallBanner } from './pwa-install-banner';
 import { QrScannerModal } from './qr-scanner-modal';
-import { SatisfactionSurveyCard } from './satisfaction-survey-card';
+import { SatisfactionSurveyModal, SurveyStatusChip } from './satisfaction-survey-card';
 
 interface LitigantPortalProps {
   onNavigateDisplay: () => void;
@@ -43,7 +43,9 @@ export function LitigantPortal({
   const [gpsConsent, setGpsConsent] = useState(false);
   const [autoTrack, setAutoTrack] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [surveyOpen, setSurveyOpen] = useState(false);
   const autoCheckedOnOpenRef = useRef(false);
+  const surveyAutoShownRef = useRef(false);
 
   const loadRoomBoard = useCallback(async (ruanganId: number) => {
     try {
@@ -140,6 +142,23 @@ export function LitigantPortal({
     return () => {
       alive = false;
     };
+  }, [entry]);
+
+  // Pop-up survei kepuasan otomatis muncul begitu kehadiran pihak terkonfirmasi (ARRIVED_VERIFIED).
+  useEffect(() => {
+    if (
+      entry !== null &&
+      (entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') &&
+      entry.survey_rating === null &&
+      !surveyAutoShownRef.current
+    ) {
+      surveyAutoShownRef.current = true;
+      const timer = window.setTimeout(() => {
+        setSurveyOpen(true);
+      }, 450);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
   }, [entry]);
 
   useEffect(() => {
@@ -279,7 +298,9 @@ export function LitigantPortal({
       await queueApi.logoutSession();
       setEntry(null);
       setAutoTrack(false);
+      setSurveyOpen(false);
       autoCheckedOnOpenRef.current = false;
+      surveyAutoShownRef.current = false;
       setInfoMsg(null);
       setErrorMsg(null);
     } finally {
@@ -633,10 +654,12 @@ export function LitigantPortal({
               </section>
             )}
 
-            <SatisfactionSurveyCard
-              existingRating={entry.survey_rating}
-              onSubmitted={(rating) => setEntry({ ...entry, survey_rating: rating })}
-            />
+            {(entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') && (
+              <SurveyStatusChip
+                rating={entry.survey_rating}
+                onOpenPopup={() => setSurveyOpen(true)}
+              />
+            )}
           </main>
         )}
 
@@ -658,6 +681,18 @@ export function LitigantPortal({
         submitting={busy}
         onDetected={(code) => void handleQrDetected(code)}
         onClose={() => setQrOpen(false)}
+      />
+
+      <SatisfactionSurveyModal
+        open={surveyOpen}
+        onSubmitted={(rating) => {
+          setSurveyOpen(false);
+          if (entry !== null) {
+            setEntry({ ...entry, survey_rating: rating });
+          }
+          setInfoMsg(`Terima kasih! Penilaian bintang ${rating}/5 Anda telah tercatat.`);
+        }}
+        onClose={() => setSurveyOpen(false)}
       />
     </div>
   );
