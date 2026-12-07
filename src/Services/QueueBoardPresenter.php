@@ -165,6 +165,7 @@ final class QueueBoardPresenter
                 'called_at' => $row['called_at'],
                 'in_session_at' => $row['in_session_at'],
                 'completed_at' => $row['completed_at'],
+                'manual_acc_requested_at' => $row['manual_acc_requested_at'] ?? null,
             ];
 
             if ($isActive && $row['last_lat'] !== null && $row['last_lng'] !== null) {
@@ -203,7 +204,7 @@ final class QueueBoardPresenter
                     status, verification_method, initial_distance_m, last_distance_m,
                     last_lat, last_lng, last_accuracy_m, last_ping_at, gps_anomaly_flag,
                     gps_anomaly_reason, created_at, verified_arrived_at, called_at,
-                    in_session_at, skipped_at, completed_at
+                    in_session_at, skipped_at, completed_at, manual_acc_requested_at
              FROM queue_entries
              WHERE sidang_date = :d
              ORDER BY

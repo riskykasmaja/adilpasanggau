@@ -13,7 +13,7 @@ fi
 
 rm -rf "${PUBLIC_DIR}/assets"
 rm -f "${PUBLIC_DIR}/index.html" "${PUBLIC_DIR}/manifest.webmanifest" "${PUBLIC_DIR}/sw.js" "${PUBLIC_DIR}/registerSW.js"
-rm -f "${PUBLIC_DIR}"/workbox-*.js "${PUBLIC_DIR}/icon-192.png" "${PUBLIC_DIR}/icon-512.png" "${PUBLIC_DIR}/apple-touch-icon.png"
+rm -f "${PUBLIC_DIR}"/workbox-*.js "${PUBLIC_DIR}/icon-192.png" "${PUBLIC_DIR}/icon-512.png" "${PUBLIC_DIR}/apple-touch-icon.png" "${PUBLIC_DIR}/hero-atrium.jpg"
 
 cp -r "${DIST_DIR}"/* "${PUBLIC_DIR}/"
 echo "Sinkronisasi aset PWA ke public/ selesai."

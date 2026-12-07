@@ -130,6 +130,13 @@ export const queueApi = {
     });
   },
 
+  requestStaffAcc(): Promise<LitigantStatusResponse> {
+    return requestJson<LitigantStatusResponse>('/api/v1/queue.php?action=request_acc', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+
   submitSurvey(
     rating: number,
     comment: string,

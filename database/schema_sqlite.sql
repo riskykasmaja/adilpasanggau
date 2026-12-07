@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS queue_entries (
     in_session_at TEXT DEFAULT NULL,
     skipped_at TEXT DEFAULT NULL,
     completed_at TEXT DEFAULT NULL,
+    manual_acc_requested_at TEXT DEFAULT NULL,
     gps_purged_at TEXT DEFAULT NULL,
     UNIQUE (sidang_date, sipp_jadwal_id, pihak_role, nik_hash)
 );

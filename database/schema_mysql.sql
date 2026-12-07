@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS `queue_entries` (
     `in_session_at` DATETIME DEFAULT NULL,
     `skipped_at` DATETIME DEFAULT NULL,
     `completed_at` DATETIME DEFAULT NULL,
+    `manual_acc_requested_at` DATETIME DEFAULT NULL,
     `gps_purged_at` DATETIME DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_queue_daily_pihak` (`sidang_date`, `sipp_jadwal_id`, `pihak_role`, `nik_hash`),

@@ -9,16 +9,38 @@ import { QrScannerModal } from './qr-scanner-modal';
 import { SatisfactionSurveyModal, SurveyStatusChip } from './satisfaction-survey-card';
 
 interface LitigantPortalProps {
-  onNavigateDisplay: () => void;
-  onNavigateStaff: () => void;
   onOpenLegal: () => void;
 }
 
-export function LitigantPortal({
-  onNavigateDisplay,
-  onNavigateStaff,
-  onOpenLegal,
-}: LitigantPortalProps) {
+/**
+ * Monogram arsitektural tipis khusus identitas ADIL PA Sanggau.
+ */
+function AdilCrest() {
+  return (
+    <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" aria-hidden="true">
+      <rect
+        x="1"
+        y="1"
+        width="26"
+        height="26"
+        rx="6"
+        fill="#111110"
+        stroke="#c9a55c"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M14 6.5V21.5M9 10.5H19M9.5 10.5L7.5 15.5H11.5L9.5 10.5ZM18.5 10.5L16.5 15.5H20.5L18.5 10.5ZM10.5 21.5H17.5"
+        stroke="#f7f4ec"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
+export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [meta, setMeta] = useState<QueueMetaResponse | null>(null);
   const [entry, setEntry] = useState<LitigantEntry | null>(null);
   const [roomBoard, setRoomBoard] = useState<DisplayRoom | null>(null);
@@ -118,12 +140,12 @@ export function LitigantPortal({
         }
         setEntry(updated.entry);
         if (updated.auto_checked_in) {
-          setInfoMsg('Kehadiran Anda otomatis terverifikasi (Auto Check-In Geofence).');
+          setInfoMsg('Kehadiran Anda otomatis terkonfirmasi di area PA Sanggau.');
         } else if (updated.auto_checkin_blocked_reason) {
           setErrorMsg(updated.auto_checkin_blocked_reason);
         }
       } catch {
-        // Izin GPS belum diberikan saat buka ulang; tombol manual tetap tersedia.
+        // Izin GPS belum diberikan saat buka ulang; tombol deteksi manual tetap tersedia.
       }
     })();
     return () => {
@@ -171,7 +193,7 @@ export function LitigantPortal({
           setEntry(updated.entry);
           if (updated.auto_checked_in) {
             setAutoTrack(false);
-            setInfoMsg('Auto Check-In berhasil saat memasuki area Pengadilan.');
+            setInfoMsg('Auto Check-In berhasil saat tiba di Pengadilan Agama Sanggau.');
           } else if (updated.auto_checkin_blocked_reason) {
             setErrorMsg(updated.auto_checkin_blocked_reason);
           }
@@ -224,7 +246,7 @@ export function LitigantPortal({
       }
       setInfoMsg(
         res.auto_checked_in
-          ? 'Identitas cocok & Anda sudah berada di pengadilan — Auto Check-In berhasil.'
+          ? 'Identitas cocok & Anda sudah berada di pengadilan — kehadiran langsung sah.'
           : 'Identitas cocok dengan jadwal sidang hari ini.',
       );
     } catch (err) {
@@ -281,6 +303,25 @@ export function LitigantPortal({
     }
   }, []);
 
+  const handleRequestAcc = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setBusy(true);
+    try {
+      const res = await queueApi.requestStaffAcc();
+      setEntry(res.entry);
+      setInfoMsg(
+        'Permintaan konfirmasi hadir telah dikirim ke petugas. Mohon tunggu persetujuan petugas.',
+      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMsg(err.message);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleLeaveSession = async () => {
     setBusy(true);
     try {
@@ -308,57 +349,62 @@ export function LitigantPortal({
 
   return (
     <div className="min-h-screen bg-[var(--pa-stone)] sm:py-8">
-      <div className="mx-auto flex min-h-screen w-full max-w-[440px] flex-col bg-[var(--pa-canvas)] sm:min-h-0 sm:rounded-[20px] sm:border sm:border-[#dedcd4] sm:shadow-[0_20px_50px_-24px_rgba(17,17,16,0.22)]">
-        {/* Header Minimalis Tanpa Blok Gelap Berat */}
-        <header className="flex items-center justify-between border-b border-[#e6e4dc] px-5 py-4">
-          <div>
-            <span className="text-sm font-bold tracking-[-0.02em] text-[#111110]">ADIL</span>
-            <span className="ml-2 text-xs text-[var(--pa-ink-muted)]">PA Sanggau</span>
-          </div>
-          <nav className="flex items-center gap-4 text-xs font-medium text-[var(--pa-ink-muted)]">
-            <button
-              type="button"
-              onClick={onNavigateDisplay}
-              className="min-h-[36px] hover:text-[#111110]"
-            >
-              Layar TV
-            </button>
-            <button
-              type="button"
-              onClick={onNavigateStaff}
-              className="min-h-[36px] hover:text-[#111110]"
-            >
-              Petugas
-            </button>
-          </nav>
-        </header>
+      <div className="mx-auto flex min-h-screen w-full max-w-[440px] flex-col overflow-hidden bg-[var(--pa-canvas)] sm:min-h-0 sm:rounded-[22px] sm:border sm:border-[#dedcd4] sm:shadow-[0_24px_60px_-24px_rgba(17,17,16,0.22)]">
+        {entry === null ? (
+          <>
+            {/* Foto Arsitektural Khusus Pengadilan — Editorial Luxury ala Kinfolk / Aman */}
+            <header className="relative h-48 w-full overflow-hidden bg-[#1e1d1a]">
+              <img
+                src="/hero-atrium.jpg"
+                alt="Atrium Pengadilan Agama Sanggau"
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(17,17,16,0.52) 0%, rgba(17,17,16,0.18) 55%, rgba(250,249,246,0.98) 100%)',
+                }}
+              />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-4 text-white">
+                <div className="flex items-center gap-2.5">
+                  <AdilCrest />
+                  <div>
+                    <p className="text-sm font-bold leading-none tracking-tight">ADIL</p>
+                    <p className="mt-0.5 text-[10px] tracking-[0.14em] uppercase text-white/85">
+                      Pengadilan Agama Sanggau
+                    </p>
+                  </div>
+                </div>
+                <span className="font-mono text-[11px] font-medium text-white/90">
+                  {meta?.app.sidang_date ?? ''}
+                </span>
+              </div>
+            </header>
 
-        <main className="flex-1 px-5 pb-6 pt-6">
-          <PwaInstallBanner />
+            <main className="-mt-4 flex-1 px-5 pb-6">
+              <PwaInstallBanner />
 
-          {errorMsg !== null && (
-            <div
-              role="alert"
-              className="mb-4 flex items-start gap-2 rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]"
-            >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{errorMsg}</p>
-            </div>
-          )}
+              {errorMsg !== null && (
+                <div
+                  role="alert"
+                  className="mb-4 flex items-start gap-2 rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{errorMsg}</p>
+                </div>
+              )}
 
-          {infoMsg !== null && (
-            <div
-              aria-live="polite"
-              className="mb-4 flex items-start gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-3 text-xs text-[#166534]"
-            >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{infoMsg}</p>
-            </div>
-          )}
+              {infoMsg !== null && (
+                <div
+                  aria-live="polite"
+                  className="mb-4 flex items-start gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-3 text-xs text-[#166534]"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{infoMsg}</p>
+                </div>
+              )}
 
-          {entry === null ? (
-            <div>
-              {/* Status jam layanan polos & manusiawi */}
               <div className="flex items-center gap-2 text-xs text-[var(--pa-ink-muted)]">
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -367,20 +413,20 @@ export function LitigantPortal({
                 />
                 <span>
                   {meta?.operating.is_open
-                    ? `Buka hingga ${meta.operating.close_time} WIB`
+                    ? `Antrean dibuka hingga ${meta.operating.close_time} WIB`
                     : `Jam antrean ${meta?.operating.open_time ?? '06:00'}–${meta?.operating.close_time ?? '14:00'} WIB`}
                 </span>
                 {meta !== null && !meta.operating.is_open && (
-                  <span className="font-medium text-[#92400e]">• Tutup</span>
+                  <span className="font-semibold text-[#92400e]">• Tutup</span>
                 )}
               </div>
 
-              <h1 className="mt-3 text-[28px] font-bold leading-[1.14] tracking-[-0.03em] text-[#111110]">
+              <h1 className="font-editorial mt-2.5 text-[32px] font-semibold leading-[1.1] text-[#111110]">
                 Ambil antrean sidang.
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-[var(--pa-ink-muted)]">
-                Masukkan nama utama dan NIK Anda. Urutan akan bergeser otomatis saat Anda tiba di
-                Pengadilan Agama Sanggau.
+                Masukkan nama utama dan NIK Anda. Nomor antrean menyesuaikan otomatis saat Anda tiba
+                di pengadilan.
               </p>
 
               <form onSubmit={(e) => void handleRegister(e)} className="mt-6 space-y-4">
@@ -426,8 +472,8 @@ export function LitigantPortal({
                     className="mt-0.5 h-4 w-4 accent-[#111110]"
                   />
                   <span>
-                    Izinkan GPS untuk memantau jarak dan auto check-in di area PA Sanggau. Data
-                    koordinat dihapus otomatis setiap malam.
+                    Izinkan GPS untuk memantau jarak dan auto check-in di area PA Sanggau. Koordinat
+                    dihapus otomatis setiap malam.
                   </span>
                 </label>
 
@@ -441,12 +487,52 @@ export function LitigantPortal({
               </form>
 
               <p className="mt-5 border-t border-[#e6e4dc] pt-4 text-xs leading-relaxed text-[var(--pa-ink-muted)]">
-                Pihak yang tiba sah lebih dahulu di pengadilan otomatis menempati urutan terdepan.
-                Pendaftaran antrean manual di meja petugas tetap melayani seperti biasa.
+                Pihak yang tiba lebih dahulu di pengadilan otomatis menempati urutan terdepan.
+                Antrean manual di meja pengadilan tetap melayani seperti biasa.
               </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
+            </main>
+          </>
+        ) : (
+          <>
+            {/* Header Murni Pihak saat Tiket Aktif (tanpa tautan petugas/TV) */}
+            <header className="flex items-center justify-between border-b border-[#e6e4dc] px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <AdilCrest />
+                <div>
+                  <p className="text-sm font-bold leading-none text-[#111110]">ADIL</p>
+                  <p className="mt-0.5 text-[10px] tracking-[0.12em] uppercase text-[var(--pa-ink-muted)]">
+                    PA Sanggau
+                  </p>
+                </div>
+              </div>
+              <span className="font-mono text-[11px] text-[var(--pa-ink-muted)]">
+                {entry.sidang_date}
+              </span>
+            </header>
+
+            <main className="flex-1 space-y-4 px-5 pb-6 pt-5">
+              <PwaInstallBanner />
+
+              {errorMsg !== null && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{errorMsg}</p>
+                </div>
+              )}
+
+              {infoMsg !== null && (
+                <div
+                  aria-live="polite"
+                  className="flex items-start gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-3 text-xs text-[#166534]"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>{infoMsg}</p>
+                </div>
+              )}
+
               <BoardingPassTicket
                 entry={entry}
                 busy={busy}
@@ -454,15 +540,15 @@ export function LitigantPortal({
                 onToggleAutoTrack={setAutoTrack}
                 onUpdateLocation={() => void handleUpdateLocation()}
                 onOpenQr={() => setQrOpen(true)}
+                onRequestAcc={() => void handleRequestAcc()}
                 onRefresh={() => void refreshStatus()}
                 onLeaveSession={() => void handleLeaveSession()}
               />
 
-              {/* Daftar Antrean Berjalan bergaya Swiss Timetable */}
               {roomBoard !== null && (
                 <section className="rounded-[14px] border border-[#dfddd5] bg-white px-5 py-4">
                   <div className="flex items-baseline justify-between border-b border-[#efede6] pb-2.5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#111110]">
+                    <h2 className="font-sans text-xs font-bold uppercase tracking-wider text-[#111110]">
                       Antrean Berjalan
                     </h2>
                     <span className="text-[11px] text-[var(--pa-ink-muted)]">
@@ -532,9 +618,9 @@ export function LitigantPortal({
                   onOpenPopup={() => setSurveyOpen(true)}
                 />
               )}
-            </div>
-          )}
-        </main>
+            </main>
+          </>
+        )}
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e4dc] px-5 py-3.5 text-[11px] text-[var(--pa-ink-muted)]">
           <span>&copy; 2026 PA Sanggau • Ahmad Mufid Bisri &amp; Tim</span>

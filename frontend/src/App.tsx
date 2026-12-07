@@ -58,15 +58,11 @@ export function App() {
     );
   }
 
-  // Mode Mobile App Flagship khusus Portal Pihak (/) — terasa seperti aplikasi check-in native
+  // Mode Mobile App Murni khusus Portal Pihak (/) — 100% terpisah dari jalur Petugas & Layar TV
   if (route === '/') {
     return (
       <div className="min-h-screen bg-[var(--pa-stone)] text-[var(--pa-ink)]">
-        <LitigantPortal
-          onNavigateDisplay={() => navigate('/display')}
-          onNavigateStaff={() => navigate('/petugas')}
-          onOpenLegal={() => setLegalOpen(true)}
-        />
+        <LitigantPortal onOpenLegal={() => setLegalOpen(true)} />
         <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
       </div>
     );

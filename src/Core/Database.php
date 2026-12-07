@@ -178,5 +178,17 @@ final class Database
             throw new RuntimeException('Gagal membaca berkas skema SQLite.');
         }
         $pdo->exec($sql);
+        // Migrasi kolom ringan idempoten untuk berkas SQLite lokal yang sudah dibuat sebelumnya.
+        $cols = $pdo->query('PRAGMA table_info(queue_entries)')->fetchAll(PDO::FETCH_ASSOC);
+        $hasManualAcc = false;
+        foreach ($cols as $col) {
+            if (($col['name'] ?? '') === 'manual_acc_requested_at') {
+                $hasManualAcc = true;
+                break;
+            }
+        }
+        if (!$hasManualAcc) {
+            $pdo->exec('ALTER TABLE queue_entries ADD COLUMN manual_acc_requested_at TEXT DEFAULT NULL');
+        }
     }
 }

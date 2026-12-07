@@ -177,5 +177,10 @@ return [
         );
         TestAssert::isFalse((bool) $teleport['auto_checked_in'], 'Teleport GPS wajib memblokir auto check-in.');
         TestAssert::same('PRE_QUEUE', $teleport['entry']['status'], 'Tetap PRE_QUEUE hingga verifikasi QR/petugas.');
+
+        // 3. Pihak meminta ACC konfirmasi kehadiran ke petugas -> tercatat dan tampil di dasbor petugas.
+        $accReq = $engine->requestStaffAcc($farReg['session_token_hash'], $today, '2026-12-08 07:16:00');
+        TestAssert::isTrue($accReq['ok'], 'Permintaan ACC ke petugas harus berhasil dicatat.');
+        TestAssert::same('2026-12-08 07:16:00', $accReq['entry']['manual_acc_requested_at']);
     },
 ];

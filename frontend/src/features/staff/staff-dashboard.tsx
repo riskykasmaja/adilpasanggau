@@ -418,6 +418,12 @@ export function StaffDashboard() {
                             Jarak: <strong>{formatDistanceId(item.last_distance_m)}</strong>
                             {item.verification_method ? ` • ${item.verification_method}` : ''}
                           </p>
+                          {item.status === 'PRE_QUEUE' && item.manual_acc_requested_at !== null && (
+                            <p className="mt-1 inline-flex items-center gap-1 rounded-[4px] bg-[#fef3c7] px-2 py-0.5 text-[11px] font-bold text-[#92400e]">
+                              <UserCheck className="h-3 w-3" />
+                              Pihak Minta ACC Hadir ({item.manual_acc_requested_at.slice(11, 16)} WIB)
+                            </p>
+                          )}
                           {item.gps_anomaly_flag && (
                             <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pa-danger)]">
                               <AlertTriangle className="h-3 w-3" />

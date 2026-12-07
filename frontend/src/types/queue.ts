@@ -57,6 +57,7 @@ export interface LitigantEntry {
   verified_arrived_at: string | null;
   called_at: string | null;
   created_at: string;
+  manual_acc_requested_at: string | null;
   survey_rating: number | null;
 }
 
@@ -150,6 +151,7 @@ export interface StaffEntry {
   called_at: string | null;
   in_session_at: string | null;
   completed_at: string | null;
+  manual_acc_requested_at: string | null;
 }
 
 export interface MapPoint {

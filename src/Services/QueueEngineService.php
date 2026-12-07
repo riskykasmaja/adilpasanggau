@@ -509,9 +509,40 @@ final class QueueEngineService
                 'verified_arrived_at' => $entry['verified_arrived_at'],
                 'called_at' => $entry['called_at'],
                 'created_at' => (string) $entry['created_at'],
+                'manual_acc_requested_at' => $entry['manual_acc_requested_at'] ?? null,
                 'survey_rating' => $surveyRating,
             ],
         ];
+    }
+
+    /**
+     * Mencatat permintaan ACC kehadiran manual dari pihak kepada petugas sidang.
+     *
+     * @return array<string, mixed>
+     */
+    public function requestStaffAcc(string $tokenHash, ?string $sidangDate = null, ?string $nowStr = null): array
+    {
+        $tz = (string) ($this->config['app']['timezone'] ?? 'Asia/Jakarta');
+        $today = $sidangDate ?? Helpers::today($tz);
+        $now = $nowStr ?? Helpers::now($tz);
+
+        $entry = $this->findByTokenHash($tokenHash, $today);
+        if ($entry === null) {
+            return ['ok' => false, 'code' => 'SESSION_NOT_FOUND', 'message' => 'Sesi antrean hari ini tidak ditemukan.'];
+        }
+        if ((string) $entry['status'] !== 'PRE_QUEUE') {
+            return $this->getLitigantStatus($tokenHash, $today);
+        }
+
+        $upd = $this->pdo->prepare(
+            'UPDATE queue_entries SET manual_acc_requested_at = COALESCE(manual_acc_requested_at, :now) WHERE id = :id'
+        );
+        $upd->execute([':now' => $now, ':id' => (int) $entry['id']]);
+        $this->guard->audit('litigant', (string) $entry['id'], 'STAFF_ACC_REQUESTED', 'queue_entry', (string) $entry['id'], [
+            'distance_m' => (int) $entry['last_distance_m'],
+        ]);
+
+        return $this->getLitigantStatus($tokenHash, $today);
     }
 
     /**
@@ -668,7 +699,8 @@ final class QueueEngineService
                     ruangan_id, ruangan_nama, agenda, pihak_role, pihak_nama_masked, nik_masked,
                     match_score, status, verification_method, initial_distance_m, last_distance_m,
                     last_lat, last_lng, last_accuracy_m, last_ping_at, gps_anomaly_flag,
-                    gps_anomaly_reason, created_at, verified_arrived_at, called_at, in_session_at
+                    gps_anomaly_reason, created_at, verified_arrived_at, called_at, in_session_at,
+                    manual_acc_requested_at
              FROM queue_entries
              WHERE session_token_hash = :sth AND sidang_date = :d
              LIMIT 1'

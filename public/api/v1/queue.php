@@ -160,6 +160,21 @@ try {
         HttpResponse::json($res);
     }
 
+    if ($method === 'POST' && $action === 'request_acc') {
+        if (!$guard->consumeRateLimit('litigant_req_acc|' . $guard->ipHash(), 10, 600)) {
+            HttpResponse::error('Permintaan konfirmasi terlalu sering. Mohon tunggu sebentar.', 429, 'RATE_LIMITED');
+        }
+        $tokenHash = $guard->resolveLitigantTokenHash();
+        if ($tokenHash === null) {
+            HttpResponse::error('Sesi antrean aktif tidak ditemukan.', 401, 'UNAUTHORIZED');
+        }
+        $res = $engine->requestStaffAcc($tokenHash, $today);
+        if (!$res['ok']) {
+            HttpResponse::error((string) $res['message'], 422, (string) ($res['code'] ?? 'ACC_ERROR'));
+        }
+        HttpResponse::json($res);
+    }
+
     if ($method === 'POST' && $action === 'survey') {
         if (!$guard->consumeRateLimit('litigant_survey|' . $guard->ipHash(), 10, 600)) {
             HttpResponse::error('Terlalu banyak pengiriman survei. Mohon tunggu sebentar.', 429, 'RATE_LIMITED');
