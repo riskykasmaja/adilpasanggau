@@ -1,0 +1,28 @@
+# Konfigurasi sensitif & rahasia lokal
+.env
+.env.local
+.env.*.local
+
+# Database lokal & berkas runtime
+storage/*.sqlite
+storage/*.sqlite-wal
+storage/*.sqlite-shm
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+
+# Dependensi & artefak build sementara
+vendor/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+.tmp-*
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,64 @@
+<?php
+/**
+ * Pabrik layanan bersama (runtime wiring) untuk seluruh endpoint HTTP API v1.
+ * Ditempatkan di luar folder public/ agar tidak dapat diakses langsung melalui HTTP.
+ */
+declare(strict_types=1);
+
+require_once __DIR__ . '/app.php';
+require_once dirname(__DIR__) . '/config/config.php';
+
+use App\Core\Database;
+use App\Core\Helpers;
+use App\Core\SecurityGuard;
+use App\Services\DynamicQrService;
+use App\Services\GeoFenceService;
+use App\Services\IdentityMatcher;
+use App\Services\QueueEngineService;
+use App\Services\SippScheduleRepository;
+use App\Services\StaffAuthService;
+use App\Services\ZiMetricsService;
+
+/**
+ * Menginisialisasi seluruh kontainer layanan berbasis konfigurasi & app_settings aktif.
+ *
+ * @return array<string, mixed>
+ */
+function antrian_runtime(): array
+{
+    $config = antrian_config();
+    $db = new Database($config);
+    $pdo = $db->appPdo();
+    $defaults = is_array($config['defaults'] ?? null) ? $config['defaults'] : [];
+    $settings = Helpers::loadSettings($pdo, $defaults);
+    $config['defaults'] = $settings;
+
+    $guard = new SecurityGuard($pdo, (string) $config['app']['key'], $db->driver());
+    $sippRepo = new SippScheduleRepository($db, $config);
+    $matcher = new IdentityMatcher((float) $settings['identity_min_score']);
+    $geo = new GeoFenceService(
+        (float) $settings['court_lat'],
+        (float) $settings['court_lng'],
+        (int) $settings['court_radius_meters'],
+        (int) $settings['gps_max_accuracy_meters']
+    );
+    $qr = new DynamicQrService(
+        (string) $config['app']['qr_secret'],
+        (int) $settings['qr_step_seconds']
+    );
+    $engine = new QueueEngineService($pdo, $guard, $sippRepo, $matcher, $geo, $qr, $config);
+    $zi = new ZiMetricsService($pdo, $guard, $db->driver());
+    $staffAuth = new StaffAuthService($pdo, $guard, $db->driver());
+
+    return [
+        'config' => $config,
+        'settings' => $settings,
+        'db' => $db,
+        'pdo' => $pdo,
+        'guard' => $guard,
+        'qr' => $qr,
+        'engine' => $engine,
+        'zi' => $zi,
+        'staffAuth' => $staffAuth,
+    ];
+}

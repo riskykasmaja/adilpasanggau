@@ -1,0 +1,148 @@
+<?php
+/**
+ * Endpoint terproteksi khusus Petugas Sidang & Admin Kepaniteraan:
+ * login/logout, papan antrean & peta OTW, aksi verifikasi/panggil/sidang, pengaturan geofence,
+ * serta laporan dan ekspor CSV Eviden Zona Integritas (WBK/WBBM).
+ */
+declare(strict_types=1);
+
+require_once dirname(__DIR__, 3) . '/bootstrap/runtime.php';
+
+use App\Core\Helpers;
+use App\Core\HttpResponse;
+use App\Core\SecurityGuard;
+use App\Services\DynamicQrService;
+use App\Services\QueueEngineService;
+use App\Services\StaffAuthService;
+use App\Services\ZiMetricsService;
+
+try {
+    $rt = antrian_runtime();
+    /** @var array<string, mixed> $config */
+    $config = $rt['config'];
+    /** @var array<string, mixed> $settings */
+    $settings = $rt['settings'];
+    /** @var PDO $pdo */
+    $pdo = $rt['pdo'];
+    /** @var SecurityGuard $guard */
+    $guard = $rt['guard'];
+    /** @var DynamicQrService $qr */
+    $qr = $rt['qr'];
+    /** @var QueueEngineService $engine */
+    $engine = $rt['engine'];
+    /** @var ZiMetricsService $zi */
+    $zi = $rt['zi'];
+    /** @var StaffAuthService $staffAuth */
+    $staffAuth = $rt['staffAuth'];
+
+    $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    $action = strtolower(trim((string) ($_GET['action'] ?? 'me')));
+    $tz = (string) ($config['app']['timezone'] ?? 'Asia/Jakarta');
+    $today = Helpers::today($tz);
+
+    if ($method === 'GET' && $action === 'me') {
+        $staffAuth->ensureBootstrapAdmin();
+        $user = $staffAuth->currentStaff();
+        HttpResponse::json([
+            'ok' => true,
+            'authenticated' => $user !== null,
+            'user' => $user,
+            'csrf_token' => $guard->csrfToken(),
+            'satker' => (string) $config['app']['satker'],
+        ]);
+    }
+
+    if ($method === 'POST' && $action === 'login') {
+        $body = HttpResponse::readJsonBody();
+        $res = $staffAuth->login((string) ($body['username'] ?? ''), (string) ($body['password'] ?? ''));
+        if (!$res['ok']) {
+            $status = ($res['code'] ?? '') === 'RATE_LIMITED' ? 429 : 401;
+            HttpResponse::error((string) $res['message'], $status, (string) ($res['code'] ?? 'AUTH_FAILED'));
+        }
+        HttpResponse::json($res);
+    }
+
+    // Seluruh endpoint di bawah ini wajib terotentikasi sebagai Petugas/Admin.
+    $staff = $staffAuth->currentStaff();
+    if ($staff === null) {
+        HttpResponse::error('Sesi petugas belum aktif. Silakan masuk terlebih dahulu.', 401, 'UNAUTHORIZED');
+    }
+
+    if ($method === 'POST' && !$guard->verifyCsrf()) {
+        HttpResponse::error('Token CSRF tidak valid. Muat ulang halaman lalu coba kembali.', 403, 'CSRF_INVALID');
+    }
+
+    if ($method === 'POST' && $action === 'logout') {
+        $staffAuth->logout();
+        HttpResponse::json(['ok' => true]);
+    }
+
+    if ($method === 'GET' && $action === 'board') {
+        $board = $engine->getStaffBoard($today);
+        $board['settings'] = $settings;
+        $board['qr'] = $qr->generate();
+        $board['server_time'] = Helpers::now($tz);
+        HttpResponse::json($board);
+    }
+
+    if ($method === 'POST' && $action === 'transition') {
+        $body = HttpResponse::readJsonBody();
+        $entryId = (int) ($body['entry_id'] ?? 0);
+        $transition = (string) ($body['transition'] ?? '');
+        if ($entryId <= 0 || $transition === '') {
+            HttpResponse::error('Parameter entry_id dan transition wajib diisi.', 400, 'INVALID_PARAMS');
+        }
+        $res = $engine->staffTransition($entryId, $transition, (string) $staff['username'], $today);
+        if (!$res['ok']) {
+            HttpResponse::error((string) $res['message'], 422, (string) ($res['code'] ?? 'TRANSITION_FAILED'));
+        }
+        HttpResponse::json($res);
+    }
+
+    if ($method === 'POST' && $action === 'settings') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya peran Admin yang dapat mengubah konfigurasi geofence dan jam operasional.', 403, 'FORBIDDEN');
+        }
+        $body = HttpResponse::readJsonBody();
+        $baseDefaults = antrian_config()['defaults'];
+        $updated = $staffAuth->updateSettings($body, is_array($baseDefaults) ? $baseDefaults : $settings, (string) $staff['username']);
+        HttpResponse::json(['ok' => true, 'settings' => $updated]);
+    }
+
+    if ($method === 'GET' && ($action === 'zi_report' || $action === 'zi_export_csv')) {
+        $start = trim((string) ($_GET['start'] ?? date('Y-m-01')));
+        $end = trim((string) ($_GET['end'] ?? $today));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
+            HttpResponse::error('Format rentang tanggal wajib YYYY-MM-DD.', 400, 'INVALID_DATE');
+        }
+        if ($start > $end) {
+            [$start, $end] = [$end, $start];
+        }
+
+        if ($action === 'zi_export_csv') {
+            $guard->audit('staff', (string) $staff['username'], 'ZI_CSV_EXPORTED', 'zi_report', $start . '_' . $end);
+            $csv = $zi->exportCsv($start, $end);
+            HttpResponse::csv("eviden_zi_antrian_{$start}_{$end}.csv", $csv);
+        }
+
+        $report = $zi->getReport($start, $end);
+        $report['satker'] = (string) $config['app']['satker'];
+        HttpResponse::json($report);
+    }
+
+    if ($method === 'GET' && $action === 'audit_logs') {
+        $stmt = $pdo->query(
+            'SELECT id, actor_type, actor_id, action, target_type, target_id, detail_json, created_at
+             FROM audit_logs
+             ORDER BY id DESC
+             LIMIT 50'
+        );
+        $logs = $stmt !== false ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+        HttpResponse::json(['ok' => true, 'logs' => $logs]);
+    }
+
+    HttpResponse::error('Aksi petugas tidak dikenal.', 404, 'NOT_FOUND');
+} catch (Throwable $e) {
+    error_log('[antrian:staff.php] ' . $e->getMessage());
+    HttpResponse::error('Terjadi kesalahan pada panel petugas.', 500, 'SERVER_ERROR');
+}

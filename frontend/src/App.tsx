@@ -1,0 +1,152 @@
+import { Monitor, Scale, Shield, Users } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { LegalModal } from './features/legal/legal-modal';
+import { LitigantPortal } from './features/litigant/litigant-portal';
+
+const DisplayBoard = lazy(() =>
+  import('./features/display/display-board').then((m) => ({ default: m.DisplayBoard })),
+);
+const StaffDashboard = lazy(() =>
+  import('./features/staff/staff-dashboard').then((m) => ({ default: m.StaffDashboard })),
+);
+
+type RoutePath = '/' | '/display' | '/petugas';
+
+function resolvePath(): RoutePath {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/display') {
+    return '/display';
+  }
+  if (path === '/petugas') {
+    return '/petugas';
+  }
+  return '/';
+}
+
+export function App() {
+  const [route, setRoute] = useState<RoutePath>(() => resolvePath());
+  const [legalOpen, setLegalOpen] = useState(false);
+
+  useEffect(() => {
+    const onPop = () => setRoute(resolvePath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const navigate = (next: RoutePath) => {
+    if (next === route) {
+      return;
+    }
+    window.history.pushState({}, '', next);
+    setRoute(next);
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--pa-canvas)] text-[var(--pa-ink)]">
+      <header className="no-print border-b-2 border-[var(--pa-gold-bright)] bg-[var(--pa-emerald)] text-white">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-[var(--pa-gold-bright)] bg-[var(--pa-emerald-deep)]">
+              <Scale className="h-5 w-5 text-[var(--pa-gold-bright)]" />
+            </span>
+            <div>
+              <p className="font-institutional text-sm font-bold leading-tight sm:text-base">
+                ADIL — Pengadilan Agama Sanggau
+              </p>
+              <p className="text-[11px] text-[#d5e8de]">
+                Antrean Dinamis &amp; Integrasi Lokasi Sidang
+              </p>
+            </div>
+          </button>
+
+          <nav className="flex items-center gap-1.5 text-xs">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
+                route === '/'
+                  ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
+                  : 'text-white/90 hover:bg-white/10'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Portal Pihak
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/display')}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
+                route === '/display'
+                  ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
+                  : 'text-white/90 hover:bg-white/10'
+              }`}
+            >
+              <Monitor className="h-3.5 w-3.5" />
+              Layar TV
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/petugas')}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 font-medium transition-colors ${
+                route === '/petugas'
+                  ? 'bg-[var(--pa-emerald-deep)] text-[var(--pa-gold-bright)]'
+                  : 'text-white/90 hover:bg-white/10'
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Petugas &amp; ZI
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {route === '/' && <LitigantPortal />}
+        {route === '/display' && (
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
+                Memuat papan ruang tunggu...
+              </div>
+            }
+          >
+            <DisplayBoard />
+          </Suspense>
+        )}
+        {route === '/petugas' && (
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
+                Memuat panel petugas sidang...
+              </div>
+            }
+          >
+            <StaffDashboard />
+          </Suspense>
+        )}
+      </main>
+
+      <footer className="no-print border-t border-[var(--pa-border)] bg-white px-4 py-4 text-xs text-[var(--pa-ink-muted)]">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2">
+          <p>
+            &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) • Ahmad Mufid Bisri &amp; Tim
+            Inovasi PA Sanggau
+          </p>
+          <button
+            type="button"
+            onClick={() => setLegalOpen(true)}
+            className="font-semibold text-[var(--pa-emerald)] underline-offset-2 hover:underline"
+          >
+            Hak Cipta (DJKI) &amp; Privasi UU PDP
+          </button>
+        </div>
+      </footer>
+
+      <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
+    </div>
+  );
+}

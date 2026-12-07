@@ -1,0 +1,27 @@
+# Konfigurasi Apache cPanel — Antrean Sidang Dinamis PA Sanggau
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+<FilesMatch "(^\.|composer\.(json|lock)|\.sql$|\.env|^router\.php$|^_runtime\.php$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Lewati berkas statis dan endpoint API PHP
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Arahkan seluruh rute SPA (/display, /petugas) ke index.html
+    RewriteRule ^ index.html [L]
+</IfModule>

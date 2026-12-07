@@ -1,0 +1,495 @@
+import {
+  AlertTriangle,
+  Award,
+  CheckCircle2,
+  ListOrdered,
+  Lock,
+  LogOut,
+  Map as MapIcon,
+  Play,
+  RefreshCw,
+  Settings,
+  SkipForward,
+  UserCheck,
+} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { staffApi } from '../../lib/api';
+import { formatDistanceId } from '../../lib/gps';
+import type { StaffBoardResponse, StaffEntry, StaffUser } from '../../types/queue';
+import { OtwMap } from './otw-map';
+import { SettingsAndAuditPanel } from './settings-and-audit-panel';
+import { ZiEvidencePanel } from './zi-evidence-panel';
+
+type StaffTab = 'queue' | 'map' | 'zi' | 'settings';
+
+export function StaffDashboard() {
+  const [user, setUser] = useState<StaffUser | null>(null);
+  const [csrfToken, setCsrfToken] = useState('');
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [tab, setTab] = useState<StaffTab>('queue');
+  const [board, setBoard] = useState<StaffBoardResponse | null>(null);
+  const [roomFilter, setRoomFilter] = useState<string>('ALL');
+  const [actionBusyId, setActionBusyId] = useState<number | null>(null);
+
+  const loadBoard = useCallback(async () => {
+    try {
+      const data = await staffApi.getBoard();
+      setBoard(data);
+      setErrorMsg(null);
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMsg(err.message);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const init = async () => {
+      try {
+        const me = await staffApi.me();
+        if (!alive) {
+          return;
+        }
+        setUser(me.user);
+        setCsrfToken(me.csrf_token);
+        if (me.authenticated) {
+          const data = await staffApi.getBoard();
+          if (alive) {
+            setBoard(data);
+          }
+        }
+      } catch (err) {
+        if (alive && err instanceof Error) {
+          setErrorMsg(err.message);
+        }
+      } finally {
+        if (alive) {
+          setCheckingAuth(false);
+        }
+      }
+    };
+    void init();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (user === null || (tab !== 'queue' && tab !== 'map')) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      void loadBoard();
+    }, 5000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [user, tab, loadBoard]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = await staffApi.login(username, password);
+      setUser(res.user);
+      setCsrfToken(res.csrf_token);
+      setPassword('');
+      await loadBoard();
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMsg(err.message);
+      }
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await staffApi.logout(csrfToken);
+    setUser(null);
+    setBoard(null);
+  };
+
+  const handleTransition = async (entryId: number, transition: string) => {
+    setActionBusyId(entryId);
+    setErrorMsg(null);
+    try {
+      await staffApi.transition(entryId, transition, csrfToken);
+      await loadBoard();
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMsg(err.message);
+      }
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
+        Memeriksa sesi petugas sidang...
+      </div>
+    );
+  }
+
+  if (user === null) {
+    return (
+      <div className="mx-auto w-full max-w-md px-4 py-10">
+        <div className="pa-card p-6">
+          <div className="flex items-center gap-2.5 border-b border-[var(--pa-border)] pb-4">
+            <Lock className="h-5 w-5 text-[var(--pa-emerald)]" />
+            <div>
+              <h1 className="text-lg font-bold text-[var(--pa-emerald-deep)]">
+                Panel Petugas Sidang &amp; Eviden ZI
+              </h1>
+              <p className="text-xs text-[var(--pa-ink-muted)]">
+                Khusus Petugas Sidang &amp; Admin Kepaniteraan PA Sanggau
+              </p>
+            </div>
+          </div>
+
+          {errorMsg !== null && (
+            <div className="mt-4 rounded-[3px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-3 text-xs text-[var(--pa-danger)]">
+              {errorMsg}
+            </div>
+          )}
+
+          <form onSubmit={(e) => void handleLogin(e)} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="staff-user" className="mb-1 block text-xs font-semibold">
+                Nama Pengguna
+              </label>
+              <input
+                id="staff-user"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="pa-input"
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="staff-pass" className="mb-1 block text-xs font-semibold">
+                Kata Sandi
+              </label>
+              <input
+                id="staff-pass"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pa-input"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loginBusy}
+              className="pa-btn-primary w-full py-2.5 text-sm"
+            >
+              {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const entries = board?.entries ?? [];
+  const roomNames = Array.from(new Set(entries.map((e) => e.ruangan_nama)));
+  const filteredEntries =
+    roomFilter === 'ALL' ? entries : entries.filter((e) => e.ruangan_nama === roomFilter);
+
+  const countArrived = entries.filter((e) => e.status === 'ARRIVED_VERIFIED').length;
+  const countOtw = entries.filter((e) => e.status === 'PRE_QUEUE').length;
+  const countSession = entries.filter((e) => e.status === 'IN_SESSION').length;
+  const countCompleted = entries.filter((e) => e.status === 'COMPLETED').length;
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-5">
+      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--pa-border)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-[var(--pa-emerald-deep)]">
+            Dasbor Kendali Antrean &amp; Eviden Zona Integritas
+          </h1>
+          <p className="text-xs text-[var(--pa-ink-muted)]">
+            Petugas: <strong>{user.full_name}</strong> ({user.role}) • Kode QR Aktif:{' '}
+            <code className="font-mono font-bold text-[var(--pa-emerald-deep)]">
+              {board?.qr.code ?? '-'}
+            </code>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadBoard()}
+            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Segarkan
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <nav className="no-print mb-5 flex flex-wrap gap-2 border-b border-[var(--pa-border)] pb-3">
+        {[
+          { id: 'queue' as const, label: 'Kontrol Antrean Live', icon: ListOrdered },
+          { id: 'map' as const, label: 'Peta Sebaran OTW', icon: MapIcon },
+          { id: 'zi' as const, label: 'Eviden Zona Integritas', icon: Award },
+          { id: 'settings' as const, label: 'Pengaturan & Audit', icon: Settings },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                active
+                  ? 'border-[var(--pa-emerald-deep)] bg-[var(--pa-emerald)] text-white'
+                  : 'border-[var(--pa-border)] bg-white text-[var(--pa-ink)] hover:bg-[var(--pa-highlight)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {errorMsg !== null && (
+        <div className="no-print mb-4 rounded-[4px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-3 text-xs text-[var(--pa-danger)]">
+          {errorMsg}
+        </div>
+      )}
+
+      {tab === 'queue' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="pa-card p-3">
+              <p className="text-xs text-[var(--pa-ink-muted)]">Sedang Sidang</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-emerald)]">
+                {countSession}
+              </p>
+            </div>
+            <div className="pa-card p-3">
+              <p className="text-xs text-[var(--pa-ink-muted)]">Sah Tiba (Prioritas)</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+                {countArrived}
+              </p>
+            </div>
+            <div className="pa-card p-3">
+              <p className="text-xs text-[var(--pa-ink-muted)]">Dalam Perjalanan (OTW)</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-gold-text)]">
+                {countOtw}
+              </p>
+            </div>
+            <div className="pa-card p-3">
+              <p className="text-xs text-[var(--pa-ink-muted)]">Selesai Hari Ini</p>
+              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-ink)]">
+                {countCompleted}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-[var(--pa-ink-muted)]">Filter Ruang:</span>
+            <button
+              type="button"
+              onClick={() => setRoomFilter('ALL')}
+              className={`rounded-[3px] border px-2.5 py-1 ${
+                roomFilter === 'ALL'
+                  ? 'border-[var(--pa-emerald)] bg-[var(--pa-highlight)] font-bold text-[var(--pa-emerald-deep)]'
+                  : 'border-[var(--pa-border)] bg-white'
+              }`}
+            >
+              Semua ({entries.length})
+            </button>
+            {roomNames.map((rn) => (
+              <button
+                key={rn}
+                type="button"
+                onClick={() => setRoomFilter(rn)}
+                className={`rounded-[3px] border px-2.5 py-1 ${
+                  roomFilter === rn
+                    ? 'border-[var(--pa-emerald)] bg-[var(--pa-highlight)] font-bold text-[var(--pa-emerald-deep)]'
+                    : 'border-[var(--pa-border)] bg-white'
+                }`}
+              >
+                {rn}
+              </button>
+            ))}
+          </div>
+
+          <div className="pa-card overflow-x-auto">
+            {filteredEntries.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[var(--pa-ink-muted)]">
+                Belum ada pihak yang terdaftar antrean online hari ini.
+              </div>
+            ) : (
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
+                    <th className="px-3 py-2.5">Urutan</th>
+                    <th className="px-3 py-2.5">Perkara &amp; Ruang</th>
+                    <th className="px-3 py-2.5">Pihak &amp; Cocok SIPP</th>
+                    <th className="px-3 py-2.5">Status &amp; Jarak GPS</th>
+                    <th className="px-3 py-2.5">Aksi Petugas</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--pa-border)]">
+                  {filteredEntries.map((item: StaffEntry) => {
+                    const busy = actionBusyId === item.id;
+                    return (
+                      <tr key={item.id} className="align-top">
+                        <td className="tabular-nums px-3 py-3 text-base font-extrabold text-[var(--pa-emerald-deep)]">
+                          {item.queue_number !== null ? `#${item.queue_number}` : '—'}
+                        </td>
+                        <td className="px-3 py-3">
+                          <p className="font-bold text-[var(--pa-ink)]">{item.nomor_perkara}</p>
+                          <p className="text-[11px] text-[var(--pa-ink-muted)]">
+                            {item.ruangan_nama} • {item.jenis_perkara}
+                          </p>
+                          <p className="text-[11px] text-[var(--pa-ink-muted)]">{item.agenda}</p>
+                        </td>
+                        <td className="px-3 py-3">
+                          <p className="font-semibold text-[var(--pa-ink)]">
+                            {item.pihak_nama_label}
+                          </p>
+                          <p className="text-[11px] text-[var(--pa-ink-muted)]">
+                            {item.pihak_role === 'pihak1' ? 'Penggugat/Pemohon' : 'Tergugat/Termohon'}{' '}
+                            • {item.nik_masked} • Skor {(item.match_score * 100).toFixed(0)}%
+                          </p>
+                        </td>
+                        <td className="px-3 py-3">
+                          <span
+                            className={`inline-block rounded-[3px] px-2 py-0.5 text-[11px] font-bold ${
+                              item.status === 'IN_SESSION'
+                                ? 'bg-[var(--pa-emerald)] text-white'
+                                : item.status === 'ARRIVED_VERIFIED'
+                                  ? 'bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]'
+                                  : item.status === 'PRE_QUEUE'
+                                    ? 'bg-[#fffbeb] text-[var(--pa-gold-text)]'
+                                    : 'bg-neutral-100 text-[var(--pa-ink-muted)]'
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                          <p className="mt-1 tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
+                            Jarak: <strong>{formatDistanceId(item.last_distance_m)}</strong>
+                            {item.verification_method ? ` • ${item.verification_method}` : ''}
+                          </p>
+                          {item.gps_anomaly_flag && (
+                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pa-danger)]">
+                              <AlertTriangle className="h-3 w-3" />
+                              {item.gps_anomaly_reason ?? 'Anomali GPS'}
+                            </p>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex flex-wrap gap-1.5">
+                            {item.status === 'PRE_QUEUE' && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
+                                className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                              >
+                                <UserCheck className="h-3 w-3" />
+                                Konfirmasi Hadir
+                              </button>
+                            )}
+                            {(item.status === 'ARRIVED_VERIFIED' || item.status === 'SKIPPED') && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleTransition(item.id, 'START_SESSION')}
+                                  className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                                >
+                                  <Play className="h-3 w-3" />
+                                  Mulai Sidang
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleTransition(item.id, 'SKIP')}
+                                  className="pa-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                                >
+                                  <SkipForward className="h-3 w-3" />
+                                  Tunda
+                                </button>
+                              </>
+                            )}
+                            {item.status === 'IN_SESSION' && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleTransition(item.id, 'COMPLETE')}
+                                className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                              >
+                                <CheckCircle2 className="h-3 w-3" />
+                                Selesai Sidang
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'map' && board !== null && (
+        <div className="pa-card p-5">
+          <h2 className="mb-3 text-base font-bold text-[var(--pa-emerald-deep)]">
+            Peta Sebaran Posisi Pihak Aktif Hari Ini
+          </h2>
+          <OtwMap
+            courtLat={board.settings.court_lat}
+            courtLng={board.settings.court_lng}
+            radiusMeters={board.settings.court_radius_meters}
+            points={board.map_points}
+          />
+        </div>
+      )}
+
+      {tab === 'zi' && <ZiEvidencePanel />}
+
+      {tab === 'settings' && board !== null && (
+        <SettingsAndAuditPanel
+          initialSettings={board.settings}
+          isAdmin={user.role === 'admin'}
+          csrfToken={csrfToken}
+          onSettingsSaved={(updated) => setBoard({ ...board, settings: updated })}
+        />
+      )}
+    </div>
+  );
+}

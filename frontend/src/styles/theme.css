@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --pa-emerald-deep: #083b28;
+  --pa-emerald: #0b4f35;
+  --pa-emerald-hover: #146c43;
+  --pa-gold-text: #9a6700;
+  --pa-gold: #c98a00;
+  --pa-gold-bright: #ffb300;
+  --pa-canvas: #f7faf8;
+  --pa-surface: #ffffff;
+  --pa-highlight: #eef5f1;
+  --pa-border: #cfe0d7;
+  --pa-ink: #0f241b;
+  --pa-ink-muted: #3b5549;
+  --pa-danger: #b42318;
+  --pa-danger-bg: #fef3f2;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--pa-canvas);
+    color: var(--pa-ink);
+    font-family: 'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-institutional {
+    font-family: 'Source Serif 4', 'Merriweather', Georgia, Cambria, serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pa-card {
+  background-color: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 4px;
+}
+
+.pa-btn-primary {
+  background-color: var(--pa-emerald);
+  color: #ffffff;
+  border: 1px solid var(--pa-emerald-deep);
+  border-radius: 3px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.pa-btn-primary:hover:not(:disabled) {
+  background-color: var(--pa-emerald-hover);
+}
+
+.pa-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pa-btn-secondary {
+  background-color: var(--pa-surface);
+  color: var(--pa-emerald);
+  border: 1px solid var(--pa-emerald);
+  border-radius: 3px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.pa-btn-secondary:hover:not(:disabled) {
+  background-color: var(--pa-highlight);
+}
+
+.pa-input {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #9db7aa;
+  border-radius: 3px;
+  padding: 0.65rem 0.75rem;
+  color: var(--pa-ink);
+  font-size: 0.95rem;
+}
+
+.pa-input:focus {
+  outline: 2px solid var(--pa-emerald);
+  outline-offset: 1px;
+  border-color: var(--pa-emerald);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .pa-card {
+    border: 1px solid #999999 !important;
+    break-inside: avoid;
+  }
+}
