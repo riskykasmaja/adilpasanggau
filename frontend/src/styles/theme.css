@@ -2,14 +2,14 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
-  --pa-emerald-obsidian: #101d18;
-  --pa-emerald-board: #16241e;
-  --pa-emerald-deep: #12231d;
-  --pa-emerald: #1c332a;
-  --pa-emerald-hover: #244035;
+  --pa-emerald-obsidian: #0b120f;
+  --pa-emerald-board: #0e1a15;
+  --pa-emerald-deep: #0e1a15;
+  --pa-emerald: #13251e;
+  --pa-emerald-hover: #1c352b;
   --pa-gold-text: #866224;
-  --pa-gold: #a47b34;
-  --pa-gold-bright: #d4b475;
+  --pa-gold: #a67c32;
+  --pa-gold-bright: #c9a252;
   --pa-stone: #eceae5;
   --pa-canvas: #fafafa;
   --pa-paper: #ffffff;
@@ -17,8 +17,8 @@
   --pa-surface-soft: #f2f3f2;
   --pa-input-bg: #ffffff;
   --pa-highlight: #f4f5f4;
-  --pa-border: #e5e7e6;
-  --pa-ink: #111312;
+  --pa-border: #e2e4e3;
+  --pa-ink: #0e1a15;
   --pa-ink-muted: #676b69;
   --pa-danger: #b42318;
   --pa-danger-bg: #fef3f2;

@@ -168,6 +168,32 @@ final class SecurityGuard
     }
 
     /**
+     * Memverifikasi permintaan mutasi berasal dari origin/host yang sama (pertahanan CSRF lintas-origin).
+     */
+    public function verifySameOrigin(): bool
+    {
+        $host = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        if ($host === '') {
+            return true;
+        }
+        $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+        if ($origin !== '') {
+            $parsedHost = strtolower((string) parse_url($origin, PHP_URL_HOST));
+            $parsedPort = parse_url($origin, PHP_URL_PORT);
+            $originAuthority = $parsedPort !== null && $parsedPort !== false
+                ? $parsedHost . ':' . $parsedPort
+                : $parsedHost;
+            return $parsedHost !== '' && ($originAuthority === $host || $parsedHost === explode(':', $host)[0]);
+        }
+        $referer = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+        if ($referer !== '') {
+            $refHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
+            return $refHost !== '' && $refHost === explode(':', $host)[0];
+        }
+        return true;
+    }
+
+    /**
      * Menegakkan rate limiter berbasis database per bucket (misal IP + endpoint).
      * Mengembalikan true bila masih diizinkan, false jika melebihi batas.
      */

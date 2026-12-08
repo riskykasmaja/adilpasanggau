@@ -168,14 +168,14 @@ export function StaffDashboard() {
           </div>
 
           {errorMsg !== null && (
-            <div className="mt-4 rounded-[3px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-3 text-xs text-[var(--pa-danger)]">
+            <div className="mt-4 border-l-2 border-[#b42318] bg-[#fef3f2] p-3 text-xs text-[#b42318]">
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={(e) => void handleLogin(e)} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="staff-user" className="mb-1 block text-xs font-semibold">
+              <label htmlFor="staff-user" className="mb-1 block text-xs font-semibold text-[#0e1a15]">
                 Nama Pengguna
               </label>
               <input
@@ -183,14 +183,14 @@ export function StaffDashboard() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="pa-input"
+                className="pa-sheet-input"
                 autoComplete="username"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="staff-pass" className="mb-1 block text-xs font-semibold">
+              <label htmlFor="staff-pass" className="mb-1 block text-xs font-semibold text-[#0e1a15]">
                 Kata Sandi
               </label>
               <div className="relative">
@@ -199,14 +199,14 @@ export function StaffDashboard() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pa-input pr-11"
+                  className="pa-sheet-input pr-11"
                   autoComplete="current-password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[3px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[2px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -217,7 +217,7 @@ export function StaffDashboard() {
             <button
               type="submit"
               disabled={loginBusy}
-              className="pa-btn-primary min-h-[44px] w-full py-2.5 text-sm"
+              className="pa-btn-primary min-h-[46px] w-full py-2.5 text-sm"
             >
               {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}
             </button>

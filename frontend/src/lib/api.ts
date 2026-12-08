@@ -1,5 +1,6 @@
 import type {
   AuditLogRow,
+  ConnectionHealthResponse,
   DisplayBoardResponse,
   GpsReading,
   LitigantStatusResponse,
@@ -244,5 +245,9 @@ export const staffApi = {
       headers: { 'X-CSRF-Token': csrfToken },
       body: JSON.stringify({}),
     });
+  },
+
+  checkConnections(): Promise<ConnectionHealthResponse> {
+    return requestJson<ConnectionHealthResponse>('/api/v1/staff.php?action=check_connections');
   },
 };

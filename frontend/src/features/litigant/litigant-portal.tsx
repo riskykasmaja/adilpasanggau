@@ -42,7 +42,11 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const autoCheckedOnOpenRef = useRef(false);
-  const surveyAutoShownRef = useRef(false);
+  const surveyShownForIdRef = useRef<number | null>(null);
+
+  const entryId = entry?.id ?? null;
+  const entryStatus = entry?.status ?? null;
+  const entrySurveyRating = entry?.survey_rating ?? null;
 
   const loadRoomBoard = useCallback(async (ruanganId: number) => {
     try {
@@ -113,7 +117,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   }, [loadRoomBoard]);
 
   useEffect(() => {
-    if (entry === null || entry.status !== 'PRE_QUEUE' || autoCheckedOnOpenRef.current) {
+    if (entryId === null || entryStatus !== 'PRE_QUEUE' || autoCheckedOnOpenRef.current) {
       return;
     }
     autoCheckedOnOpenRef.current = true;
@@ -126,6 +130,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           return;
         }
         setEntry(updated.entry);
+        if (updated.entry !== null) {
+          void loadRoomBoard(updated.entry.ruangan_id);
+        }
         if (updated.auto_checked_in) {
           setInfoMsg('Kehadiran Anda otomatis terkonfirmasi di area PA Sanggau.');
         } else if (updated.auto_checkin_blocked_reason) {
@@ -138,26 +145,26 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     return () => {
       alive = false;
     };
-  }, [entry]);
+  }, [entryId, entryStatus, loadRoomBoard]);
 
   useEffect(() => {
     if (
-      entry !== null &&
-      (entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') &&
-      entry.survey_rating === null &&
-      !surveyAutoShownRef.current
+      entryId === null ||
+      (entryStatus !== 'ARRIVED_VERIFIED' && entryStatus !== 'IN_SESSION') ||
+      entrySurveyRating !== null ||
+      surveyShownForIdRef.current === entryId
     ) {
-      surveyAutoShownRef.current = true;
-      const timer = window.setTimeout(() => {
-        setSurveyOpen(true);
-      }, 450);
-      return () => window.clearTimeout(timer);
+      return;
     }
-    return undefined;
-  }, [entry]);
+    const timer = window.setTimeout(() => {
+      surveyShownForIdRef.current = entryId;
+      setSurveyOpen(true);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [entryId, entryStatus, entrySurveyRating]);
 
   useEffect(() => {
-    if (entry === null || entry.status === 'COMPLETED' || entry.status === 'CANCELLED') {
+    if (entryId === null || entryStatus === 'COMPLETED' || entryStatus === 'CANCELLED') {
       return;
     }
     const timer = window.setInterval(() => {
@@ -166,10 +173,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     return () => {
       window.clearInterval(timer);
     };
-  }, [entry, refreshStatus]);
+  }, [entryId, entryStatus, refreshStatus]);
 
   useEffect(() => {
-    if (!autoTrack || entry === null || entry.status !== 'PRE_QUEUE') {
+    if (!autoTrack || entryId === null || entryStatus !== 'PRE_QUEUE') {
       return;
     }
     const timer = window.setInterval(() => {
@@ -178,6 +185,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           const reading = await requestCurrentPosition();
           const updated = await queueApi.updateLocation(reading);
           setEntry(updated.entry);
+          if (updated.entry !== null) {
+            void loadRoomBoard(updated.entry.ruangan_id);
+          }
           if (updated.auto_checked_in) {
             setAutoTrack(false);
             setInfoMsg('Auto Check-In berhasil saat tiba di Pengadilan Agama Sanggau.');
@@ -192,7 +202,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     return () => {
       window.clearInterval(timer);
     };
-  }, [autoTrack, entry]);
+  }, [autoTrack, entryId, entryStatus, loadRoomBoard]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,6 +264,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       const gps = await requestCurrentPosition();
       const res = await queueApi.updateLocation(gps);
       setEntry(res.entry);
+      if (res.entry !== null) {
+        void loadRoomBoard(res.entry.ruangan_id);
+      }
       if (res.auto_checked_in) {
         setAutoTrack(false);
         setInfoMsg('Auto Check-In berhasil — posisi Anda langsung naik ke prioritas hadir.');
@@ -271,25 +284,31 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     }
   };
 
-  const handleQrDetected = useCallback(async (qrCode: string) => {
-    setQrOpen(false);
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setBusy(true);
-    try {
-      const gps = await requestCurrentPosition();
-      const res = await queueApi.checkInQr(gps, qrCode);
-      setEntry(res.entry);
-      setAutoTrack(false);
-      setInfoMsg('Check-In QR berhasil.');
-    } catch (err) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
+  const handleQrDetected = useCallback(
+    async (qrCode: string) => {
+      setQrOpen(false);
+      setErrorMsg(null);
+      setInfoMsg(null);
+      setBusy(true);
+      try {
+        const gps = await requestCurrentPosition();
+        const res = await queueApi.checkInQr(gps, qrCode);
+        setEntry(res.entry);
+        if (res.entry !== null) {
+          void loadRoomBoard(res.entry.ruangan_id);
+        }
+        setAutoTrack(false);
+        setInfoMsg('Check-In QR berhasil.');
+      } catch (err) {
+        if (err instanceof Error) {
+          setErrorMsg(err.message);
+        }
+      } finally {
+        setBusy(false);
       }
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+    },
+    [loadRoomBoard],
+  );
 
   const handleRequestAcc = async () => {
     setErrorMsg(null);
@@ -298,6 +317,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     try {
       const res = await queueApi.requestStaffAcc();
       setEntry(res.entry);
+      if (res.entry !== null) {
+        void loadRoomBoard(res.entry.ruangan_id);
+      }
       setInfoMsg(
         'Permintaan konfirmasi hadir telah dikirim ke petugas. Mohon tunggu persetujuan petugas.',
       );
@@ -319,7 +341,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       setAutoTrack(false);
       setSurveyOpen(false);
       autoCheckedOnOpenRef.current = false;
-      surveyAutoShownRef.current = false;
+      surveyShownForIdRef.current = null;
       setInfoMsg(null);
       setErrorMsg(null);
     } finally {
@@ -329,7 +351,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--pa-canvas)] text-sm text-[var(--pa-ink-muted)]">
+      <div className="mx-auto flex h-[100dvh] w-full max-w-[460px] items-center justify-center overflow-hidden overscroll-none bg-[#0b120f] text-sm text-[#c2c7c4]">
         Memuat ADIL...
       </div>
     );
@@ -337,9 +359,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
   if (entry === null) {
     return (
-      <div className="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-[#0b120f] text-[#faf9f6]">
-        {/* Foto Fasad Asli 3/4 PA Sanggau menempati 68% atas layar lalu melarut mulus ke gelap (gaya Four Seasons) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[68dvh] min-h-[430px] overflow-hidden">
+      <div className="relative mx-auto flex h-[100dvh] w-full max-w-[460px] flex-col justify-end overflow-hidden overscroll-none bg-[#0b120f] text-[#faf9f6] sm:border-x sm:border-white/10">
+        {/* Foto Fasad Asli 3/4 PA Sanggau melarut mulus ke obsidian agar muat satu layar penuh */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[58dvh] overflow-hidden">
           <motion.img
             initial={{ scale: 1.05, opacity: 0.9 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -352,7 +374,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(11,18,15,0) 0%, rgba(11,18,15,0.06) 40%, rgba(11,18,15,0.68) 76%, rgba(11,18,15,1) 100%)',
+                'linear-gradient(180deg, rgba(11,18,15,0) 0%, rgba(11,18,15,0.08) 42%, rgba(11,18,15,0.72) 76%, rgba(11,18,15,1) 100%)',
             }}
           />
         </div>
@@ -362,7 +384,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 mx-auto flex w-full max-w-[540px] flex-col px-6 pb-6 pt-16"
+          className="relative z-10 flex w-full flex-col px-6 pb-5 pt-6"
         >
           <div className="flex items-center gap-3.5">
             <AdilMark variant="dark" />
@@ -374,7 +396,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             </div>
           </div>
 
-          <h1 className="font-brand mt-5 text-[36px] font-medium leading-[1.06] tracking-[-0.02em] text-[#faf9f6] sm:text-[40px]">
+          <h1 className="font-brand mt-3.5 text-[33px] font-medium leading-[1.05] tracking-[-0.02em] text-[#faf9f6] sm:text-[37px]">
             Antrean Dinamis
             <span className="block font-normal text-[#b3b8b5]">&amp; Integrasi Lokasi</span>
           </h1>
@@ -386,13 +408,13 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
               setErrorMsg(null);
               setSheetOpen(true);
             }}
-            className="mt-7 flex min-h-[54px] w-full items-center justify-between rounded-[2px] bg-[#faf9f6] px-5 py-3.5 text-[15px] font-semibold tracking-[-0.005em] text-[#0e1a15] transition-colors hover:bg-white"
+            className="mt-5 flex min-h-[50px] w-full items-center justify-between rounded-[2px] bg-[#faf9f6] px-5 py-3 text-[15px] font-semibold tracking-[-0.005em] text-[#0e1a15] transition-colors hover:bg-white"
           >
             <span>Ambil Nomor Antrean</span>
             <IconArrowRight className="h-4.5 w-4.5 text-[#0e1a15]" />
           </motion.button>
 
-          <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#a2a8a5]">
+          <div className="mt-3.5 space-y-1 text-[11px] leading-relaxed text-[#a2a8a5]">
             <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-[#7c8380]">
               <span>
@@ -412,15 +434,15 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             </div>
           </div>
 
-          <footer className="mt-7 flex flex-col gap-1.5 border-t border-white/10 pt-4 text-[10.5px] leading-relaxed text-[#8d9490] sm:flex-row sm:items-end sm:justify-between">
+          <footer className="mt-4 flex items-end justify-between gap-3 border-t border-white/10 pt-3 text-[10px] leading-relaxed text-[#8d9490]">
             <div>
               <p className="text-[#c8cdca]">&copy; 2026 Pengadilan Agama Sanggau</p>
-              <p>Ahmad Mufid Bisri &amp; Tim Inovasi Pengadilan Agama Sanggau</p>
+              <p>Ahmad Mufid Bisri &amp; Tim Inovasi PA Sanggau</p>
             </div>
             <button
               type="button"
               onClick={onOpenLegal}
-              className="w-fit shrink-0 text-[11px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
+              className="shrink-0 text-[10.5px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
             >
               Hak Cipta &amp; Privasi
             </button>
@@ -446,17 +468,17 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#fafafa]">
-      <div className="mx-auto flex min-h-screen w-full max-w-[540px] flex-col bg-[#fafafa]">
+    <div className="flex h-[100dvh] w-full justify-center overflow-hidden overscroll-none bg-[#0b120f]">
+      <div className="flex h-[100dvh] w-full max-w-[460px] flex-col overflow-hidden bg-[#fafafa] sm:border-x sm:border-white/10">
         {/* Header Murni Pihak saat Tiket Aktif */}
-        <header className="flex items-center justify-between border-b border-[#e5e7e6] bg-white px-6 py-3.5">
-          <div className="flex items-center gap-3">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#e5e7e6] bg-white px-5 py-2.5">
+          <div className="flex items-center gap-2.5">
             <AdilMark variant="light" />
-            <div className="border-l border-[#c9a252] pl-3">
-              <p className="font-brand text-[15px] font-semibold leading-none tracking-[0.05em] text-[#0e1a15]">
+            <div className="border-l border-[#c9a252] pl-2.5">
+              <p className="font-brand text-[14.5px] font-semibold leading-none tracking-[0.05em] text-[#0e1a15]">
                 ADIL
               </p>
-              <p className="mt-1 text-[11px] text-[#676b69]">Pengadilan Agama Sanggau</p>
+              <p className="mt-0.5 text-[10.5px] text-[#676b69]">Pengadilan Agama Sanggau</p>
             </div>
           </div>
           <a
@@ -471,44 +493,46 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           </a>
         </header>
 
-        <main className="flex-1 space-y-6 px-6 pb-8 pt-6">
+        <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-5 pb-3 pt-3">
           {errorMsg !== null && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
+              className="flex shrink-0 items-start gap-2 border-l-2 border-[#b42318] bg-[#fef3f2] px-3 py-2 text-[11.5px] text-[#b42318]"
             >
-              <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{errorMsg}</p>
+              <IconAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <p className="leading-snug">{errorMsg}</p>
             </div>
           )}
 
           {infoMsg !== null && (
             <div
               aria-live="polite"
-              className="flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#edf7f0] px-3.5 py-2.5 text-xs text-[#166534]"
+              className="flex shrink-0 items-start gap-2 border-l-2 border-[#166534] bg-[#edf7f0] px-3 py-2 text-[11.5px] text-[#166534]"
             >
-              <IconCheck className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{infoMsg}</p>
+              <IconCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <p className="leading-snug">{infoMsg}</p>
             </div>
           )}
 
-          <BoardingPassTicket
-            entry={entry}
-            busy={busy}
-            autoTrack={autoTrack}
-            onToggleAutoTrack={setAutoTrack}
-            onUpdateLocation={() => void handleUpdateLocation()}
-            onOpenQr={() => setQrOpen(true)}
-            onRequestAcc={() => void handleRequestAcc()}
-            onRefresh={() => void refreshStatus()}
-            onLeaveSession={() => void handleLeaveSession()}
-          />
+          <div className="shrink-0">
+            <BoardingPassTicket
+              entry={entry}
+              busy={busy}
+              autoTrack={autoTrack}
+              onToggleAutoTrack={setAutoTrack}
+              onUpdateLocation={() => void handleUpdateLocation()}
+              onOpenQr={() => setQrOpen(true)}
+              onRequestAcc={() => void handleRequestAcc()}
+              onRefresh={() => void refreshStatus()}
+              onLeaveSession={() => void handleLeaveSession()}
+            />
+          </div>
 
           {roomBoard !== null && (
-            <section className="mt-2 border-t border-[#e5e7e6] pt-6">
-              <div className="flex items-baseline justify-between pb-3">
-                <h2 className="text-[12.5px] font-semibold text-[#111312]">Antrean Berjalan</h2>
-                <span className="font-mono text-[11px] text-[#676b69]">
+            <section className="flex min-h-0 flex-1 flex-col border-t border-[#e5e7e6] pt-2.5">
+              <div className="flex shrink-0 items-baseline justify-between pb-2">
+                <h2 className="text-[12px] font-semibold text-[#111312]">Antrean Berjalan</h2>
+                <span className="font-mono text-[10.5px] text-[#676b69]">
                   {roomBoard.ruangan_nama}
                 </span>
               </div>
@@ -523,40 +547,40 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                   ...roomBoard.pre_queue.map((item) => ({ ...item, tier: 'OTW' as const })),
                 ];
                 return (
-                  <ul className="divide-y divide-[#eceeed] border-t border-[#eceeed] text-[13px]">
+                  <ul className="min-h-0 flex-1 divide-y divide-[#eceeed] overflow-y-auto overscroll-contain border-t border-[#eceeed] pr-0.5 text-[12.5px]">
                     {combined.map((row, idx) => {
                       const isSelf = row.id === entry.id;
                       return (
                         <li
                           key={row.id}
-                          className={`flex items-center justify-between gap-3 py-3 ${
-                            isSelf ? 'border-l-2 border-[#12231d] pl-3' : ''
+                          className={`flex items-center justify-between gap-3 py-2 ${
+                            isSelf ? 'border-l-2 border-[#12231d] pl-2.5' : ''
                           }`}
                         >
-                          <div className="flex items-baseline gap-3.5">
+                          <div className="flex items-baseline gap-3">
                             <span
-                              className={`tabular-nums w-6 font-mono text-[13px] ${
+                              className={`tabular-nums w-5 font-mono text-[12px] ${
                                 isSelf ? 'font-semibold text-[#12231d]' : 'text-[#676b69]'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <div>
-                              <p className="font-medium text-[#111312]">
+                              <p className="font-medium leading-tight text-[#111312]">
                                 {row.nomor_perkara}
                                 {isSelf && (
-                                  <span className="ml-2 text-[11px] font-semibold text-[#866224]">
+                                  <span className="ml-2 text-[10.5px] font-semibold text-[#866224]">
                                     &middot; Anda
                                   </span>
                                 )}
                               </p>
-                              <p className="text-[12px] text-[#676b69]">
+                              <p className="text-[11px] text-[#676b69]">
                                 {row.pihak_nama_masked}
                               </p>
                             </div>
                           </div>
                           <span
-                            className={`tabular-nums text-[12px] ${
+                            className={`tabular-nums text-[11.5px] ${
                               row.tier === 'HADIR'
                                 ? 'font-semibold text-[#166534]'
                                 : 'font-mono text-[#676b69]'
@@ -576,24 +600,24 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           )}
 
           {(entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION') && (
-            <SurveyStatusChip
-              rating={entry.survey_rating}
-              onOpenPopup={() => setSurveyOpen(true)}
-            />
+            <div className="shrink-0">
+              <SurveyStatusChip
+                rating={entry.survey_rating}
+                onOpenPopup={() => setSurveyOpen(true)}
+              />
+            </div>
           )}
         </main>
 
-        <footer className="flex flex-col gap-2 border-t border-[#e5e7e6] px-6 py-4 text-[11px] leading-relaxed text-[#676b69] sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[#111312]">&copy; 2026 Pengadilan Agama Sanggau</p>
-            <p className="text-[10.5px]">
-              Ahmad Mufid Bisri &amp; Tim Inovasi Pengadilan Agama Sanggau
-            </p>
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#e5e7e6] bg-[#fafafa] px-5 py-2.5 text-[10.5px] leading-tight text-[#676b69]">
+          <div className="min-w-0 truncate">
+            <span className="font-medium text-[#111312]">&copy; 2026 PA Sanggau</span>
+            <span className="hidden sm:inline"> &middot; Tim Inovasi</span>
           </div>
           <button
             type="button"
             onClick={onOpenLegal}
-            className="w-fit shrink-0 py-0.5 text-[11px] text-[#111312] underline underline-offset-4"
+            className="shrink-0 py-0.5 text-[10.5px] text-[#111312] underline underline-offset-4"
           >
             Hak Cipta &amp; Privasi
           </button>

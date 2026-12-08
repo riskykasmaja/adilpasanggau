@@ -1,20 +1,18 @@
-import { ArrowLeft, MapPin, Maximize2, QrCode, Scale, Volume2, VolumeX } from 'lucide-react';
 import QRCode from 'qrcode';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { IconQrFrame } from '../../components/adil-icons';
 import { ApiError, displayApi } from '../../lib/api';
 import type { DisplayBoardResponse } from '../../types/queue';
 
-interface DisplayBoardProps {
-  onExitKiosk?: () => void;
-}
-
-export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
+/**
+ * Layar TV Ruang Tunggu 100% QR Check-In Murni (tanpa opsi/tombol lain),
+ * diselaraskan penuh dengan palet Deep Pine, Champagne Gold, dan tipografi ADIL.
+ */
+export function DisplayBoard() {
   const [board, setBoard] = useState<DisplayBoardResponse | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [countdown, setCountdown] = useState<number>(45);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const lastSpokenRef = useRef<string>('');
 
   useEffect(() => {
     let alive = true;
@@ -63,9 +61,9 @@ export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
     }
     let alive = true;
     void QRCode.toDataURL(qrCodeValue, {
-      width: 280,
+      width: 420,
       margin: 2,
-      color: { dark: '#0b1324', light: '#ffffff' },
+      color: { dark: '#0e1a15', light: '#ffffff' },
     }).then((url) => {
       if (alive) {
         setQrDataUrl(url);
@@ -76,246 +74,91 @@ export function DisplayBoard({ onExitKiosk }: DisplayBoardProps) {
     };
   }, [qrCodeValue]);
 
-  const activeCallKey = board?.active_call
-    ? `${board.active_call.id}-${board.active_call.called_at ?? ''}`
-    : '';
-  useEffect(() => {
-    if (!voiceEnabled || board?.active_call === null || board?.active_call === undefined) {
-      return;
-    }
-    if (activeCallKey === '' || lastSpokenRef.current === activeCallKey) {
-      return;
-    }
-    lastSpokenRef.current = activeCallKey;
-    if ('speechSynthesis' in window) {
-      const call = board.active_call;
-      const text = `Panggilan sidang. Nomor perkara ${call.nomor_perkara}, silakan menuju ${call.ruangan_nama ?? 'ruang sidang'}.`;
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'id-ID';
-      utterance.rate = 0.92;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
-    }
-  }, [voiceEnabled, activeCallKey, board]);
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.();
-    } else {
-      void document.exitFullscreen?.();
-    }
-  };
-
   const progressPct =
     board !== null ? Math.max(0, Math.min(100, (countdown / board.qr.step_seconds) * 100)) : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0e0f11] text-white">
-      {/* Header FIDS Matte Charcoal ala Bandara Zurich / SBB */}
-      <header className="border-b border-[#26292e] bg-[#141619] px-6 py-4">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[#32363d] bg-[#0e0f11]">
-              <Scale className="h-6 w-6 text-[#f59e0b]" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-2xl">
-                ADIL — Daftar Antrean Sidang
-              </h1>
-              <p className="text-xs text-[#9ca3af] sm:text-sm">
-                {board?.satker ?? 'Pengadilan Agama Sanggau'} •{' '}
-                <strong className="text-white">{board?.sidang_date ?? '-'}</strong>
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0b120f] text-[#faf9f6]">
+      {/* Masthead TV seragam dengan identitas publik ADIL PA Sanggau */}
+      <header className="border-b border-[#c9a252]/40 bg-[#0e1a15] px-8 py-4">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src="/brand/adil-mark-dark-bg.svg"
+              alt="Logo ADIL"
+              className="h-11 w-11 shrink-0"
+            />
+            <div className="border-l border-[#c9a252]/60 pl-4">
+              <p className="font-brand text-xl font-semibold tracking-[0.06em] text-[#faf9f6]">
+                ADIL
+              </p>
+              <p className="text-xs text-[#b8bfbc]">
+                Antrean Dinamis &amp; Integrasi Lokasi &middot;{' '}
+                {board?.satker ?? 'Pengadilan Agama Sanggau'}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="tabular-nums rounded-[8px] border border-[#32363d] bg-[#0e0f11] px-4 py-2 font-mono text-2xl font-bold tracking-wider text-[#f59e0b]">
+          <div className="text-right">
+            <p className="font-mono text-2xl font-semibold tracking-wider text-[#c9a252] tabular-nums sm:text-3xl">
               {board?.server_time ? `${board.server_time.slice(11, 19)} WIB` : '--:--:-- WIB'}
-            </span>
-            <button
-              type="button"
-              onClick={() => setVoiceEnabled((v) => !v)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-              {voiceEnabled ? 'Suara Aktif' : 'Suara'}
-            </button>
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[4px] border border-white/25 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
-              aria-label="Mode layar penuh TV"
-            >
-              <Maximize2 className="h-4 w-4" />
-              Layar Penuh
-            </button>
-            {onExitKiosk !== undefined && (
-              <button
-                type="button"
-                onClick={onExitKiosk}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-[4px] border border-white/20 px-2.5 py-2 text-xs text-white/80 hover:bg-white/10"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Beranda
-              </button>
-            )}
+            </p>
+            <p className="font-mono text-xs text-[#8f9894]">{board?.sidang_date ?? ''}</p>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-6">
+      {/* Pusat Layar: 100% Fokus QR Check-In Dinamis Ruang Tunggu */}
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center justify-center px-6 py-6">
         {errorMsg !== null && (
-          <div className="mb-4 rounded-[4px] border border-[#f87171] bg-[#450a0a] p-3 text-sm text-[#fecaca]">
+          <div className="mb-4 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-sm text-[#fecaca]">
             {errorMsg}
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
-            {board === null || board.rooms.length === 0 ? (
-              <div className="flex min-h-[480px] flex-col items-center justify-center rounded-2xl border border-[#1e3154] bg-[#0f1a2e] p-10 text-center">
-                <p className="font-institutional text-2xl font-bold text-white">
-                  Daftar Antrean Sidang Siap Melayani
-                </p>
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-[#b8c4d9]">
-                  Belum ada pihak terdaftar pada antrean online ADIL hari ini. Pihak yang memiliki
-                  jadwal sidang dapat mendaftar melalui HP atau langsung pada meja antrean manual.
-                </p>
-              </div>
+        <div className="w-full max-w-[460px] border-2 border-[#c9a252] bg-[#faf9f6] p-7 text-center text-[#0e1a15]">
+          <div className="inline-flex items-center gap-2 border-b border-[#c9a252] pb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#0e1a15]">
+            <IconQrFrame className="h-4 w-4 text-[#a67c32]" />
+            QR Check-In Kehadiran Sidang
+          </div>
+
+          <div className="mx-auto mt-5 flex aspect-square w-full max-w-[320px] items-center justify-center border border-[#d6d9d7] bg-white p-3">
+            {qrDataUrl !== '' ? (
+              <img
+                src={qrDataUrl}
+                alt="QR Check-In Dinamis Ruang Tunggu PA Sanggau"
+                className="h-full w-full object-contain"
+              />
             ) : (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                {board.rooms.map((room) => {
-                  const arrivedList = [
-                    ...(room.in_session !== null ? [room.in_session] : []),
-                    ...room.arrived,
-                  ];
-                  return (
-                    <article
-                      key={room.ruangan_id}
-                      className="overflow-hidden rounded-[12px] border border-[#26292e] bg-[#16181c]"
-                    >
-                      <header className="flex items-center justify-between border-b border-[#26292e] bg-[#1c1f24] px-5 py-3.5">
-                        <h2 className="text-lg font-bold text-white">{room.ruangan_nama}</h2>
-                        <span className="font-mono text-xs text-[#9ca3af]">
-                          {arrivedList.length + room.pre_queue.length} aktif
-                        </span>
-                      </header>
-
-                      <div className="p-5">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#4ade80]">
-                          Sudah Sah Tiba ({arrivedList.length})
-                        </p>
-                        {arrivedList.length === 0 ? (
-                          <p className="mt-1.5 text-sm text-[#6b7280]">
-                            Belum ada pihak check-in di ruang tunggu.
-                          </p>
-                        ) : (
-                          <ul className="mt-2.5 divide-y divide-[#26292e]">
-                            {arrivedList.slice(0, 8).map((item, idx) => (
-                              <li
-                                key={item.id}
-                                className="flex items-center justify-between py-2.5 text-base"
-                              >
-                                <div className="flex items-center gap-3">
-                                  <span className="tabular-nums inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#f59e0b] font-mono text-sm font-extrabold text-[#0e0f11]">
-                                    {String(idx + 1).padStart(2, '0')}
-                                  </span>
-                                  <div>
-                                    <p className="font-semibold text-white">{item.nomor_perkara}</p>
-                                    <p className="text-xs text-[#9ca3af]">
-                                      {item.pihak_nama_masked}
-                                    </p>
-                                  </div>
-                                </div>
-                                <span className="text-xs font-semibold text-[#4ade80]">Hadir</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-
-                        <div className="mt-4 border-t border-[#26292e] pt-3.5">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#fbbf24]">
-                            Dalam Perjalanan ({room.pre_queue.length})
-                          </p>
-                          {room.pre_queue.length === 0 ? (
-                            <p className="mt-1 text-xs text-[#6b7280]">
-                              Tidak ada pihak dalam perjalanan.
-                            </p>
-                          ) : (
-                            <ul className="mt-2 space-y-1.5">
-                              {room.pre_queue.slice(0, 6).map((item, idx) => (
-                                <li
-                                  key={item.id}
-                                  className="flex items-center justify-between text-sm text-[#d1d5db]"
-                                >
-                                  <span>
-                                    <strong className="tabular-nums font-mono text-white">
-                                      {String(arrivedList.length + idx + 1).padStart(2, '0')}
-                                    </strong>{' '}
-                                    {item.nomor_perkara} ({item.pihak_nama_masked})
-                                  </span>
-                                  <span className="inline-flex items-center gap-1 tabular-nums font-semibold text-[#fbbf24]">
-                                    <MapPin className="h-3.5 w-3.5" />
-                                    {item.distance_km.toFixed(1)} km
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+              <span className="text-sm text-[#676b69]">Memuat kode QR...</span>
             )}
           </div>
 
-          {/* Panel QR Putih Kontras Maksimal di atas latar FIDS gelap agar kamera HP super cepat memindai */}
-          <aside className="lg:col-span-4">
-            <div className="rounded-[6px] border-2 border-[var(--pa-gold-bright)] bg-white p-6 text-center text-[var(--pa-ink)] shadow-xl">
-              <div className="inline-flex items-center gap-2 rounded-[3px] bg-[var(--pa-highlight)] px-3.5 py-1.5 text-xs font-bold text-[var(--pa-emerald-deep)]">
-                <QrCode className="h-4 w-4 text-[var(--pa-emerald)]" />
-                QR CHECK-IN RUANG TUNGGU (DINAMIS)
-              </div>
+          <p className="mt-4 font-mono text-xl font-semibold tracking-[0.14em] text-[#0e1a15]">
+            {board?.qr.code ?? '—'}
+          </p>
 
-              <p className="mt-2.5 text-sm text-[var(--pa-ink-muted)]">
-                Pindai QR ini melalui aplikasi ADIL apabila check-in GPS memerlukan verifikasi
-                fisik di ruang tunggu.
-              </p>
-
-              <div className="mx-auto mt-4 flex h-[268px] w-[268px] items-center justify-center rounded-[4px] border-2 border-[var(--pa-emerald-deep)] bg-white p-2">
-                {qrDataUrl !== '' ? (
-                  <img
-                    src={qrDataUrl}
-                    alt="QR Check-In Dinamis Ruang Tunggu PA Sanggau"
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <span className="text-sm text-[var(--pa-ink-muted)]">Memuat QR...</span>
-                )}
-              </div>
-
-              <p className="mt-3.5 font-mono text-base font-extrabold tracking-wider text-[var(--pa-emerald-deep)]">
-                {board?.qr.code ?? '—'}
-              </p>
-
-              <div className="mt-3.5">
-                <div className="h-2.5 w-full overflow-hidden rounded-[2px] bg-[var(--pa-highlight)]">
-                  <div
-                    className="h-full bg-[var(--pa-gold)] transition-all duration-1000"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <p className="tabular-nums mt-2 text-sm text-[var(--pa-ink-muted)]">
-                  Berganti otomatis dalam <strong>{countdown} detik</strong>
-                </p>
-              </div>
+          <div className="mt-4">
+            <div className="h-1.5 w-full overflow-hidden bg-[#e3e5e4]">
+              <div
+                className="h-full bg-[#c9a252] transition-all duration-1000"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
-          </aside>
+            <p className="tabular-nums mt-2 text-xs text-[#5d6360]">
+              Diperbarui otomatis dalam <strong className="text-[#0e1a15]">{countdown} detik</strong>
+            </p>
+          </div>
         </div>
-      </div>
+
+        <p className="mt-6 text-center text-sm tracking-wide text-[#c5cbc8]">
+          1. Buka <strong className="font-semibold text-[#faf9f6]">ADIL</strong> di HP Anda
+          <span className="mx-3 text-[#c9a252]">&middot;</span>
+          2. Pilih <strong className="font-semibold text-[#faf9f6]">Pindai QR</strong>
+          <span className="mx-3 text-[#c9a252]">&middot;</span>
+          3. Kehadiran otomatis sah terverifikasi
+        </p>
+      </main>
     </div>
   );
 }

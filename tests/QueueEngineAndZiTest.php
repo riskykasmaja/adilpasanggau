@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use App\Core\Database;
 use App\Core\SecurityGuard;
+use App\Services\ConnectionHealthService;
 use App\Services\DynamicQrService;
 use App\Services\GeoFenceService;
 use App\Services\IdentityMatcher;
@@ -182,5 +183,26 @@ return [
         $accReq = $engine->requestStaffAcc($farReg['session_token_hash'], $today, '2026-12-08 07:16:00');
         TestAssert::isTrue($accReq['ok'], 'Permintaan ACC ke petugas harus berhasil dicatat.');
         TestAssert::same('2026-12-08 07:16:00', $accReq['entry']['manual_acc_requested_at']);
+
+        // 4. Pembatalan oleh petugas wajib memblokir check-in QR / permintaan ACC pada entri tersebut.
+        $engine->staffTransition((int) $farReg['entry']['id'], 'CANCEL', 'petugas_1', $today, '2026-12-08 07:17:00');
+        $blockedQr = $engine->verifyArrivalByQr(
+            $farReg['session_token_hash'],
+            0.130690,
+            110.587750,
+            15.0,
+            $qr->generate(strtotime('2026-12-08 07:18:00'))['code'],
+            $today,
+            '2026-12-08 07:18:00',
+            strtotime('2026-12-08 07:18:00')
+        );
+        TestAssert::isFalse($blockedQr['ok'], 'Entri berstatus CANCELLED dilarang check-in ulang.');
+
+        // 5. ConnectionHealthService menguji DB lokal & SIPP mock + audit log admin.
+        $health = new ConnectionHealthService(APP_ROOT, $db, $sipp, $guard, $config);
+        $diag = $health->runAll('admin');
+        TestAssert::isTrue((bool) $diag['ok']);
+        TestAssert::isTrue((bool) $diag['checks']['app_db']['ok']);
+        TestAssert::isTrue((bool) $diag['checks']['sipp']['ok']);
     },
 ];

@@ -300,3 +300,35 @@ export interface UpdateApplyResponse {
   synced: string[];
   diagnostics: UpdaterDiagnostics;
 }
+
+export interface ConnectionCheckItem {
+  ok: boolean;
+  detail: string;
+  latency_ms?: number;
+  mode?: string;
+  driver?: string;
+  version?: string;
+  rows_today?: number;
+  repo?: string;
+  branch?: string;
+  php_version?: string;
+  https_active?: boolean;
+  env_perms?: string;
+  env_tight?: boolean;
+  has_zip?: boolean;
+  has_curl?: boolean;
+  has_openssl?: boolean;
+  writable_storage?: boolean;
+  writable_public?: boolean;
+}
+
+export interface ConnectionHealthResponse {
+  ok: true;
+  checked_at: string;
+  checks: {
+    app_db: ConnectionCheckItem;
+    sipp: ConnectionCheckItem;
+    github: ConnectionCheckItem;
+    server: ConnectionCheckItem;
+  };
+}

@@ -60,8 +60,8 @@ final class GeoFenceService
         $seconds = max(1, $elapsedSeconds);
         $speedKmh = round(($movedM / $seconds) * 3.6, 2);
 
-        // Abaikan perpindahan kecil < 500m agar noise GPS dalam ruangan tidak menimbulkan false positive.
-        $isAnomaly = $movedM >= 500 && $speedKmh > self::MAX_REASONABLE_SPEED_KMH;
+        // Abaikan perpindahan kecil < 250m agar noise GPS dalam ruangan tidak menimbulkan false positive.
+        $isAnomaly = $movedM >= 250 && $speedKmh > self::MAX_REASONABLE_SPEED_KMH;
 
         return [
             'moved_m' => $movedM,

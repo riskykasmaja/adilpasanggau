@@ -72,57 +72,57 @@ export function BoardingPassTicket({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-6"
+      className="space-y-3"
       aria-live="polite"
     >
       {/* Blok Nomor Antrean Arsitektural Clash Grotesk */}
       <div>
-        <div className="flex items-center justify-between text-[12px]">
+        <div className="flex items-center justify-between text-[11.5px]">
           <span className="font-medium text-[#676b69]">{entry.ruangan_nama}</span>
           {isArrived ? (
-            <span className="inline-flex items-center gap-2 font-medium text-[#166534]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#166534]">
               <span className="h-1.5 w-1.5 bg-[#166534]" />
               Hadir Sah
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 font-medium text-[#866224]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#866224]">
               <span className="h-1.5 w-1.5 bg-[#a67c32]" />
               Dalam Perjalanan
             </span>
           )}
         </div>
 
-        <div className="mt-3 flex items-end justify-between gap-3">
+        <div className="mt-1.5 flex items-end justify-between gap-3">
           <div className="flex shrink-0 items-baseline gap-2">
-            <span className="font-brand tabular-nums text-[86px] font-semibold leading-[0.86] tracking-[-0.04em] text-[#0e1a15]">
+            <span className="font-brand tabular-nums text-[68px] font-semibold leading-[0.86] tracking-[-0.04em] text-[#0e1a15]">
               {queueText}
             </span>
-            <span className="whitespace-nowrap font-mono text-[13px] text-[#676b69]">
+            <span className="whitespace-nowrap font-mono text-[12.5px] text-[#676b69]">
               / {String(entry.total_room_active).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="min-w-0 pb-1 text-right">
-            <p className="truncate font-mono text-[12.5px] font-medium text-[#0e1a15]">
+          <div className="min-w-0 pb-0.5 text-right">
+            <p className="truncate font-mono text-[12px] font-medium text-[#0e1a15]">
               {entry.nomor_perkara}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#676b69]">{entry.jenis_perkara}</p>
+            <p className="mt-0.5 text-[11.5px] text-[#676b69]">{entry.jenis_perkara}</p>
           </div>
         </div>
 
         {/* Jalur Progres Kedatangan Presisi 2px */}
-        <div className="mt-6">
-          <div className="flex items-center justify-between text-[12px]">
+        <div className="mt-3">
+          <div className="flex items-center justify-between text-[11.5px]">
             <span className="text-[#676b69]">
               {isArrived
                 ? 'Terkonfirmasi di ruang tunggu'
                 : `${entry.arrived_ahead_count} pihak sah hadir di depan Anda`}
             </span>
-            <span className="font-mono text-[12px] font-medium text-[#0e1a15]">
+            <span className="font-mono text-[11.5px] font-medium text-[#0e1a15]">
               {isArrived ? 'Di Lokasi' : formatDistanceId(entry.last_distance_m)}
             </span>
           </div>
-          <div className="mt-2.5 flex items-center gap-2">
+          <div className="mt-1.5 flex items-center gap-2">
             <span
               className={`h-1.5 w-1.5 shrink-0 ${
                 isArrived ? 'bg-[#166534]' : 'bg-[#0e1a15]'
@@ -137,7 +137,7 @@ export function BoardingPassTicket({
               />
             </div>
             <IconPin
-              className={`h-4 w-4 shrink-0 ${
+              className={`h-3.5 w-3.5 shrink-0 ${
                 isArrived ? 'text-[#166534]' : 'text-[#a67c32]'
               }`}
             />
@@ -146,21 +146,21 @@ export function BoardingPassTicket({
       </div>
 
       {/* Detail Perkara */}
-      <dl className="divide-y divide-[#eceeed] border-y border-[#e2e4e3] text-[13px]">
-        <div className="flex items-center justify-between gap-3 py-3">
+      <dl className="divide-y divide-[#eceeed] border-y border-[#e2e4e3] text-[12.5px]">
+        <div className="flex items-center justify-between gap-3 py-2">
           <dt className="text-[#676b69]">Nama</dt>
           <dd className="text-right font-medium text-[#0e1a15]">
             {entry.pihak_nama_masked}{' '}
-            <span className="font-mono text-[12px] font-normal text-[#676b69]">
+            <span className="font-mono text-[11.5px] font-normal text-[#676b69]">
               ({entry.nik_masked})
             </span>
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-3 py-3">
+        <div className="flex items-center justify-between gap-3 py-2">
           <dt className="text-[#676b69]">Agenda</dt>
           <dd className="text-right text-[#0e1a15]">{entry.agenda}</dd>
         </div>
-        <div className="flex items-center justify-between gap-3 py-3">
+        <div className="flex items-center justify-between gap-3 py-2">
           <dt className="text-[#676b69]">Verifikasi</dt>
           <dd className="text-right font-medium text-[#0e1a15]">
             {verificationLabel(entry.verification_method)}
@@ -169,7 +169,7 @@ export function BoardingPassTicket({
       </dl>
 
       {isArrived && (
-        <div className="flex items-start gap-2.5 border-l-2 border-[#166534] bg-[#edf7f0] px-4 py-3 text-[13px] text-[#166534]">
+        <div className="flex items-start gap-2 border-l-2 border-[#166534] bg-[#edf7f0] px-3.5 py-2 text-[12.5px] text-[#166534]">
           <IconCheck className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="leading-snug">
             Kehadiran terkonfirmasi. Silakan menunggu di{' '}
@@ -179,32 +179,32 @@ export function BoardingPassTicket({
       )}
 
       {entry.status === 'PRE_QUEUE' && (
-        <div className="space-y-3">
+        <div className="space-y-2">
           <motion.button
             type="button"
             whileTap={{ scale: 0.99 }}
             disabled={busy}
             onClick={onUpdateLocation}
-            className="pa-btn-primary flex min-h-[52px] w-full items-center justify-center gap-2.5 px-4 py-3 text-[14px]"
+            className="pa-btn-primary flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2 text-[13.5px]"
           >
-            <IconLocate className="h-4.5 w-4.5 text-[#c9a252]" />
+            <IconLocate className="h-4 w-4 text-[#c9a252]" />
             {busy ? 'Memeriksa Lokasi...' : 'Konfirmasi Lokasi'}
           </motion.button>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <motion.button
               type="button"
               whileTap={{ scale: 0.985 }}
               disabled={busy}
               onClick={onOpenQr}
-              className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap px-3 py-2 text-[12.5px]"
+              className="pa-btn-secondary flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
             >
               <IconQrFrame className="h-4 w-4 shrink-0 text-[#4c524f]" />
               Pindai QR
             </motion.button>
 
             {accRequested ? (
-              <div className="flex min-h-[46px] items-center justify-center gap-1.5 border border-[#c9a252] bg-[#faf7ef] px-2.5 py-2 text-center text-[12px] font-medium text-[#866224]">
+              <div className="flex min-h-[40px] items-center justify-center gap-1.5 border border-[#c9a252] bg-[#faf7ef] px-2.5 py-1.5 text-center text-[11.5px] font-medium text-[#866224]">
                 <IconCheck className="h-3.5 w-3.5 shrink-0" />
                 Menunggu Petugas
               </div>
@@ -214,7 +214,7 @@ export function BoardingPassTicket({
                 whileTap={{ scale: 0.985 }}
                 disabled={busy}
                 onClick={onRequestAcc}
-                className="pa-btn-secondary flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap px-3 py-2 text-[12.5px]"
+                className="pa-btn-secondary flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
               >
                 <IconStaffVerify className="h-4 w-4 shrink-0 text-[#4c524f]" />
                 ACC Petugas
@@ -222,8 +222,8 @@ export function BoardingPassTicket({
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[12.5px] text-[#676b69]">Deteksi kehadiran otomatis</span>
+          <div className="flex items-center justify-between pt-0.5">
+            <span className="text-[12px] text-[#676b69]">Deteksi kehadiran otomatis</span>
             <button
               type="button"
               role="switch"
@@ -246,22 +246,22 @@ export function BoardingPassTicket({
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-1 text-[12.5px]">
+      <div className="flex items-center justify-between pt-0.5 text-[12px]">
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex min-h-[38px] items-center gap-1.5 font-medium text-[#0e1a15] transition-opacity hover:opacity-70"
+          className="inline-flex min-h-[32px] items-center gap-1.5 font-medium text-[#0e1a15] transition-opacity hover:opacity-70"
         >
-          <IconRefresh className="h-4 w-4" />
+          <IconRefresh className="h-3.5 w-3.5" />
           Segarkan
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={onLeaveSession}
-          className="inline-flex min-h-[38px] items-center gap-1.5 text-[#676b69] transition-colors hover:text-[var(--pa-danger)]"
+          className="inline-flex min-h-[32px] items-center gap-1.5 text-[#676b69] transition-colors hover:text-[var(--pa-danger)]"
         >
-          <IconExit className="h-4 w-4" />
+          <IconExit className="h-3.5 w-3.5" />
           Keluar Sesi
         </button>
       </div>

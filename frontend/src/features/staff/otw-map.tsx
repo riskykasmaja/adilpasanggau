@@ -59,8 +59,8 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
 
     L.circle([courtLat, courtLng], {
       radius: radiusMeters,
-      color: '#0b4f35',
-      fillColor: '#0b4f35',
+      color: '#0e1a15',
+      fillColor: '#0e1a15',
       fillOpacity: 0.14,
       weight: 2,
     })
@@ -72,8 +72,8 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
 
     L.circleMarker([courtLat, courtLng], {
       radius: 8,
-      color: '#083b28',
-      fillColor: '#ffb300',
+      color: '#0e1a15',
+      fillColor: '#c9a252',
       fillOpacity: 1,
       weight: 2,
     })
@@ -86,8 +86,8 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
       const color = pt.gps_anomaly_flag
         ? '#b42318'
         : pt.status === 'ARRIVED_VERIFIED' || pt.status === 'IN_SESSION'
-          ? '#0b4f35'
-          : '#c98a00';
+          ? '#166534'
+          : '#a67c32';
 
       const popupEl = document.createElement('div');
       const titleEl = document.createElement('strong');
@@ -131,15 +131,15 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--pa-ink-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border border-[#083b28] bg-[#ffb300]" />
+          <span className="h-3 w-3 rounded-full border border-[#0e1a15] bg-[#c9a252]" />
           Titik Pengadilan &amp; Geofence ({radiusMeters} m)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#0b4f35]" />
+          <span className="h-3 w-3 rounded-full bg-[#166534]" />
           Sudah Sah Tiba
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#c98a00]" />
+          <span className="h-3 w-3 rounded-full bg-[#a67c32]" />
           Dalam Perjalanan (OTW)
         </span>
         <span className="inline-flex items-center gap-1.5">

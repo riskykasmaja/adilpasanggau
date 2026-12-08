@@ -54,11 +54,11 @@ final class QueueEngineService
         $accuracyM = isset($input['accuracy_m']) ? (float) $input['accuracy_m'] : 0.0;
         $isPwa = !empty($input['is_pwa_standalone']) ? 1 : 0;
 
-        if ($lat === null || $lng === null) {
+        if ($lat === null || $lng === null || $accuracyM <= 0.0) {
             return [
                 'ok' => false,
                 'code' => 'GPS_REQUIRED',
-                'message' => 'Akses lokasi GPS wajib diaktifkan untuk memulai antrean sidang.',
+                'message' => 'Akses lokasi GPS dan nilai akurasi wajib tersedia untuk memulai antrean.',
             ];
         }
 
@@ -109,9 +109,18 @@ final class QueueEngineService
             $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
 
             if (is_array($existing)) {
+                $existingStatus = (string) $existing['status'];
+                if ($existingStatus === 'CANCELLED') {
+                    $this->pdo->rollBack();
+                    return [
+                        'ok' => false,
+                        'code' => 'ENTRY_CANCELLED',
+                        'message' => 'Sesi antrean untuk jadwal sidang ini telah dibatalkan. Silakan hubungi petugas sidang.',
+                    ];
+                }
                 $entryId = (int) $existing['id'];
                 $canPromoteExisting = $autoCheckIn
-                    && (string) $existing['status'] === 'PRE_QUEUE'
+                    && $existingStatus === 'PRE_QUEUE'
                     && (int) $existing['gps_anomaly_flag'] === 0;
                 $upd = $this->pdo->prepare(
                     'UPDATE queue_entries
@@ -256,18 +265,20 @@ final class QueueEngineService
         $anomalyReason = $entry['gps_anomaly_reason'] !== null ? (string) $entry['gps_anomaly_reason'] : null;
 
         if ($entry['last_lat'] !== null && $entry['last_lng'] !== null && $entry['last_ping_at'] !== null) {
-            $elapsed = max(1, (int) strtotime($now) - (int) strtotime((string) $entry['last_ping_at']));
-            $speedCheck = $this->geoFence->checkMovementSpeed(
-                (float) $entry['last_lat'],
-                (float) $entry['last_lng'],
-                $lat,
-                $lng,
-                $elapsed
-            );
-            $speedKmh = $speedCheck['speed_kmh'];
-            if ($speedCheck['anomaly']) {
-                $anomalyFlag = 1;
-                $anomalyReason = $speedCheck['reason'];
+            $elapsed = (int) strtotime($now) - (int) strtotime((string) $entry['last_ping_at']);
+            if ($elapsed >= 0) {
+                $speedCheck = $this->geoFence->checkMovementSpeed(
+                    (float) $entry['last_lat'],
+                    (float) $entry['last_lng'],
+                    $lat,
+                    $lng,
+                    max(1, $elapsed)
+                );
+                $speedKmh = $speedCheck['speed_kmh'];
+                if ($speedCheck['anomaly']) {
+                    $anomalyFlag = 1;
+                    $anomalyReason = $speedCheck['reason'];
+                }
             }
         }
 
@@ -356,6 +367,9 @@ final class QueueEngineService
             return ['ok' => false, 'code' => 'SESSION_NOT_FOUND', 'message' => 'Sesi antrean hari ini tidak ditemukan.'];
         }
 
+        if ((string) $entry['status'] === 'CANCELLED') {
+            return ['ok' => false, 'code' => 'ENTRY_CANCELLED', 'message' => 'Antrean ini telah dibatalkan oleh petugas.'];
+        }
         if (in_array((string) $entry['status'], ['ARRIVED_VERIFIED', 'IN_SESSION', 'COMPLETED'], true)) {
             return $this->getLitigantStatus($tokenHash, $today);
         }
@@ -529,6 +543,9 @@ final class QueueEngineService
         $entry = $this->findByTokenHash($tokenHash, $today);
         if ($entry === null) {
             return ['ok' => false, 'code' => 'SESSION_NOT_FOUND', 'message' => 'Sesi antrean hari ini tidak ditemukan.'];
+        }
+        if ((string) $entry['status'] === 'CANCELLED') {
+            return ['ok' => false, 'code' => 'ENTRY_CANCELLED', 'message' => 'Antrean ini telah dibatalkan oleh petugas.'];
         }
         if ((string) $entry['status'] !== 'PRE_QUEUE') {
             return $this->getLitigantStatus($tokenHash, $today);

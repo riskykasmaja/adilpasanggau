@@ -11,6 +11,7 @@ require_once dirname(__DIR__, 3) . '/bootstrap/runtime.php';
 use App\Core\Helpers;
 use App\Core\HttpResponse;
 use App\Core\SecurityGuard;
+use App\Services\ConnectionHealthService;
 use App\Services\DynamicQrService;
 use App\Services\GithubUpdaterService;
 use App\Services\QueueEngineService;
@@ -37,6 +38,8 @@ try {
     $staffAuth = $rt['staffAuth'];
     /** @var GithubUpdaterService $updater */
     $updater = $rt['updater'];
+    /** @var ConnectionHealthService $health */
+    $health = $rt['health'];
 
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $action = strtolower(trim((string) ($_GET['action'] ?? 'me')));
@@ -69,6 +72,10 @@ try {
     $staff = $staffAuth->currentStaff();
     if ($staff === null) {
         HttpResponse::error('Sesi petugas belum aktif. Silakan masuk terlebih dahulu.', 401, 'UNAUTHORIZED');
+    }
+
+    if ($method === 'POST' && !$guard->verifySameOrigin()) {
+        HttpResponse::error('Permintaan lintas-origin tidak diizinkan.', 403, 'ORIGIN_FORBIDDEN');
     }
 
     if ($method === 'POST' && !$guard->verifyCsrf()) {
@@ -162,7 +169,17 @@ try {
         HttpResponse::json($res);
     }
 
+    if ($method === 'GET' && $action === 'check_connections') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya akun Admin yang berhak menguji koneksi infrastruktur.', 403, 'FORBIDDEN');
+        }
+        HttpResponse::json($health->runAll((string) $staff['username']));
+    }
+
     if ($method === 'GET' && $action === 'audit_logs') {
+        if ((string) ($staff['role'] ?? '') !== 'admin') {
+            HttpResponse::error('Hanya akun Admin yang berhak melihat log audit sistem.', 403, 'FORBIDDEN');
+        }
         $stmt = $pdo->query(
             'SELECT id, actor_type, actor_id, action, target_type, target_id, detail_json, created_at
              FROM audit_logs

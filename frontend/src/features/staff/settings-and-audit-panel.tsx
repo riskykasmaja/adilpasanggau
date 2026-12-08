@@ -2,6 +2,7 @@ import { Save, ScrollText } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { staffApi } from '../../lib/api';
 import type { AuditLogRow, StaffSettings } from '../../types/queue';
+import { ConnectionHealthCard } from './connection-health-card';
 import { GithubUpdaterCard } from './github-updater-card';
 
 interface SettingsAndAuditPanelProps {
@@ -63,12 +64,15 @@ export function SettingsAndAuditPanel({
   return (
     <div className="space-y-5">
       {isAdmin && (
-        <GithubUpdaterCard
-          csrfToken={csrfToken}
-          onUpdated={() => {
-            void loadLogs();
-          }}
-        />
+        <>
+          <ConnectionHealthCard />
+          <GithubUpdaterCard
+            csrfToken={csrfToken}
+            onUpdated={() => {
+              void loadLogs();
+            }}
+          />
+        </>
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

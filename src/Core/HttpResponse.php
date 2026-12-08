@@ -20,6 +20,7 @@ final class HttpResponse
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: no-referrer');
         header('Permissions-Policy: geolocation=(self), camera=(self), microphone=()');
+        header('X-Permitted-Cross-Domain-Policies: none');
         header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'self'");
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     }
@@ -64,15 +65,18 @@ final class HttpResponse
     }
 
     /**
-     * Membaca dan memvalidasi payload JSON dari body permintaan HTTP.
+     * Membaca dan memvalidasi payload JSON dari body permintaan HTTP (batas 64 KB).
      *
      * @return array<string, mixed>
      */
     public static function readJsonBody(): array
     {
-        $raw = file_get_contents('php://input');
+        $raw = file_get_contents('php://input', false, null, 0, 65537);
         if ($raw === false || trim($raw) === '') {
             return [];
+        }
+        if (strlen($raw) > 65536) {
+            self::error('Ukuran payload JSON melebihi batas maksimal 64 KB.', 413, 'PAYLOAD_TOO_LARGE');
         }
         $decoded = json_decode($raw, true);
         if (!is_array($decoded)) {

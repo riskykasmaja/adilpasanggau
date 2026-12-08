@@ -1,4 +1,4 @@
-import { Monitor, Scale, Shield, Users } from 'lucide-react';
+import { Monitor, Shield, Users } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { LegalModal } from './features/legal/legal-modal';
 import { LitigantPortal } from './features/litigant/litigant-portal';
@@ -41,51 +41,53 @@ export function App() {
     setRoute(next);
   };
 
-  // Mode Kiosk TV FIDS murni untuk /display
+  // Mode Kiosk TV QR 100% murni untuk /display
   if (route === '/display') {
     return (
-      <div className="flex min-h-screen flex-col bg-[#0e0f11] text-white">
+      <div className="h-[100dvh] overflow-hidden bg-[#0b120f] text-[#faf9f6]">
         <Suspense
           fallback={
             <div className="mx-auto max-w-4xl px-4 py-12 text-center text-base text-[#9ca3af]">
-              Memuat papan ruang tunggu TV...
+              Memuat layar QR ruang tunggu...
             </div>
           }
         >
-          <DisplayBoard onExitKiosk={() => navigate('/')} />
+          <DisplayBoard />
         </Suspense>
       </div>
     );
   }
 
-  // Mode Mobile App Murni khusus Portal Pihak (/) — 100% terpisah dari jalur Petugas & Layar TV
+  // Mode Mobile App Terkunci khusus Portal Pihak (/) — non-scroll & 100% terpisah dari jalur Petugas/TV
   if (route === '/') {
     return (
-      <div className="min-h-screen bg-[var(--pa-stone)] text-[var(--pa-ink)]">
+      <div className="h-[100dvh] w-full overflow-hidden overscroll-none bg-[#0b120f] text-[#0e1a15]">
         <LitigantPortal onOpenLegal={() => setLegalOpen(true)} />
         <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
       </div>
     );
   }
 
-  // Mode Dasbor Operasional Lebar khusus Petugas & Eviden ZI (/petugas)
+  // Mode Dasbor Operasional Lebar khusus Petugas & Admin (/petugas) dengan palet ADIL selaras
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--pa-canvas)] text-[var(--pa-ink)]">
-      <header className="no-print border-b-2 border-[var(--pa-gold-bright)] bg-[var(--pa-emerald-deep)] text-white">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] text-[#0e1a15]">
+      <header className="no-print border-b border-[#c9a252] bg-[#0b120f] text-[#faf9f6]">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex min-h-[44px] items-center gap-2.5 text-left"
+            className="flex min-h-[44px] items-center gap-3 text-left"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--pa-gold-bright)] bg-[#041c13]">
-              <Scale className="h-5 w-5 text-[var(--pa-gold-bright)]" />
-            </span>
-            <div>
-              <p className="font-institutional text-sm font-bold leading-tight sm:text-base">
+            <img
+              src="/brand/adil-mark-dark-bg.svg"
+              alt="Logo ADIL"
+              className="h-9 w-9 shrink-0"
+            />
+            <div className="border-l border-[#c9a252]/70 pl-3">
+              <p className="font-brand text-sm font-semibold leading-tight tracking-[0.04em] sm:text-base">
                 ADIL — Pengadilan Agama Sanggau
               </p>
-              <p className="text-[11px] text-[#cde3d8]">
+              <p className="text-[11px] text-[#b8bfbc]">
                 Panel Kendali Sidang &amp; Eviden Zona Integritas
               </p>
             </div>
@@ -95,7 +97,7 @@ export function App() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 py-1.5 font-medium text-white/90 transition-colors hover:bg-white/10"
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] px-2.5 py-1.5 font-medium text-[#d4d8d6] transition-colors hover:bg-white/10 hover:text-white"
             >
               <Users className="h-3.5 w-3.5 shrink-0" />
               Pihak
@@ -103,15 +105,15 @@ export function App() {
             <button
               type="button"
               onClick={() => navigate('/display')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 py-1.5 font-medium text-white/90 transition-colors hover:bg-white/10"
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] px-2.5 py-1.5 font-medium text-[#d4d8d6] transition-colors hover:bg-white/10 hover:text-white"
             >
               <Monitor className="h-3.5 w-3.5 shrink-0" />
-              Layar TV
+              TV QR
             </button>
             <button
               type="button"
               onClick={() => navigate('/petugas')}
-              className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-[#041c13] px-2.5 py-1.5 font-semibold text-[var(--pa-gold-bright)]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#c9a252]/60 bg-[#0e1a15] px-2.5 py-1.5 font-semibold text-[#c9a252]"
             >
               <Shield className="h-3.5 w-3.5 shrink-0" />
               Petugas

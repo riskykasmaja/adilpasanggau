@@ -64,9 +64,14 @@ final class StaffAuthService
     {
         $this->ensureBootstrapAdmin();
         $cleanUser = trim($username);
-        $bucket = 'staff_login|' . $this->guard->ipHash() . '|' . strtolower($cleanUser);
+        $ipHash = $this->guard->ipHash();
+        $bucket = 'staff_login|' . $ipHash . '|' . strtolower($cleanUser);
+        $ipGlobalBucket = 'staff_login_ip|' . $ipHash;
 
-        if (!$this->guard->consumeRateLimit($bucket, 5, 900)) {
+        if (
+            !$this->guard->consumeRateLimit($bucket, 5, 900)
+            || !$this->guard->consumeRateLimit($ipGlobalBucket, 15, 900)
+        ) {
             return [
                 'ok' => false,
                 'code' => 'RATE_LIMITED',

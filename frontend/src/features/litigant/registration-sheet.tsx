@@ -58,14 +58,14 @@ export function RegistrationSheet({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 32 }}
             transition={{ type: 'spring', damping: 32, stiffness: 360 }}
-            className="relative z-10 w-full max-w-[480px] overflow-hidden border-t-2 border-[#c9a252] bg-white shadow-[0_-20px_50px_-14px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
+            className="relative z-10 max-h-[92dvh] w-full max-w-[460px] overflow-y-auto border-t-2 border-[#c9a252] bg-white shadow-[0_-20px_50px_-14px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-6 pb-4 pt-5">
+            <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-5 pb-3.5 pt-4">
               <div>
-                <h2 className="font-brand text-[21px] font-medium leading-tight tracking-[-0.015em] text-[#0e1a15]">
+                <h2 className="font-brand text-[20px] font-medium leading-tight tracking-[-0.015em] text-[#0e1a15]">
                   Ambil Nomor Antrean
                 </h2>
-                <p className="mt-1 text-[12.5px] text-[#676b69]">
+                <p className="mt-0.5 text-[12px] text-[#676b69]">
                   Verifikasi identitas terjadwal sidang hari ini.
                 </p>
               </div>
@@ -79,7 +79,7 @@ export function RegistrationSheet({
               </button>
             </div>
 
-            <form onSubmit={onSubmit} className="space-y-4 px-6 pb-7 pt-5">
+            <form onSubmit={onSubmit} className="space-y-3.5 px-5 pb-5 pt-4">
               {isClosed && (
                 <div className="border-l-2 border-[#a67c32] pl-3 text-[12px] text-[#5e5c56]">
                   Layanan antrean dibuka pukul {meta.operating.open_time}–
@@ -169,16 +169,20 @@ export function RegistrationSheet({
 
               <motion.button
                 type="submit"
-                whileTap={{ scale: 0.99 }}
-                disabled={busy || isClosed}
-                className="pa-btn-primary mt-2 flex min-h-[52px] w-full items-center justify-center gap-2.5 px-5 py-3 text-[14.5px]"
+                whileTap={gpsConsent ? { scale: 0.99 } : undefined}
+                disabled={busy || isClosed || !gpsConsent}
+                className="pa-btn-primary mt-1 flex min-h-[50px] w-full items-center justify-center gap-2.5 px-5 py-3 text-[14.5px]"
               >
-                <IconLocate className="h-4.5 w-4.5 text-[#c9a252]" />
+                <IconLocate
+                  className={`h-4.5 w-4.5 ${gpsConsent ? 'text-[#c9a252]' : 'text-[#8d9490]'}`}
+                />
                 {busy ? 'Memverifikasi...' : 'Ambil Nomor Antrean'}
               </motion.button>
 
-              <p className="text-[11.5px] text-[#757a78]">
-                Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.
+              <p className="text-[11px] text-[#757a78]">
+                {gpsConsent
+                  ? 'Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.'
+                  : 'Centang izin lokasi di atas untuk mengaktifkan tombol ambil antrean.'}
               </p>
             </form>
           </motion.div>

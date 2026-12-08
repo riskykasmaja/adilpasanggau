@@ -29,6 +29,10 @@ return [
         $speedCheck = $geo->checkMovementSpeed(0.130680, 110.587740, 0.580000, 110.587740, 15);
         TestAssert::isTrue($speedCheck['anomaly'], 'Perpindahan mustahil harus ditandai anomali.');
 
+        // Lompat kecil ~300m dalam 1 detik (> 1.000 km/jam — anti salami-teleport).
+        $stepJump = $geo->checkMovementSpeed(0.130680, 110.587740, 0.133380, 110.587740, 1);
+        TestAssert::isTrue($stepJump['anomaly'], 'Lompatan 300m dalam 1 detik wajib ditandai anomali.');
+
         // Berkendara normal ~35 km/jam (500m dalam 50 detik).
         $normalCheck = $geo->checkMovementSpeed(0.130680, 110.587740, 0.135180, 110.587740, 50);
         TestAssert::isFalse($normalCheck['anomaly'], 'Kecepatan normal tidak boleh ditandai anomali.');

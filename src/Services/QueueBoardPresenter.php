@@ -97,10 +97,13 @@ final class QueueBoardPresenter
                 if ($activeCall === null || ((string) $row['called_at'] > (string) ($activeCall['called_at'] ?? ''))) {
                     $activeCall = array_merge($publicItem, ['ruangan_nama' => (string) $row['ruangan_nama']]);
                 }
-            } elseif (in_array($row['status'], ['ARRIVED_VERIFIED', 'SKIPPED'], true)) {
+            } elseif ($row['status'] === 'ARRIVED_VERIFIED') {
                 $offset = $rooms[$rid]['in_session'] !== null ? 1 : 0;
                 $publicItem['queue_number'] = $offset + count($rooms[$rid]['arrived']) + 1;
                 $rooms[$rid]['arrived'][] = $publicItem;
+            } elseif ($row['status'] === 'SKIPPED') {
+                // Entri tertunda (SKIPPED) tidak bercampur dengan daftar Hadir aktif.
+                continue;
             } else {
                 $offset = ($rooms[$rid]['in_session'] !== null ? 1 : 0) + count($rooms[$rid]['arrived']);
                 $publicItem['queue_number'] = $offset + count($rooms[$rid]['pre_queue']) + 1;

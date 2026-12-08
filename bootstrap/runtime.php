@@ -11,6 +11,7 @@ require_once dirname(__DIR__) . '/config/config.php';
 use App\Core\Database;
 use App\Core\Helpers;
 use App\Core\SecurityGuard;
+use App\Services\ConnectionHealthService;
 use App\Services\DynamicQrService;
 use App\Services\GeoFenceService;
 use App\Services\GithubUpdaterService;
@@ -58,6 +59,7 @@ function antrian_runtime(): array
         (string) ($updaterCfg['token'] ?? ''),
         $guard
     );
+    $health = new ConnectionHealthService(APP_ROOT, $db, $sippRepo, $guard, $config);
 
     return [
         'config' => $config,
@@ -70,5 +72,6 @@ function antrian_runtime(): array
         'zi' => $zi,
         'staffAuth' => $staffAuth,
         'updater' => $updater,
+        'health' => $health,
     ];
 }

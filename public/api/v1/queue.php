@@ -31,6 +31,10 @@ try {
     $tz = (string) ($config['app']['timezone'] ?? 'Asia/Jakarta');
     $today = Helpers::today($tz);
 
+    if ($method === 'POST' && !$guard->verifySameOrigin()) {
+        HttpResponse::error('Permintaan lintas-origin tidak diizinkan.', 403, 'ORIGIN_FORBIDDEN');
+    }
+
     if ($method === 'GET' && $action === 'meta') {
         $isPwa = ((string) ($_GET['pwa'] ?? '0')) === '1';
         $zi->recordVisit($today, 'litigant', $isPwa);
@@ -118,14 +122,14 @@ try {
             HttpResponse::error('Sesi antrean aktif tidak ditemukan.', 401, 'UNAUTHORIZED');
         }
         $body = HttpResponse::readJsonBody();
-        if (!isset($body['lat'], $body['lng'])) {
-            HttpResponse::error('Koordinat GPS (lat, lng) wajib dikirim.', 400, 'GPS_REQUIRED');
+        if (!isset($body['lat'], $body['lng'], $body['accuracy_m']) || (float) $body['accuracy_m'] <= 0.0) {
+            HttpResponse::error('Koordinat GPS (lat, lng, dan akurasi > 0 m) wajib dikirim.', 400, 'GPS_REQUIRED');
         }
         $res = $engine->updateLocation(
             $tokenHash,
             (float) $body['lat'],
             (float) $body['lng'],
-            (float) ($body['accuracy_m'] ?? 50.0),
+            (float) $body['accuracy_m'],
             $today
         );
         if (!$res['ok']) {
@@ -143,14 +147,14 @@ try {
             HttpResponse::error('Sesi antrean aktif tidak ditemukan.', 401, 'UNAUTHORIZED');
         }
         $body = HttpResponse::readJsonBody();
-        if (!isset($body['lat'], $body['lng'], $body['qr_code'])) {
-            HttpResponse::error('Koordinat GPS dan kode QR ruang tunggu wajib disertakan.', 400, 'MISSING_FIELDS');
+        if (!isset($body['lat'], $body['lng'], $body['accuracy_m'], $body['qr_code']) || (float) $body['accuracy_m'] <= 0.0) {
+            HttpResponse::error('Koordinat GPS, akurasi lokasi, dan kode QR ruang tunggu wajib disertakan.', 400, 'MISSING_FIELDS');
         }
         $res = $engine->verifyArrivalByQr(
             $tokenHash,
             (float) $body['lat'],
             (float) $body['lng'],
-            (float) ($body['accuracy_m'] ?? 50.0),
+            (float) $body['accuracy_m'],
             (string) $body['qr_code'],
             $today
         );
