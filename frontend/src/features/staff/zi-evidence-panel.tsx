@@ -223,7 +223,7 @@ export function ZiEvidencePanel() {
             </div>
 
             <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-4">
-              <div className="rounded-[3px] border border-[var(--pa-gold)] bg-[#fffbeb] px-3 py-2">
+              <div className="rounded-[2px] border border-[#c9a252]/70 bg-[#faf7ef] px-3 py-2">
                 <span className="inline-flex items-center gap-1 font-semibold text-[var(--pa-gold-text)]">
                   <Star className="h-3.5 w-3.5 fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]" />
                   Kepuasan Layanan:

@@ -67,51 +67,50 @@ export function App() {
     );
   }
 
-  // Mode Dasbor Operasional Lebar khusus Petugas & Admin (/petugas) bergaya editorial bersih
+  // Mode Dasbor Operasional (/petugas) dengan kanvas Obsidian #0b120f & header editorial identik /display
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa] text-[#0e1a15]">
-      <header className="no-print border-b border-[#e2e4e3] bg-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+    <div className="flex min-h-screen flex-col bg-[#0b120f] text-[#faf9f6]">
+      <header className="no-print shrink-0 px-5 pt-4 sm:px-8 sm:pt-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-3 sm:pb-4">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex min-h-[52px] items-center gap-2.5 py-2 text-left"
+            className="flex items-center gap-3 text-left"
           >
             <img
-              src="/brand/adil-mark-light.svg"
+              src="/brand/adil-mark-dark-bg.svg"
               alt="Logo ADIL"
-              className="h-8 w-8 shrink-0"
+              className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
             />
-            <span className="font-brand text-[15px] font-semibold tracking-[-0.01em] text-[#0e1a15]">
-              ADIL
-            </span>
-            <span className="text-[#c5cbc8]" aria-hidden="true">
-              /
-            </span>
-            <span className="text-xs font-medium text-[#5f6662] sm:text-[13px]">
-              Pengadilan Agama Sanggau
-            </span>
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#c9a252]">
+                Pengadilan Agama Sanggau
+              </p>
+              <p className="font-brand mt-0.5 text-lg font-medium tracking-[-0.01em] text-[#faf9f6] sm:text-xl">
+                ADIL &middot; Panel Petugas
+              </p>
+            </div>
           </button>
 
-          <nav className="flex items-center gap-5 text-[12.5px]" aria-label="Navigasi utama">
+          <nav className="flex items-center gap-5 text-xs sm:text-[13px]" aria-label="Navigasi utama">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="min-h-[52px] border-b-2 border-transparent py-2 font-medium text-[#676b69] transition-colors hover:text-[#0e1a15]"
+              className="border-b-2 border-transparent pb-1.5 font-medium text-[#9aa39e] transition-colors hover:text-[#faf9f6]"
             >
               Portal Pihak
             </button>
             <button
               type="button"
               onClick={() => navigate('/display')}
-              className="min-h-[52px] border-b-2 border-transparent py-2 font-medium text-[#676b69] transition-colors hover:text-[#0e1a15]"
+              className="border-b-2 border-transparent pb-1.5 font-medium text-[#9aa39e] transition-colors hover:text-[#faf9f6]"
             >
               Layar QR
             </button>
             <button
               type="button"
               onClick={() => navigate('/petugas')}
-              className="min-h-[52px] border-b-2 border-[#0e1a15] py-2 font-semibold text-[#0e1a15]"
+              className="border-b-2 border-[#c9a252] pb-1.5 font-semibold text-[#faf9f6]"
             >
               Panel Petugas
             </button>
@@ -122,7 +121,7 @@ export function App() {
       <main className="flex flex-1 flex-col">
         <Suspense
           fallback={
-            <div className="mx-auto max-w-4xl px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
+            <div className="mx-auto max-w-4xl px-5 py-12 text-center text-sm text-[#9aa39e]">
               Memuat panel petugas sidang...
             </div>
           }
@@ -131,16 +130,16 @@ export function App() {
         </Suspense>
       </main>
 
-      <footer className="no-print border-t border-[var(--pa-border)] bg-white px-4 py-2 text-xs text-[var(--pa-ink-muted)]">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2">
-          <p className="py-1">
-            &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) • Ahmad Mufid Bisri &amp; Tim
-            Inovasi PA Sanggau
+      <footer className="no-print px-5 pb-4 pt-2 text-[11px] text-[#8d9490] sm:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+          <p>
+            &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) &middot; Ahmad Mufid Bisri
+            &amp; Tim Inovasi PA Sanggau
           </p>
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--pa-emerald)] underline-offset-2 hover:underline"
+            className="inline-flex min-h-[36px] items-center font-medium text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
           >
             Hak Cipta (DJKI) &amp; Privasi UU PDP
           </button>

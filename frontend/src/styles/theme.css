@@ -5,19 +5,19 @@
   --pa-emerald-obsidian: #0b120f;
   --pa-emerald-board: #0e1a15;
   --pa-emerald-deep: #0e1a15;
-  --pa-emerald: #13251e;
-  --pa-emerald-hover: #1c352b;
+  --pa-emerald: #0e1a15;
+  --pa-emerald-hover: #192d25;
   --pa-gold-text: #866224;
   --pa-gold: #a67c32;
   --pa-gold-bright: #c9a252;
   --pa-stone: #eceae5;
-  --pa-canvas: #fafafa;
+  --pa-canvas: #faf9f6;
   --pa-paper: #ffffff;
-  --pa-surface: #ffffff;
+  --pa-surface: #faf9f6;
   --pa-surface-soft: #f2f3f2;
   --pa-input-bg: #ffffff;
-  --pa-highlight: #f4f5f4;
-  --pa-border: #e2e4e3;
+  --pa-highlight: #f1f3f2;
+  --pa-border: #dfe2df;
   --pa-ink: #0e1a15;
   --pa-ink-muted: #676b69;
   --pa-danger: #b42318;
@@ -27,6 +27,19 @@
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   html,
   body {
     margin: 0;
@@ -53,9 +66,11 @@
 }
 
 .pa-card {
-  background-color: var(--pa-surface);
-  border: 1px solid var(--pa-border);
-  border-radius: 3px;
+  background-color: #faf9f6;
+  color: #0e1a15;
+  border: 1px solid #d9dedb;
+  border-top: 2px solid #c9a252;
+  border-radius: 2px;
 }
 
 /* Input tajam arsitektural (Four Seasons / Braun / Leica — tanpa radius buncit AI) */

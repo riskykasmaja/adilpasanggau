@@ -136,7 +136,7 @@ export function StaffDashboard() {
 
   if (checkingAuth) {
     return (
-      <div className="mx-auto max-w-md px-4 py-12 text-center text-sm text-[var(--pa-ink-muted)]">
+      <div className="mx-auto max-w-md px-4 py-12 text-center text-sm text-[#9aa39e]">
         Memeriksa sesi petugas sidang...
       </div>
     );
@@ -144,7 +144,7 @@ export function StaffDashboard() {
 
   if (user === null) {
     return (
-      <div className="mx-auto flex min-h-[82vh] w-full max-w-md flex-1 items-center px-4 py-10">
+      <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8">
         <div className="pa-card w-full border-t-2 border-t-[#c9a252] p-6">
           <div className="border-b border-[var(--pa-border)] pb-4">
             <div className="flex items-center justify-between gap-2">
@@ -238,22 +238,22 @@ export function StaffDashboard() {
   const countAnomaly = entries.filter((e) => e.gps_anomaly_flag).length;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-5">
-      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--pa-border)] pb-4">
+    <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-8">
+      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#0e1a15]">
+            <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#faf9f6]">
               Kendali Antrean Sidang
             </h1>
-            <span className="font-mono text-[10px] font-medium text-[#866224]">BETA</span>
+            <span className="border border-[#c9a252]/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#c9a252]">
+              BETA
+            </span>
           </div>
-          <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
-            Petugas: <strong className="text-[#0e1a15]">{user.full_name}</strong> ({user.role})
+          <p className="mt-0.5 text-xs text-[#9aa39e]">
+            Petugas: <strong className="text-[#faf9f6]">{user.full_name}</strong> ({user.role})
             {' · '}
             QR Ruangan:{' '}
-            <code className="font-mono font-semibold text-[#0e1a15]">
-              {board?.qr.code ?? '-'}
-            </code>
+            <span className="font-mono font-medium text-[#c9a252]">Rotasi 45 dtk</span>
           </p>
         </div>
 
@@ -262,15 +262,15 @@ export function StaffDashboard() {
             href="/display"
             target="_blank"
             rel="noopener noreferrer"
-            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#faf9f6] transition-colors hover:border-[#c9a252]/60 hover:bg-white/10"
           >
-            <Monitor className="h-3.5 w-3.5" />
-            Layar TV
+            <Monitor className="h-3.5 w-3.5 text-[#c9a252]" />
+            Layar QR
           </a>
           <button
             type="button"
             onClick={() => void loadBoard()}
-            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#faf9f6] transition-colors hover:border-[#c9a252]/60 hover:bg-white/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Segarkan
@@ -278,7 +278,7 @@ export function StaffDashboard() {
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4d8d6] transition-colors hover:border-[#b42318]/60 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             Keluar
@@ -286,7 +286,7 @@ export function StaffDashboard() {
         </div>
       </div>
 
-      <nav className="no-print mb-5 flex flex-wrap gap-2 border-b border-[var(--pa-border)] pb-3">
+      <nav className="no-print mb-5 flex flex-wrap gap-6 border-b border-white/10">
         {[
           { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
           { id: 'map' as const, label: 'Peta OTW', icon: MapIcon },
@@ -304,13 +304,13 @@ export function StaffDashboard() {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-1.5 rounded-[3px] border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 border-b-2 pb-2.5 text-xs transition-colors ${
                 active
-                  ? 'border-[var(--pa-emerald-deep)] bg-[var(--pa-emerald)] text-white'
-                  : 'border-[var(--pa-border)] bg-white text-[var(--pa-ink)] hover:bg-[var(--pa-highlight)]'
+                  ? 'border-[#c9a252] font-semibold text-[#faf9f6]'
+                  : 'border-transparent font-medium text-[#9aa39e] hover:text-[#faf9f6]'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#c9a252]' : ''}`} />
               {item.label}
             </button>
           );
@@ -318,7 +318,7 @@ export function StaffDashboard() {
       </nav>
 
       {errorMsg !== null && (
-        <div className="no-print mb-4 rounded-[4px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-3 text-xs text-[var(--pa-danger)]">
+        <div className="no-print mb-4 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]">
           {errorMsg}
         </div>
       )}
@@ -326,41 +326,49 @@ export function StaffDashboard() {
       {tab === 'queue' && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Total Terdaftar</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-ink)]">
+            <div className="pa-card p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+                Total Terdaftar
+              </p>
+              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#0e1a15]">
                 {entries.length}
               </p>
             </div>
-            <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Sah Tiba (Hadir)</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[#15803d]">
+            <div className="pa-card p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+                Sah Tiba (Hadir)
+              </p>
+              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#166534]">
                 {countArrived}
               </p>
             </div>
-            <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Dalam Perjalanan (OTW)</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-gold-text)]">
+            <div className="pa-card p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+                Dalam Perjalanan
+              </p>
+              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#866224]">
                 {countOtw}
               </p>
             </div>
-            <div className="pa-card p-3">
-              <p className="text-xs text-[var(--pa-ink-muted)]">Anomali GPS</p>
-              <p className="tabular-nums text-2xl font-extrabold text-[var(--pa-danger)]">
+            <div className="pa-card p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+                Anomali GPS
+              </p>
+              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#b42318]">
                 {countAnomaly}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[var(--pa-ink-muted)]">Filter Ruang:</span>
+            <span className="font-medium text-[#9aa39e]">Filter Ruang:</span>
             <button
               type="button"
               onClick={() => setRoomFilter('ALL')}
-              className={`rounded-[3px] border px-2.5 py-1 ${
+              className={`rounded-[2px] border px-2.5 py-1 transition-colors ${
                 roomFilter === 'ALL'
-                  ? 'border-[var(--pa-emerald)] bg-[var(--pa-highlight)] font-bold text-[var(--pa-emerald-deep)]'
-                  : 'border-[var(--pa-border)] bg-white'
+                  ? 'border-[#c9a252] bg-[#faf9f6] font-semibold text-[#0e1a15]'
+                  : 'border-white/15 bg-white/5 text-[#d6dbd8] hover:bg-white/10'
               }`}
             >
               Semua ({entries.length})
@@ -370,10 +378,10 @@ export function StaffDashboard() {
                 key={rn}
                 type="button"
                 onClick={() => setRoomFilter(rn)}
-                className={`rounded-[3px] border px-2.5 py-1 ${
+                className={`rounded-[2px] border px-2.5 py-1 transition-colors ${
                   roomFilter === rn
-                    ? 'border-[var(--pa-emerald)] bg-[var(--pa-highlight)] font-bold text-[var(--pa-emerald-deep)]'
-                    : 'border-[var(--pa-border)] bg-white'
+                    ? 'border-[#c9a252] bg-[#faf9f6] font-semibold text-[#0e1a15]'
+                    : 'border-white/15 bg-white/5 text-[#d6dbd8] hover:bg-white/10'
                 }`}
               >
                 {rn}
@@ -423,14 +431,14 @@ export function StaffDashboard() {
                         </td>
                         <td className="px-3 py-3">
                           <span
-                            className={`inline-block rounded-[3px] px-2 py-0.5 text-[11px] font-bold ${
+                            className={`inline-block rounded-[2px] px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
                               item.status === 'IN_SESSION'
-                                ? 'bg-[var(--pa-emerald)] text-white'
+                                ? 'bg-[#0e1a15] text-[#faf9f6]'
                                 : item.status === 'ARRIVED_VERIFIED'
-                                  ? 'bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]'
+                                  ? 'border border-[#166534]/30 bg-[#edf7f0] text-[#166534]'
                                   : item.status === 'PRE_QUEUE'
-                                    ? 'bg-[#fffbeb] text-[var(--pa-gold-text)]'
-                                    : 'bg-neutral-100 text-[var(--pa-ink-muted)]'
+                                    ? 'border border-[#c9a252]/60 bg-[#faf7ef] text-[#866224]'
+                                    : 'border border-[#d8ddd9] bg-[#f1f3f2] text-[#676b69]'
                             }`}
                           >
                             {item.status}
@@ -440,7 +448,7 @@ export function StaffDashboard() {
                             {item.verification_method ? ` • ${item.verification_method}` : ''}
                           </p>
                           {item.status === 'PRE_QUEUE' && item.manual_acc_requested_at !== null && (
-                            <p className="mt-1 inline-flex items-center gap-1 rounded-[4px] bg-[#fef3c7] px-2 py-0.5 text-[11px] font-bold text-[#92400e]">
+                            <p className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-[#c9a252]/70 bg-[#faf7ef] px-2 py-0.5 text-[11px] font-semibold text-[#866224]">
                               <UserCheck className="h-3 w-3" />
                               Pihak Minta ACC Hadir ({item.manual_acc_requested_at.slice(11, 16)} WIB)
                             </p>

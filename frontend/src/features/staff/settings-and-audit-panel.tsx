@@ -85,12 +85,12 @@ export function SettingsAndAuditPanel({
         </p>
 
         {message !== null && (
-          <div className="mt-3 rounded-[3px] border border-[var(--pa-emerald)] bg-[var(--pa-highlight)] p-2.5 text-xs text-[var(--pa-emerald-deep)]">
+          <div className="mt-3 border-l-2 border-[#166534] bg-[#edf7f0] px-3 py-2 text-xs text-[#166534]">
             {message}
           </div>
         )}
         {errorMsg !== null && (
-          <div className="mt-3 rounded-[3px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-2.5 text-xs text-[var(--pa-danger)]">
+          <div className="mt-3 border-l-2 border-[#b42318] bg-[#fef3f2] px-3 py-2 text-xs text-[#b42318]">
             {errorMsg}
           </div>
         )}
