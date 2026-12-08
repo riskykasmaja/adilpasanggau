@@ -151,6 +151,10 @@ try {
         if ((string) ($staff['role'] ?? '') !== 'admin') {
             HttpResponse::error('Hanya akun Admin yang berhak memeriksa pembaruan GitHub.', 403, 'FORBIDDEN');
         }
+        // Lepas kunci sesi PHP sebelum permintaan HTTP ke GitHub agar tab admin lain tidak tertahan.
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         $res = $updater->checkForUpdate((string) $staff['username']);
         if (!$res['ok']) {
             HttpResponse::error((string) $res['message'], 502, (string) ($res['code'] ?? 'UPDATE_CHECK_FAILED'));
@@ -162,6 +166,9 @@ try {
         if ((string) ($staff['role'] ?? '') !== 'admin') {
             HttpResponse::error('Hanya akun Admin yang berhak memasang pembaruan dari GitHub.', 403, 'FORBIDDEN');
         }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         $res = $updater->applyUpdate((string) $staff['username']);
         if (!$res['ok']) {
             HttpResponse::error((string) $res['message'], 422, (string) ($res['code'] ?? 'UPDATE_APPLY_FAILED'));
@@ -172,6 +179,9 @@ try {
     if ($method === 'GET' && $action === 'check_connections') {
         if ((string) ($staff['role'] ?? '') !== 'admin') {
             HttpResponse::error('Hanya akun Admin yang berhak menguji koneksi infrastruktur.', 403, 'FORBIDDEN');
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
         }
         HttpResponse::json($health->runAll((string) $staff['username']));
     }
