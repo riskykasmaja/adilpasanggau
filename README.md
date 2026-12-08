@@ -1,7 +1,7 @@
 # ADIL — Antrean Dinamis & Integrasi Lokasi
 
 **Pengadilan Agama Sanggau (Mahkamah Agung Republik Indonesia)**  
-Hak Cipta © 2026 Pengadilan Agama Sanggau • Pencipta (Hak Moral): **Ahmad Mufid Bisri & Tim Inovasi Pengadilan Agama Sanggau**.
+Hak Cipta © 2026 Pengadilan Agama Sanggau • Pencipta (Hak Moral): **Nisrina Hasna' Husnia & Tim Inovasi Pengadilan Agama Sanggau**.
 
 ---
 

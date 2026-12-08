@@ -133,7 +133,7 @@ export function App() {
       <footer className="no-print px-5 pb-4 pt-2 text-[11px] text-[#8d9490] sm:px-8">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
           <p>
-            &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) &middot; Ahmad Mufid Bisri
+            &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) &middot; Nisrina Hasna&apos; Husnia
             &amp; Tim Inovasi PA Sanggau
           </p>
           <button

@@ -433,7 +433,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           <footer className="mt-3.5 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5 text-[10px] leading-snug text-[#8d9490]">
             <div>
               <p className="text-[#c8cdca]">&copy; 2026 Pengadilan Agama Sanggau</p>
-              <p>Ahmad Mufid Bisri &amp; Tim Inovasi PA Sanggau</p>
+              <p>Nisrina Hasna&apos; Husnia &amp; Tim Inovasi PA Sanggau</p>
             </div>
             <button
               type="button"

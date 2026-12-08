@@ -19,4 +19,4 @@ Dokumen ini menetapkan kontrol keamanan permanen pada **Sistem Antrean Sidang Di
 - Seluruh aksi petugas dilindungi sesi `HttpOnly`/`SameSite=Strict`, verifikasi token CSRF, dan dicatat pada tabel `audit_logs`.
 
 ## 4. Pelaporan Kerentanan
-Laporkan temuan kerentanan secara bertanggung jawab kepada Tim TI / Pranata Komputer Pengadilan Agama Sanggau melalui jalur resmi internal instansi sebelum publikasi eksternal.
+Laporkan temuan kerentanan secara bertanggung jawab kepada Tim TI Pengadilan Agama Sanggau melalui jalur resmi internal instansi sebelum publikasi eksternal.

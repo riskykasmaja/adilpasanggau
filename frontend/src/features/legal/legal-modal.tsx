@@ -48,7 +48,7 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
               <p className="mt-1">
               <strong>ADIL (Antrean Dinamis &amp; Integrasi Lokasi)</strong> — Hak Cipta &copy;
               2026 Pengadilan Agama Sanggau (Mahkamah Agung Republik Indonesia). Pencipta (Hak
-              Moral): Ahmad Mufid Bisri &amp; Tim Inovasi Pengadilan Agama Sanggau. Dilindungi
+              Moral): Nisrina Hasna&apos; Husnia &amp; Tim Inovasi Pengadilan Agama Sanggau. Dilindungi
               Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta (Program Komputer) dan terbuka
               bebas biaya untuk replikasi satuan kerja lingkungan Mahkamah Agung RI.
             </p>
