@@ -1,8 +1,25 @@
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
-import { IconQrFrame } from '../../components/adil-icons';
 import { ApiError, displayApi } from '../../lib/api';
 import type { DisplayBoardResponse } from '../../types/queue';
+
+function formatSidangDateId(isoDate: string | undefined): string {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    return '';
+  }
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (y === undefined || m === undefined || d === undefined) {
+    return isoDate;
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dt);
+}
 
 /**
  * Layar TV Ruang Tunggu 100% QR Check-In Murni (tanpa opsi/tombol lain),
@@ -76,53 +93,54 @@ export function DisplayBoard() {
 
   const progressPct =
     board !== null ? Math.max(0, Math.min(100, (countdown / board.qr.step_seconds) * 100)) : 0;
+  const formattedDate = formatSidangDateId(board?.sidang_date);
 
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0b120f] text-[#faf9f6]">
-      {/* Masthead TV seragam dengan identitas publik ADIL PA Sanggau */}
-      <header className="border-b border-[#c9a252]/40 bg-[#0e1a15] px-8 py-4">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+      {/* Header Editorial Tipografi Tipis tanpa Boxed Bar */}
+      <header className="pa-display-header shrink-0 px-5 pt-4 sm:px-8 sm:pt-7">
+        <div className="mx-auto flex w-full max-w-[1040px] items-end justify-between gap-4 border-b border-white/10 pb-3 sm:pb-4">
+          <div className="flex items-center gap-3">
             <img
               src="/brand/adil-mark-dark-bg.svg"
               alt="Logo ADIL"
-              className="h-11 w-11 shrink-0"
+              className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
             />
-            <div className="border-l border-[#c9a252]/60 pl-4">
-              <p className="font-brand text-xl font-semibold tracking-[0.06em] text-[#faf9f6]">
-                ADIL
-              </p>
-              <p className="text-xs text-[#b8bfbc]">
-                Antrean Dinamis &amp; Integrasi Lokasi &middot;{' '}
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#c9a252]">
                 {board?.satker ?? 'Pengadilan Agama Sanggau'}
+              </p>
+              <p className="font-brand mt-0.5 text-lg font-medium tracking-[-0.01em] text-[#faf9f6] sm:text-xl">
+                ADIL &middot; Check-In Kehadiran
               </p>
             </div>
           </div>
 
           <div className="text-right">
-            <p className="font-mono text-2xl font-semibold tracking-wider text-[#c9a252] tabular-nums sm:text-3xl">
+            <p className="font-mono text-lg font-medium tracking-tight text-[#faf9f6] tabular-nums sm:text-2xl">
               {board?.server_time ? `${board.server_time.slice(11, 19)} WIB` : '--:--:-- WIB'}
             </p>
-            <p className="font-mono text-xs text-[#8f9894]">{board?.sidang_date ?? ''}</p>
+            {formattedDate !== '' && (
+              <p className="text-[11px] text-[#9aa39e] sm:text-xs">{formattedDate}</p>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Pusat Layar: 100% Fokus QR Check-In Dinamis Ruang Tunggu */}
-      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center justify-center px-6 py-6">
+      {/* Pusat Layar: 100% QR Check-In Murni tanpa Kode Teks */}
+      <main className="pa-display-main mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col items-center justify-center overflow-hidden px-5 py-3 sm:px-8 sm:py-5">
         {errorMsg !== null && (
-          <div className="mb-4 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-sm text-[#fecaca]">
+          <div className="mb-3 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-xs text-[#fecaca] sm:text-sm">
             {errorMsg}
           </div>
         )}
 
-        <div className="w-full max-w-[460px] border-2 border-[#c9a252] bg-[#faf9f6] p-7 text-center text-[#0e1a15]">
-          <div className="inline-flex items-center gap-2 border-b border-[#c9a252] pb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#0e1a15]">
-            <IconQrFrame className="h-4 w-4 text-[#a67c32]" />
-            QR Check-In Kehadiran Sidang
-          </div>
+        <div className="pa-display-card w-full max-w-[400px] border border-white/15 border-t-2 border-t-[#c9a252] bg-[#faf9f6] p-5 text-center text-[#0e1a15] sm:p-7">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#555e59]">
+            Pindai QR Kehadiran
+          </p>
 
-          <div className="mx-auto mt-5 flex aspect-square w-full max-w-[320px] items-center justify-center border border-[#d6d9d7] bg-white p-3">
+          <div className="pa-display-qr mx-auto mt-3.5 flex aspect-square w-full max-w-[min(300px,40dvh,64vw)] items-center justify-center border border-[#e3e5e3] bg-white p-2.5 sm:mt-4 sm:p-3">
             {qrDataUrl !== '' ? (
               <img
                 src={qrDataUrl}
@@ -134,29 +152,24 @@ export function DisplayBoard() {
             )}
           </div>
 
-          <p className="mt-4 font-mono text-xl font-semibold tracking-[0.14em] text-[#0e1a15]">
-            {board?.qr.code ?? '—'}
-          </p>
-
           <div className="mt-4">
-            <div className="h-1.5 w-full overflow-hidden bg-[#e3e5e4]">
+            <div className="h-[2px] w-full overflow-hidden bg-[#e3e5e3]">
               <div
-                className="h-full bg-[#c9a252] transition-all duration-1000"
+                className="h-full bg-[#0e1a15] transition-all duration-1000"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <p className="tabular-nums mt-2 text-xs text-[#5d6360]">
-              Diperbarui otomatis dalam <strong className="text-[#0e1a15]">{countdown} detik</strong>
+            <p className="tabular-nums mt-2 text-[11px] text-[#676b69] sm:text-xs">
+              Pembaruan otomatis dalam{' '}
+              <span className="font-mono font-medium text-[#0e1a15]">{countdown} dtk</span>
             </p>
           </div>
         </div>
 
-        <p className="mt-6 text-center text-sm tracking-wide text-[#c5cbc8]">
-          1. Buka <strong className="font-semibold text-[#faf9f6]">ADIL</strong> di HP Anda
-          <span className="mx-3 text-[#c9a252]">&middot;</span>
-          2. Pilih <strong className="font-semibold text-[#faf9f6]">Pindai QR</strong>
-          <span className="mx-3 text-[#c9a252]">&middot;</span>
-          3. Kehadiran otomatis sah terverifikasi
+        <p className="pa-display-steps mt-4 max-w-[420px] text-center text-xs leading-relaxed text-[#aab3ae] sm:mt-5 sm:text-sm">
+          Buka aplikasi <span className="font-medium text-[#faf9f6]">ADIL</span> di ponsel Anda,
+          ketuk <span className="font-medium text-[#faf9f6]">Pindai QR</span>, lalu arahkan kamera ke
+          layar ini.
         </p>
       </main>
     </div>

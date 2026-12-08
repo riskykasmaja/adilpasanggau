@@ -146,25 +146,19 @@ export function StaffDashboard() {
     return (
       <div className="mx-auto flex min-h-[82vh] w-full max-w-md flex-1 items-center px-4 py-10">
         <div className="pa-card w-full border-t-2 border-t-[#c9a252] p-6">
-          <div className="flex items-center gap-3.5 border-b border-[var(--pa-border)] pb-4">
-            <img
-              src="/brand/adil-mark-light.svg"
-              alt="Logo ADIL"
-              className="h-11 w-11 shrink-0"
-            />
-            <div className="border-l border-[#c9a252] pl-3.5">
-              <div className="flex items-center gap-2">
-                <h1 className="font-brand text-lg font-semibold tracking-[0.04em] text-[#0e1a15]">
-                  ADIL Petugas
-                </h1>
-                <span className="border border-[#c9a252] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#866224]">
-                  BETA
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
-                Panel Kendali Sidang &amp; Admin PA Sanggau
+          <div className="border-b border-[var(--pa-border)] pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#866224]">
+                Otorisasi Petugas
               </p>
+              <span className="font-mono text-[10px] font-medium text-[#676b69]">BETA</span>
             </div>
+            <h1 className="font-brand mt-1 text-xl font-semibold tracking-[-0.01em] text-[#0e1a15]">
+              Masuk Panel Sidang
+            </h1>
+            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+              Gunakan kredensial petugas atau admin PA Sanggau.
+            </p>
           </div>
 
           {errorMsg !== null && (
@@ -246,28 +240,21 @@ export function StaffDashboard() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5">
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--pa-border)] pb-4">
-        <div className="flex items-center gap-3.5">
-          <img
-            src="/brand/adil-mark-light.svg"
-            alt="Logo ADIL"
-            className="h-10 w-10 shrink-0"
-          />
-          <div className="border-l border-[#c9a252] pl-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-brand text-xl font-semibold text-[#0e1a15]">
-                ADIL · Dasbor Petugas Sidang
-              </h1>
-              <span className="border border-[#c9a252] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#866224]">
-                BETA
-              </span>
-            </div>
-            <p className="text-xs text-[var(--pa-ink-muted)]">
-              Petugas: <strong>{user.full_name}</strong> ({user.role}) • Kode QR Aktif:{' '}
-              <code className="font-mono font-bold text-[#0e1a15]">
-                {board?.qr.code ?? '-'}
-              </code>
-            </p>
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#0e1a15]">
+              Kendali Antrean Sidang
+            </h1>
+            <span className="font-mono text-[10px] font-medium text-[#866224]">BETA</span>
           </div>
+          <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+            Petugas: <strong className="text-[#0e1a15]">{user.full_name}</strong> ({user.role})
+            {' · '}
+            QR Ruangan:{' '}
+            <code className="font-mono font-semibold text-[#0e1a15]">
+              {board?.qr.code ?? '-'}
+            </code>
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

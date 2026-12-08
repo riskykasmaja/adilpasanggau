@@ -150,12 +150,12 @@ export function QrScannerModal({ open, submitting, onDetected, onClose }: QrScan
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pindai QR Dinamis Ruang Tunggu"
     >
-      <div className="pa-card w-full max-w-md p-5">
+      <div className="pa-card max-h-[92dvh] w-full max-w-md overflow-y-auto p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--pa-border)] pb-3">
           <div className="flex items-center gap-2">
             <Camera className="h-5 w-5 text-[var(--pa-emerald)]" />
@@ -178,11 +178,16 @@ export function QrScannerModal({ open, submitting, onDetected, onClose }: QrScan
           </button>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3 sm:mt-4">
           {cameraError === null ? (
-            <div className="relative overflow-hidden rounded-[4px] border-2 border-[var(--pa-emerald)] bg-black">
-              <video ref={videoRef} className="aspect-square w-full object-cover" playsInline muted />
-              <div className="pointer-events-none absolute inset-6 border-2 border-[var(--pa-gold-bright)]" />
+            <div className="relative mx-auto overflow-hidden rounded-[4px] border-2 border-[var(--pa-emerald)] bg-black">
+              <video
+                ref={videoRef}
+                className="aspect-video max-h-[38dvh] w-full object-cover sm:aspect-square sm:max-h-[42dvh]"
+                playsInline
+                muted
+              />
+              <div className="pointer-events-none absolute inset-4 border-2 border-[var(--pa-gold-bright)] sm:inset-6" />
               <canvas ref={canvasRef} className="hidden" />
             </div>
           ) : (

@@ -1,4 +1,3 @@
-import { Monitor, Shield, Users } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { LegalModal } from './features/legal/legal-modal';
 import { LitigantPortal } from './features/litigant/litigant-portal';
@@ -68,55 +67,53 @@ export function App() {
     );
   }
 
-  // Mode Dasbor Operasional Lebar khusus Petugas & Admin (/petugas) dengan palet ADIL selaras
+  // Mode Dasbor Operasional Lebar khusus Petugas & Admin (/petugas) bergaya editorial bersih
   return (
     <div className="flex min-h-screen flex-col bg-[#fafafa] text-[#0e1a15]">
-      <header className="no-print border-b border-[#c9a252] bg-[#0b120f] text-[#faf9f6]">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+      <header className="no-print border-b border-[#e2e4e3] bg-white">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex min-h-[44px] items-center gap-3 text-left"
+            className="flex min-h-[52px] items-center gap-2.5 py-2 text-left"
           >
             <img
-              src="/brand/adil-mark-dark-bg.svg"
+              src="/brand/adil-mark-light.svg"
               alt="Logo ADIL"
-              className="h-9 w-9 shrink-0"
+              className="h-8 w-8 shrink-0"
             />
-            <div className="border-l border-[#c9a252]/70 pl-3">
-              <p className="font-brand text-sm font-semibold leading-tight tracking-[0.04em] sm:text-base">
-                ADIL — Pengadilan Agama Sanggau
-              </p>
-              <p className="text-[11px] text-[#b8bfbc]">
-                Panel Kendali Sidang &amp; Eviden Zona Integritas
-              </p>
-            </div>
+            <span className="font-brand text-[15px] font-semibold tracking-[-0.01em] text-[#0e1a15]">
+              ADIL
+            </span>
+            <span className="text-[#c5cbc8]" aria-hidden="true">
+              /
+            </span>
+            <span className="text-xs font-medium text-[#5f6662] sm:text-[13px]">
+              Pengadilan Agama Sanggau
+            </span>
           </button>
 
-          <nav className="flex items-center gap-1 text-xs" aria-label="Navigasi utama">
+          <nav className="flex items-center gap-5 text-[12.5px]" aria-label="Navigasi utama">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] px-2.5 py-1.5 font-medium text-[#d4d8d6] transition-colors hover:bg-white/10 hover:text-white"
+              className="min-h-[52px] border-b-2 border-transparent py-2 font-medium text-[#676b69] transition-colors hover:text-[#0e1a15]"
             >
-              <Users className="h-3.5 w-3.5 shrink-0" />
-              Pihak
+              Portal Pihak
             </button>
             <button
               type="button"
               onClick={() => navigate('/display')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] px-2.5 py-1.5 font-medium text-[#d4d8d6] transition-colors hover:bg-white/10 hover:text-white"
+              className="min-h-[52px] border-b-2 border-transparent py-2 font-medium text-[#676b69] transition-colors hover:text-[#0e1a15]"
             >
-              <Monitor className="h-3.5 w-3.5 shrink-0" />
-              TV QR
+              Layar QR
             </button>
             <button
               type="button"
               onClick={() => navigate('/petugas')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#c9a252]/60 bg-[#0e1a15] px-2.5 py-1.5 font-semibold text-[#c9a252]"
+              className="min-h-[52px] border-b-2 border-[#0e1a15] py-2 font-semibold text-[#0e1a15]"
             >
-              <Shield className="h-3.5 w-3.5 shrink-0" />
-              Petugas
+              Panel Petugas
             </button>
           </nav>
         </div>

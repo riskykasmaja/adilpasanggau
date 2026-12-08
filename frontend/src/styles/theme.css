@@ -182,3 +182,215 @@
     break-inside: avoid;
   }
 }
+
+/* Tata letak adaptif terkunci gadget (HP Android, iPhone, iPad, Tab — vertikal & horizontal) */
+.pa-gadget-welcome {
+  position: relative;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100dvh;
+  width: 100%;
+  max-width: 460px;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.pa-welcome-hero {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 58dvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pa-welcome-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 18, 15, 0) 0%,
+    rgba(11, 18, 15, 0.08) 42%,
+    rgba(11, 18, 15, 0.72) 76%,
+    rgba(11, 18, 15, 1) 100%
+  );
+}
+
+.pa-welcome-body {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.pa-gadget-active {
+  display: flex;
+  height: 100dvh;
+  width: 100%;
+  max-width: 460px;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pa-active-main {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0.75rem 1.25rem;
+}
+
+.pa-active-ticket {
+  flex-shrink: 0;
+}
+
+.pa-active-board {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  border-top: 1px solid #e5e7e6;
+  padding-top: 0.625rem;
+}
+
+.pa-active-survey {
+  flex-shrink: 0;
+}
+
+@media (orientation: portrait) and (min-width: 720px) {
+  .pa-gadget-welcome,
+  .pa-gadget-active {
+    max-width: 560px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px),
+  (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1200px) {
+  .pa-gadget-welcome {
+    max-width: min(880px, 100%);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .pa-welcome-hero {
+    position: relative;
+    inset: auto;
+    height: 100%;
+  }
+
+  .pa-welcome-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(11, 18, 15, 0.06) 0%,
+      rgba(11, 18, 15, 0.48) 72%,
+      rgba(11, 18, 15, 1) 100%
+    );
+  }
+
+  .pa-welcome-body {
+    justify-content: center;
+    min-height: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom)) 1.25rem;
+  }
+
+  .pa-gadget-active {
+    max-width: min(920px, 100%);
+  }
+
+  .pa-active-main {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.5rem 1.25rem;
+    padding: 0.625rem max(1.25rem, env(safe-area-inset-right)) 0.625rem
+      max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .pa-active-alert {
+    grid-column: 1 / -1;
+  }
+
+  .pa-active-ticket {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.25rem;
+  }
+
+  .pa-active-board {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    min-height: 0;
+    border-top: 0;
+    border-left: 1px solid #e5e7e6;
+    padding-top: 0;
+    padding-left: 1.25rem;
+  }
+
+  .pa-active-survey {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .pa-display-header {
+    padding-top: 0.65rem;
+    padding-bottom: 0;
+  }
+
+  .pa-display-header > div {
+    padding-bottom: 0.45rem;
+  }
+
+  .pa-display-main {
+    flex-direction: row;
+    gap: 1.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pa-display-card {
+    max-width: min(260px, 56dvh);
+    padding: 0.75rem;
+  }
+
+  .pa-display-qr {
+    margin-top: 0.45rem;
+    max-width: min(176px, 42dvh);
+    padding: 0.35rem;
+  }
+
+  .pa-display-steps {
+    margin-top: 0;
+    max-width: 290px;
+    text-align: left;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 440px) {
+  .pa-welcome-body h1 {
+    font-size: 1.55rem;
+    margin-top: 0.5rem;
+  }
+
+  .pa-welcome-body > button {
+    margin-top: 0.65rem;
+    min-height: 42px;
+  }
+
+  .pa-welcome-body footer {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+}

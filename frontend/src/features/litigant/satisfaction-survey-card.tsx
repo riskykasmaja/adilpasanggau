@@ -65,9 +65,9 @@ export function SatisfactionSurveyModal({
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[420px] overflow-hidden border-t-2 border-[#c9a252] bg-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
+        className="max-h-[92dvh] w-full max-w-[420px] overflow-y-auto border-t-2 border-[#c9a252] bg-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-6 pb-4 pt-5">
+        <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-5 pb-3.5 pt-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#166534]">
               <IconCheck className="h-3.5 w-3.5" />
