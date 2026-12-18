@@ -71,7 +71,7 @@ export function ZiEvidencePanel() {
       )}
 
       {loading || report === null ? (
-        <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-12 text-center text-xs text-[#8f9b95]">
+        <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-12 text-center text-xs text-[#8f9b95]">
           Menyusun statistik eviden Zona Integritas...
         </div>
       ) : (
@@ -93,19 +93,19 @@ export function ZiEvidencePanel() {
                   aria-label="Tanggal mulai"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="rounded-full border border-white/10 bg-[#16161c] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
+                  className="rounded-full border border-white/10 bg-[#141619] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
                 />
                 <input
                   type="date"
                   aria-label="Tanggal akhir"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="rounded-full border border-white/10 bg-[#16161c] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
+                  className="rounded-full border border-white/10 bg-[#141619] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => applyPreset(firstDayOfMonthIso(), isoDateDaysAgo(0))}
-                  className="rounded-full bg-[#e8389f] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#db2777]"
+                  className="rounded-full bg-[#f59e0b] text-[#0b0b0e] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#fbbf24]"
                 >
                   Bulan Ini
                 </button>
@@ -114,31 +114,31 @@ export function ZiEvidencePanel() {
 
             {/* 3 Kartu Metrik Atas */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
                 <p className="text-xs text-[#8f9b95]">Total Pendaftar</p>
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-brand tabular-nums text-3xl font-bold text-white">
                     {report.summary.total_pendaftar}
                   </span>
-                  <span className="text-[11px] font-medium text-[#4ade80]">
+                  <span className="text-[11px] font-medium text-[#22c55e]">
                     {report.summary.total_perkara_terlayani} perkara
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
                 <p className="text-xs text-[#8f9b95]">Hadir Terverifikasi</p>
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-brand tabular-nums text-3xl font-bold text-white">
                     {report.summary.total_hadir_terverifikasi}
                   </span>
-                  <span className="text-[11px] font-medium text-[#e879f9]">
+                  <span className="text-[11px] font-medium text-[#f59e0b]">
                     {report.summary.tingkat_kehadiran_persen}%
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
                 <p className="text-xs text-[#8f9b95]">Rata-Rata Tunggu</p>
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-brand tabular-nums text-3xl font-bold text-white">
@@ -153,10 +153,10 @@ export function ZiEvidencePanel() {
 
             {/* 2 Kartu Tengah: Ring Kepuasan & Metode Verifikasi */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-white">Indeks Kepuasan</p>
-                  <span className="text-[11px] text-[#e879f9]">
+                  <span className="text-[11px] text-[#f59e0b]">
                     {report.summary.rata_rata_bintang.toFixed(2)} / 5,00
                   </span>
                 </div>
@@ -175,7 +175,7 @@ export function ZiEvidencePanel() {
                       cy="48"
                       r="38"
                       fill="none"
-                      stroke="#818cf8"
+                      stroke="#f59e0b"
                       strokeWidth="7"
                       strokeLinecap="round"
                       strokeDasharray={ringCircumference}
@@ -194,7 +194,7 @@ export function ZiEvidencePanel() {
                 </div>
               </div>
 
-              <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold text-white">Metode Verifikasi</p>
                   <span className="text-[11px] text-[#8f9b95]">Periode Aktif</span>
@@ -208,7 +208,7 @@ export function ZiEvidencePanel() {
                   </div>
                   <div className="rounded-[12px] bg-white/[0.03] p-3">
                     <p className="text-[#8f9b95]">QR Dinamis 45s</p>
-                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#4ade80]">
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#22c55e]">
                       {report.summary.metode_qr_geofence}
                     </p>
                   </div>
@@ -220,7 +220,7 @@ export function ZiEvidencePanel() {
                   </div>
                   <div className="rounded-[12px] bg-white/[0.03] p-3">
                     <p className="text-[#8f9b95]">Anomali GPS</p>
-                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#e879f9]">
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#f59e0b]">
                       {report.summary.anomali_gps_terdeteksi}
                     </p>
                   </div>
@@ -229,7 +229,7 @@ export function ZiEvidencePanel() {
             </div>
 
             {/* Grafik Batang Vertikal — Tren Harian */}
-            <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+            <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-white">Tren Antrean Harian</p>
                 <span className="text-[11px] text-[#8f9b95]">{report.daily.length} hari tercatat</span>
@@ -248,7 +248,7 @@ export function ZiEvidencePanel() {
                           <div
                             title={`${row.tanggal}: ${row.total_pendaftar} pendaftar, ${row.hadir_terverifikasi} hadir`}
                             style={{ height: `${hPct}%` }}
-                            className="w-2 rounded-full bg-gradient-to-t from-[#6366f1] to-[#a78bfa]"
+                            className="w-2 rounded-full bg-gradient-to-t from-[#f59e0b] to-[#fbbf24]"
                           />
                         </div>
                         <span className="font-mono text-[9px] text-[#6d7a73]">
@@ -264,12 +264,12 @@ export function ZiEvidencePanel() {
 
           {/* Kolom Kanan (4 col) — Kartu Ringkasan ZI + 3 Tombol Bulat + Ulasan Terbaru */}
           <div className="space-y-5 lg:col-span-4">
-            <div className="rounded-[18px] border border-white/15 bg-gradient-to-br from-[#4f46e5] via-[#7c3aed] to-[#ec4899] p-6 text-white shadow-lg">
+            <div className="rounded-[18px] border border-white/15 bg-gradient-to-br from-[#1e2228] via-[#141619] to-[#0b0b0e] p-6 text-white shadow-lg">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#e879f9]">
+                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#f59e0b]">
                   Zona Integritas
                 </span>
-                <Award className="h-5 w-5 text-[#e879f9]" />
+                <Award className="h-5 w-5 text-[#f59e0b]" />
               </div>
               <p className="font-brand tabular-nums mt-5 text-3xl font-bold">
                 {report.summary.kunjungan_unik}
@@ -286,22 +286,22 @@ export function ZiEvidencePanel() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#16161c] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#141619] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
               >
-                <Printer className="h-4 w-4 text-[#e879f9]" />
+                <Printer className="h-4 w-4 text-[#f59e0b]" />
                 Cetak
               </button>
               <a
                 href={csvUrl}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#16161c] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#141619] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
               >
-                <Download className="h-4 w-4 text-[#4ade80]" />
+                <Download className="h-4 w-4 text-[#22c55e]" />
                 CSV
               </a>
               <button
                 type="button"
                 onClick={() => void loadReport(startDate, endDate)}
-                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#16161c] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[20px] border border-white/[0.08] bg-[#141619] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-white/20 hover:bg-[#1e1e26]"
               >
                 <RefreshCw className="h-4 w-4 text-[#8f9b95]" />
                 Segarkan
@@ -309,7 +309,7 @@ export function ZiEvidencePanel() {
             </div>
 
             {/* Daftar Ulasan Terbaru ala Transactions */}
-            <div className="rounded-[20px] border border-white/[0.08] bg-[#16161c] p-5">
+            <div className="rounded-[20px] border border-white/[0.08] bg-[#141619] p-5">
               <p className="text-sm font-semibold text-white">Ulasan Pihak Terbaru</p>
               {report.survey_feedback.length === 0 ? (
                 <p className="mt-4 text-xs text-[#6d7a73]">
@@ -325,8 +325,8 @@ export function ZiEvidencePanel() {
                         </p>
                         <p className="mt-0.5 text-[10.5px] text-[#6d7a73]">{fb.created_at}</p>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#e879f9]">
-                        <Star className="h-3 w-3 fill-[#e879f9]" />
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#f59e0b]">
+                        <Star className="h-3 w-3 fill-[#f59e0b]" />
                         {fb.rating}
                       </span>
                     </li>

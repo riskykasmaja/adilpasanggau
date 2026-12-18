@@ -93,7 +93,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
     (hosting.has_curl || hosting.has_openssl);
 
   return (
-    <section className="rounded-[14px] border border-white/[0.08] bg-[#121216] p-5 text-[#f4f6f5]">
+    <section className="rounded-[14px] border border-white/[0.08] bg-[#141619] p-5 text-[#f4f6f5]">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -197,9 +197,9 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                 type="button"
                 disabled={!readyForUpdate || applying}
                 onClick={() => setConfirmApply(true)}
-                className="rounded-full bg-[#c026d3] font-medium text-white transition-colors hover:bg-[#a21caf] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+                className="rounded-full bg-[#f59e0b] text-[#0b0b0e] font-medium text-white transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
               >
-                <CloudDownload className="h-3.5 w-3.5 text-[#e879f9]" />
+                <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
                 Pasang Update Sekarang
               </button>
             )}
@@ -223,9 +223,9 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => void handleApply()}
-                  className="rounded-full bg-[#c026d3] font-medium text-white transition-colors hover:bg-[#a21caf] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                  className="rounded-full bg-[#f59e0b] text-[#0b0b0e] font-medium text-white transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
-                  <CloudDownload className="h-3.5 w-3.5 text-[#e879f9]" />
+                  <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
                   {applying ? 'Memasang Update...' : 'Ya, Pasang Sekarang'}
                 </button>
               </div>

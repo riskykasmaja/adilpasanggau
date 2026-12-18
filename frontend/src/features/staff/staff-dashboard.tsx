@@ -65,6 +65,7 @@ export function StaffDashboard() {
   const [tab, setTab] = useState<StaffTab>('queue');
   const [board, setBoard] = useState<StaffBoardResponse | null>(null);
   const [roomFilter, setRoomFilter] = useState<string>('ALL');
+  const [selectedMapEntryId, setSelectedMapEntryId] = useState<number | null>(null);
   const [actionBusyId, setActionBusyId] = useState<number | null>(null);
 
   const loadBoard = useCallback(async () => {
@@ -382,6 +383,8 @@ export function StaffDashboard() {
   const countOtw = entries.filter((e) => e.status === 'PRE_QUEUE').length;
   const countAnomaly = entries.filter((e) => e.gps_anomaly_flag).length;
   const topEntry = entries[0];
+  const activeMapEntry =
+    entries.find((e) => e.id === selectedMapEntryId) ?? topEntry;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
@@ -711,40 +714,51 @@ export function StaffDashboard() {
             </Suspense>
           </div>
 
-          {/* Overlay Kiri & Kanan (Template 1) */}
+          {/* Overlay Kiri & Kanan (Template 1 — Translucent & Clickable) */}
           <div className="pointer-events-auto absolute top-4 left-4 z-[400] hidden w-64 space-y-2.5 lg:block">
-            <div className="rounded-[14px] border border-white/10 bg-[#141619]/85 p-3.5 backdrop-blur-md">
+            <div className="rounded-[14px] border border-white/15 bg-[#141619]/60 p-3.5 backdrop-blur-md">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f59e0b]">Pantauan Lokasi (OTW)</p>
               <p className="font-brand mt-0.5 text-sm font-semibold text-white">{entries.length} Pihak Aktif</p>
             </div>
-            {entries.slice(0, 3).map((e) => {
+            {entries.slice(0, 4).map((e) => {
               const etaMin = e.last_distance_m !== null ? Math.max(1, Math.round(e.last_distance_m / 350)) : null;
+              const isSelected = activeMapEntry?.id === e.id;
               return (
-                <div key={e.id} className="rounded-[14px] border border-white/10 bg-[#141619]/85 p-3.5 backdrop-blur-md">
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => setSelectedMapEntryId(e.id)}
+                  className={`block w-full rounded-[14px] border p-3.5 text-left backdrop-blur-md transition-colors ${
+                    isSelected
+                      ? 'border-[#f59e0b]/70 bg-[#141619]/75'
+                      : 'border-white/15 bg-[#141619]/60 hover:border-white/30 hover:bg-[#141619]/70'
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-white">{e.nomor_perkara}</span>
                     <span className="text-[10px] font-medium text-[#22c55e]">{e.status === 'ARRIVED_VERIFIED' ? 'Tiba' : etaMin !== null ? `~${etaMin} mnt` : 'OTW'}</span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#9aa6a0]">{e.pihak_nama_masked} &middot; {e.ruangan_nama}</p>
-                  <p className="mt-1 font-mono text-[10.5px] text-[#6d7a73]">Jarak: {formatDistanceId(e.last_distance_m)}</p>
-                </div>
+                  <p className="mt-1 text-[11px] text-[#d4d4d8]">{e.pihak_nama_masked} &middot; {e.ruangan_nama}</p>
+                  <p className="mt-1 font-mono text-[10.5px] text-[#a1a1aa]">Jarak: {formatDistanceId(e.last_distance_m)}</p>
+                </button>
               );
             })}
           </div>
 
-          {topEntry !== undefined && (
-            <div className="pointer-events-auto absolute top-4 right-4 z-[400] hidden w-64 rounded-[14px] border border-white/10 bg-[#141619]/85 p-4 backdrop-blur-md lg:block">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8f9b95]">Laporan Posisi Terbaru</p>
-              <p className="font-mono mt-1 text-xs font-semibold text-white">{topEntry.nomor_perkara}</p>
-              <div className="mt-3 border-t border-white/10 pt-3">
-                <p className="text-[10px] uppercase tracking-wider text-[#6d7a73]">Skor Cocok SIPP</p>
+          {activeMapEntry !== undefined && (
+            <div className="pointer-events-auto absolute top-4 right-4 z-[400] hidden w-64 rounded-[14px] border border-white/15 bg-[#141619]/60 p-4 backdrop-blur-md lg:block">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a1a1aa]">Laporan Posisi Terpilih</p>
+              <p className="font-mono mt-1 text-xs font-semibold text-white">{activeMapEntry.nomor_perkara}</p>
+              <p className="mt-0.5 text-[11px] text-[#d4d4d8]">{activeMapEntry.pihak_nama_masked}</p>
+              <div className="mt-3 border-t border-white/15 pt-3">
+                <p className="text-[10px] uppercase tracking-wider text-[#a1a1aa]">Skor Cocok SIPP</p>
                 <p className="font-brand tabular-nums mt-0.5 text-2xl font-bold text-[#f59e0b]">
-                  {(topEntry.match_score <= 1 ? topEntry.match_score * 100 : topEntry.match_score).toFixed(0)}%
+                  {(activeMapEntry.match_score <= 1 ? activeMapEntry.match_score * 100 : activeMapEntry.match_score).toFixed(0)}%
                 </p>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[#9aa6a0]">
+              <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-2.5 text-[11px] text-[#d4d4d8]">
                 <span>Jarak Terakhir</span>
-                <strong className="font-mono text-white">{formatDistanceId(topEntry.last_distance_m)}</strong>
+                <strong className="font-mono text-white">{formatDistanceId(activeMapEntry.last_distance_m)}</strong>
               </div>
             </div>
           )}
