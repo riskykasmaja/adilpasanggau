@@ -31,12 +31,17 @@ export function OtwMap({
       center: [courtLat, courtLng],
       zoom: 14,
       scrollWheelZoom: true,
+      zoomControl: false,
     });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19,
-    }).addTo(map);
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: '&copy; Esri World Imagery',
+        maxZoom: 19,
+      },
+    ).addTo(map);
 
     mapRef.current = map;
     layerGroupRef.current = L.layerGroup().addTo(map);
