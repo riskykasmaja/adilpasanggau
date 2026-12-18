@@ -285,7 +285,7 @@ export function StaffDashboard() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[2px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[2px] p-1.5 text-[#8f9b95] hover:bg-[var(--pa-highlight)]"
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -638,7 +638,7 @@ export function StaffDashboard() {
                             </p>
                           )}
                           {item.gps_anomaly_flag && (
-                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pa-danger)]">
+                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#fca5a5]">
                               <AlertTriangle className="h-3 w-3" />
                               {item.gps_anomaly_reason ?? 'Anomali GPS'}
                             </p>
@@ -673,7 +673,7 @@ export function StaffDashboard() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
-                                className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#146c43] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#198754]"
                               >
                                 <UserCheck className="h-3 w-3" />
                                 Aktifkan Hadir

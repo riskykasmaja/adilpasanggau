@@ -39,7 +39,7 @@ export function ConnectionHealthCard() {
 
   return (
     <section className="rounded-[14px] border border-white/[0.08] bg-[#121a16] p-5 text-[#f4f6f5]">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--pa-border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[#0e1a15]" />
@@ -76,7 +76,7 @@ export function ConnectionHealthCard() {
           {rows.map(({ label, item }) => (
             <div
               key={label}
-              className="flex items-start gap-3 border border-[var(--pa-border)] bg-[#fafafa] p-3.5 text-xs"
+              className="flex items-start gap-3 rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3.5 text-xs"
             >
               {item.ok ? (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />

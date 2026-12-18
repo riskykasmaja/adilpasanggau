@@ -94,10 +94,10 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
 
   return (
     <section className="rounded-[14px] border border-white/[0.08] bg-[#121a16] p-5 text-[#f4f6f5]">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--pa-border)] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-[var(--pa-emerald)]" />
+            <GitBranch className="h-4 w-4 text-[#34d399]" />
             <h2 className="font-brand text-base font-semibold text-[#0e1a15]">
               Pembaruan Sistem dari GitHub (Admin Only)
             </h2>
@@ -132,7 +132,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
 
       {diag !== null && (
         <div className="mt-4 grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
-          <div className="space-y-1.5 border border-[var(--pa-border)] bg-[#fafafa] p-3.5">
+          <div className="space-y-1.5 rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3.5">
             <p className="font-semibold text-[#0e1a15]">Versi Terpasang</p>
             <p className="font-mono text-xs text-[#0e1a15]">
               v{diag.app_version}
@@ -151,7 +151,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
             )}
           </div>
 
-          <div className="space-y-1.5 border border-[var(--pa-border)] bg-[#fafafa] p-3.5">
+          <div className="space-y-1.5 rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3.5">
             <p className="inline-flex items-center gap-1.5 font-semibold text-[#0e1a15]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#166534]" />
               Kesiapan Hosting cPanel
@@ -206,7 +206,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
           </div>
 
           {confirmApply && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pa-border)] pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
               <p className="text-[11.5px] font-medium text-[#866224]">
                 Konfirmasi: pasang commit <code>{remote.short_sha}</code> ke server hosting ini?
               </p>
