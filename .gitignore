@@ -17,6 +17,9 @@ storage/version.json
 # Dependensi & artefak build sementara
 vendor/
 frontend/node_modules/
+docs/promosi/remotion-studio/node_modules/
+docs/promosi/*.mp4
+docs/promosi/clips/
 frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
