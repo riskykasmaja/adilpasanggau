@@ -317,17 +317,23 @@ export function StaffDashboard() {
                     Verifikasi Keamanan
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex min-w-[92px] items-center justify-center rounded-[2px] border border-[#dce3df] bg-[#f4f6f5] px-3 py-2 font-mono text-sm font-semibold text-[#0e1a15] select-none">
-                      {captchaQuestion}
-                    </span>
+                    <img
+                      src={captchaQuestion}
+                      alt="Kode verifikasi keamanan"
+                      className="h-[42px] w-[150px] shrink-0 rounded-[2px] border border-[#dce3df] bg-[#f4f6f5] object-contain select-none"
+                    />
                     <input
                       id="staff-captcha"
                       type="text"
-                      inputMode="numeric"
-                      placeholder="Hasil"
+                      maxLength={5}
+                      placeholder="5 karakter"
                       value={captchaAnswer}
-                      onChange={(e) => setCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                      className="pa-sheet-input flex-1 font-mono"
+                      onChange={(e) =>
+                        setCaptchaAnswer(
+                          e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 5),
+                        )
+                      }
+                      className="pa-sheet-input flex-1 font-mono uppercase tracking-[0.15em]"
                       required
                     />
                     <button

@@ -64,12 +64,42 @@ try {
 
     if ($method === 'GET' && $action === 'captcha') {
         $guard->startStaffSession();
-        $a = random_int(2, 9);
-        $b = random_int(1, 9);
-        $_SESSION['staff_captcha_answer'] = $a + $b;
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
+        for ($i = 0; $i < 5; $i++) {
+            $code .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+        $_SESSION['staff_captcha_answer'] = strtolower($code);
+
+        $letters = '';
+        for ($i = 0; $i < 5; $i++) {
+            $x = 18 + $i * 26;
+            $y = random_int(26, 33);
+            $rot = random_int(-14, 14);
+            $letters .= sprintf(
+                '<text x="%d" y="%d" transform="rotate(%d %d %d)" font-family="monospace" font-size="22" font-weight="700" fill="#0b4f35">%s</text>',
+                $x,
+                $y,
+                $rot,
+                $x,
+                $y,
+                $code[$i]
+            );
+        }
+        $lines = '';
+        for ($i = 0; $i < 4; $i++) {
+            $lines .= sprintf(
+                '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#9aa39e" stroke-width="1" opacity="0.55"/>',
+                random_int(0, 30),
+                random_int(4, 38),
+                random_int(120, 150),
+                random_int(4, 38)
+            );
+        }
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="42" viewBox="0 0 150 42"><rect width="150" height="42" fill="#f4f6f5"/>' . $lines . $letters . '</svg>';
         HttpResponse::json([
             'ok' => true,
-            'question' => sprintf('%d + %d = ?', $a, $b),
+            'question' => 'data:image/svg+xml;base64,' . base64_encode($svg),
         ]);
     }
 
@@ -88,9 +118,9 @@ try {
             $guard->startStaffSession();
             $expected = $_SESSION['staff_captcha_answer'] ?? null;
             unset($_SESSION['staff_captcha_answer']);
-            $given = trim((string) ($body['captcha_answer'] ?? ''));
-            if (!is_int($expected) || $given === '' || (int) $given !== $expected) {
-                HttpResponse::error('Jawaban verifikasi keamanan (Captcha) tidak sesuai.', 403, 'CAPTCHA_FAILED');
+            $given = strtolower(trim((string) ($body['captcha_answer'] ?? '')));
+            if (!is_string($expected) || $expected === '' || !hash_equals($expected, $given)) {
+                HttpResponse::error('Kode verifikasi keamanan (Captcha) tidak sesuai.', 403, 'CAPTCHA_FAILED');
             }
         }
         $res = $staffAuth->login(
