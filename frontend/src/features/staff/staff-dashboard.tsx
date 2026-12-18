@@ -392,42 +392,34 @@ export function StaffDashboard() {
 
       {tab === 'queue' && (
         <div className="space-y-4">
-          <div className="pa-card grid grid-cols-2 divide-y divide-[#cfe0d7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-            <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
-                Total Terdaftar
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#dce3df] pb-3 text-xs text-[#454a48]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <span>
+                <strong className="font-brand tabular-nums text-base font-semibold text-[#0e1a15]">
+                  {entries.length}
+                </strong>{' '}
+                terdaftar
               </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0e1a15]">
-                {entries.length}
+              <span>
+                <strong className="font-brand tabular-nums text-base font-semibold text-[#0b4f35]">
+                  {countArrived}
+                </strong>{' '}
+                sah tiba
               </span>
-            </div>
-            <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
-                Sah Tiba
+              <span>
+                <strong className="font-brand tabular-nums text-base font-semibold text-[#0e1a15]">
+                  {countOtw}
+                </strong>{' '}
+                dalam perjalanan
               </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0b4f35]">
-                {countArrived}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
-                Perjalanan
-              </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0e1a15]">
-                {countOtw}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
-                Anomali GPS
-              </span>
-              <span
-                className={`font-brand tabular-nums text-2xl font-semibold ${
-                  countAnomaly > 0 ? 'text-[#b42318]' : 'text-[#676b69]'
-                }`}
-              >
-                {countAnomaly}
-              </span>
+              {countAnomaly > 0 && (
+                <span className="text-[#b42318]">
+                  <strong className="font-brand tabular-nums text-base font-semibold">
+                    {countAnomaly}
+                  </strong>{' '}
+                  anomali GPS
+                </span>
+              )}
             </div>
           </div>
 
