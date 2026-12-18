@@ -16,6 +16,7 @@ import type {
 } from '../types/queue';
 
 const TOKEN_STORAGE_KEY = 'pasgu_queue_daily_token';
+const etagCache = new Map<string, string>();
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -65,6 +66,13 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   if (queueToken !== '' && !headers.has('X-Queue-Token')) {
     headers.set('X-Queue-Token', queueToken);
   }
+  const method = (init.method ?? 'GET').toUpperCase();
+  if (method === 'GET' && !headers.has('If-None-Match')) {
+    const cachedTag = etagCache.get(url);
+    if (cachedTag !== undefined) {
+      headers.set('If-None-Match', cachedTag);
+    }
+  }
 
   const res = await fetch(url, {
     ...init,
@@ -74,6 +82,13 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
 
   if (res.status === 304) {
     throw new ApiError('NOT_MODIFIED', 304, 'NOT_MODIFIED');
+  }
+
+  if (method === 'GET' && res.ok) {
+    const nextTag = res.headers.get('ETag');
+    if (nextTag !== null && nextTag !== '') {
+      etagCache.set(url, nextTag);
+    }
   }
 
   const rawText = await res.text();

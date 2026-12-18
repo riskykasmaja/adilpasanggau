@@ -12,13 +12,33 @@ import {
   SkipForward,
   UserCheck,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { staffApi } from '../../lib/api';
 import { formatDistanceId } from '../../lib/gps';
 import type { StaffBoardResponse, StaffEntry, StaffUser } from '../../types/queue';
-import { OtwMap } from './otw-map';
-import { SettingsAndAuditPanel } from './settings-and-audit-panel';
-import { ZiEvidencePanel } from './zi-evidence-panel';
+
+const OtwMap = lazy(() => import('./otw-map').then((m) => ({ default: m.OtwMap })));
+const SettingsAndAuditPanel = lazy(() =>
+  import('./settings-and-audit-panel').then((m) => ({ default: m.SettingsAndAuditPanel })),
+);
+const ZiEvidencePanel = lazy(() =>
+  import('./zi-evidence-panel').then((m) => ({ default: m.ZiEvidencePanel })),
+);
+
+const STATUS_LABELS: Record<string, string> = {
+  PRE_QUEUE: 'Dalam Perjalanan',
+  ARRIVED_VERIFIED: 'Sah Tiba',
+  IN_SESSION: 'Sedang Sidang',
+  SKIPPED: 'Ditunda',
+  COMPLETED: 'Selesai',
+  CANCELLED: 'Dibatalkan',
+};
+
+const METHOD_LABELS: Record<string, string> = {
+  auto_geofence: 'Auto Geofence',
+  qr_geofence: 'QR Ruang Tunggu',
+  manual_staff: 'ACC Petugas',
+};
 
 type StaffTab = 'queue' | 'map' | 'zi' | 'settings';
 
@@ -87,10 +107,19 @@ export function StaffDashboard() {
       return;
     }
     const timer = window.setInterval(() => {
-      void loadBoard();
+      if (document.visibilityState === 'visible') {
+        void loadBoard();
+      }
     }, 5000);
+    const onVisChange = () => {
+      if (document.visibilityState === 'visible') {
+        void loadBoard();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
     return () => {
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [user, tab, loadBoard]);
 
@@ -114,9 +143,14 @@ export function StaffDashboard() {
   };
 
   const handleLogout = async () => {
-    await staffApi.logout(csrfToken);
-    setUser(null);
-    setBoard(null);
+    try {
+      await staffApi.logout(csrfToken);
+    } catch {
+      // Tetap bersihkan sesi lokal bila server sudah kedaluwarsa.
+    } finally {
+      setUser(null);
+      setBoard(null);
+    }
   };
 
   const handleTransition = async (entryId: number, transition: string) => {
@@ -286,7 +320,11 @@ export function StaffDashboard() {
         </div>
       </div>
 
-      <nav className="no-print mb-5 flex flex-wrap gap-6 border-b border-white/10">
+      <nav
+        role="tablist"
+        aria-label="Menu panel petugas"
+        className="no-print mb-5 flex flex-wrap gap-6 border-b border-white/10"
+      >
         {[
           { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
           { id: 'map' as const, label: 'Peta OTW', icon: MapIcon },
@@ -303,8 +341,10 @@ export function StaffDashboard() {
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`inline-flex items-center gap-1.5 border-b-2 pb-2.5 text-xs transition-colors ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 border-b-2 pb-2.5 text-xs transition-colors ${
                 active
                   ? 'border-[#c9a252] font-semibold text-[#faf9f6]'
                   : 'border-transparent font-medium text-[#9aa39e] hover:text-[#faf9f6]'
@@ -318,7 +358,10 @@ export function StaffDashboard() {
       </nav>
 
       {errorMsg !== null && (
-        <div className="no-print mb-4 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]">
+        <div
+          role="alert"
+          className="no-print mb-4 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
+        >
           {errorMsg}
         </div>
       )}
@@ -441,11 +484,13 @@ export function StaffDashboard() {
                                     : 'border border-[#d8ddd9] bg-[#f1f3f2] text-[#676b69]'
                             }`}
                           >
-                            {item.status}
+                            {STATUS_LABELS[item.status] ?? item.status}
                           </span>
                           <p className="mt-1 tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
                             Jarak: <strong>{formatDistanceId(item.last_distance_m)}</strong>
-                            {item.verification_method ? ` • ${item.verification_method}` : ''}
+                            {item.verification_method
+                              ? ` • ${METHOD_LABELS[item.verification_method] ?? item.verification_method}`
+                              : ''}
                           </p>
                           {item.status === 'PRE_QUEUE' && item.manual_acc_requested_at !== null && (
                             <p className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-[#c9a252]/70 bg-[#faf7ef] px-2 py-0.5 text-[11px] font-semibold text-[#866224]">
@@ -512,24 +557,48 @@ export function StaffDashboard() {
           <h2 className="mb-3 text-base font-bold text-[var(--pa-emerald-deep)]">
             Peta Sebaran Posisi Pihak Aktif Hari Ini
           </h2>
-          <OtwMap
-            courtLat={board.settings.court_lat}
-            courtLng={board.settings.court_lng}
-            radiusMeters={board.settings.court_radius_meters}
-            points={board.map_points}
-          />
+          <Suspense
+            fallback={
+              <div className="py-12 text-center text-xs text-[#676b69]">Memuat peta lokasi...</div>
+            }
+          >
+            <OtwMap
+              courtLat={board.settings.court_lat}
+              courtLng={board.settings.court_lng}
+              radiusMeters={board.settings.court_radius_meters}
+              points={board.map_points}
+            />
+          </Suspense>
         </div>
       )}
 
-      {tab === 'zi' && <ZiEvidencePanel />}
+      {tab === 'zi' && (
+        <Suspense
+          fallback={
+            <div className="pa-card p-8 text-center text-xs text-[#676b69]">
+              Memuat panel eviden Zona Integritas...
+            </div>
+          }
+        >
+          <ZiEvidencePanel />
+        </Suspense>
+      )}
 
       {tab === 'settings' && board !== null && (
-        <SettingsAndAuditPanel
-          initialSettings={board.settings}
-          isAdmin={user.role === 'admin'}
-          csrfToken={csrfToken}
-          onSettingsSaved={(updated) => setBoard({ ...board, settings: updated })}
-        />
+        <Suspense
+          fallback={
+            <div className="pa-card p-8 text-center text-xs text-[#676b69]">
+              Memuat pengaturan dan log audit...
+            </div>
+          }
+        >
+          <SettingsAndAuditPanel
+            initialSettings={board.settings}
+            isAdmin={user.role === 'admin'}
+            csrfToken={csrfToken}
+            onSettingsSaved={(updated) => setBoard({ ...board, settings: updated })}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import type { MapPoint } from '../../types/queue';

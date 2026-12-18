@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { useState } from 'react';
 import {
   IconCheck,
   IconExit,
@@ -62,6 +63,7 @@ export function BoardingPassTicket({
   onLeaveSession,
 }: BoardingPassTicketProps) {
   const isArrived = entry.status === 'ARRIVED_VERIFIED' || entry.status === 'IN_SESSION';
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const progressPct = computeArrivalProgress(entry);
   const queueText =
     entry.queue_number !== null ? String(entry.queue_number).padStart(2, '0') : '—';
@@ -197,14 +199,14 @@ export function BoardingPassTicket({
               whileTap={{ scale: 0.985 }}
               disabled={busy}
               onClick={onOpenQr}
-              className="pa-btn-secondary flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
+              className="pa-btn-secondary flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
             >
               <IconQrFrame className="h-4 w-4 shrink-0 text-[#4c524f]" />
               Pindai QR
             </motion.button>
 
             {accRequested ? (
-              <div className="flex min-h-[40px] items-center justify-center gap-1.5 border border-[#c9a252] bg-[#faf7ef] px-2.5 py-1.5 text-center text-[11.5px] font-medium text-[#866224]">
+              <div className="flex min-h-[44px] items-center justify-center gap-1.5 border border-[#c9a252] bg-[#faf7ef] px-2.5 py-1.5 text-center text-[11.5px] font-medium text-[#866224]">
                 <IconCheck className="h-3.5 w-3.5 shrink-0" />
                 Menunggu Petugas
               </div>
@@ -214,7 +216,7 @@ export function BoardingPassTicket({
                 whileTap={{ scale: 0.985 }}
                 disabled={busy}
                 onClick={onRequestAcc}
-                className="pa-btn-secondary flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
+                className="pa-btn-secondary flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap px-3 py-1.5 text-[12px]"
               >
                 <IconStaffVerify className="h-4 w-4 shrink-0 text-[#4c524f]" />
                 ACC Petugas
@@ -223,24 +225,28 @@ export function BoardingPassTicket({
           </div>
 
           <div className="flex items-center justify-between pt-0.5">
-            <span className="text-[12px] text-[#676b69]">Deteksi kehadiran otomatis</span>
+            <span className="text-[12px] text-[#595e5c]">Deteksi kehadiran otomatis</span>
             <button
               type="button"
               role="switch"
               aria-checked={autoTrack}
               aria-label="Aktifkan deteksi kehadiran otomatis"
               onClick={() => onToggleAutoTrack(!autoTrack)}
-              className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-[2px] border transition-colors duration-200 ${
-                autoTrack
-                  ? 'border-[#0e1a15] bg-[#0e1a15]'
-                  : 'border-[#c7ccca] bg-[#eef0ef]'
-              }`}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-end"
             >
               <span
-                className={`inline-block h-3.5 w-3.5 transform bg-white transition-transform duration-200 ${
-                  autoTrack ? 'translate-x-[21px]' : 'translate-x-[2px]'
+                className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-[2px] border transition-colors duration-200 ${
+                  autoTrack
+                    ? 'border-[#0e1a15] bg-[#0e1a15]'
+                    : 'border-[#c7ccca] bg-[#eef0ef]'
                 }`}
-              />
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform bg-white transition-transform duration-200 ${
+                    autoTrack ? 'translate-x-[21px]' : 'translate-x-[2px]'
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>
@@ -250,20 +256,43 @@ export function BoardingPassTicket({
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex min-h-[32px] items-center gap-1.5 font-medium text-[#0e1a15] transition-opacity hover:opacity-70"
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#0e1a15] transition-opacity hover:opacity-70"
         >
           <IconRefresh className="h-3.5 w-3.5" />
           Segarkan
         </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onLeaveSession}
-          className="inline-flex min-h-[32px] items-center gap-1.5 text-[#676b69] transition-colors hover:text-[var(--pa-danger)]"
-        >
-          <IconExit className="h-3.5 w-3.5" />
-          Keluar Sesi
-        </button>
+        {confirmLeave ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmLeave(false)}
+              className="inline-flex min-h-[44px] items-center px-2 text-[#595e5c] hover:text-[#0e1a15]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setConfirmLeave(false);
+                onLeaveSession();
+              }}
+              className="inline-flex min-h-[44px] items-center font-semibold text-[var(--pa-danger)] underline underline-offset-4"
+            >
+              Yakin Keluar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setConfirmLeave(true)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[#595e5c] transition-colors hover:text-[var(--pa-danger)]"
+          >
+            <IconExit className="h-3.5 w-3.5" />
+            Keluar Sesi
+          </button>
+        )}
       </div>
     </motion.article>
   );

@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { useRef } from 'react';
 import { IconAlert, IconCheck, IconClose, IconLocate } from '../../components/adil-icons';
+import { useDialogA11y } from '../../lib/use-dialog-a11y';
 import type { QueueMetaResponse } from '../../types/queue';
 
 interface RegistrationSheetProps {
@@ -32,6 +34,9 @@ export function RegistrationSheet({
   onClose,
 }: RegistrationSheetProps) {
   const isClosed = meta !== null && !meta.operating.is_open;
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogA11y(open, onClose, dialogRef);
 
   return (
     <AnimatePresence>
@@ -54,6 +59,7 @@ export function RegistrationSheet({
           />
 
           <motion.div
+            ref={dialogRef}
             initial={{ opacity: 0, y: 36 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 32 }}
@@ -65,14 +71,14 @@ export function RegistrationSheet({
                 <h2 className="font-brand text-[20px] font-medium leading-tight tracking-[-0.015em] text-[#0e1a15]">
                   Ambil Nomor Antrean
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#676b69]">
+                <p className="mt-0.5 text-[12px] text-[#595e5c]">
                   Verifikasi identitas terjadwal sidang hari ini.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 text-[#676b69] transition-colors hover:text-[#0e1a15]"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] text-[#595e5c] transition-colors hover:bg-[#f2f3f2] hover:text-[#0e1a15]"
                 aria-label="Tutup"
               >
                 <IconClose className="h-5 w-5" />
@@ -147,19 +153,19 @@ export function RegistrationSheet({
                 />
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[#535856]">
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-3 pt-1 text-[12.5px] leading-snug text-[#454a48]">
                 <input
                   type="checkbox"
                   checked={gpsConsent}
                   onChange={(e) => onGpsConsentChange(e.target.checked)}
-                  className="sr-only"
+                  className="peer sr-only"
                 />
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border transition-colors ${
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#c9a252] ${
                     gpsConsent
                       ? 'border-[#0e1a15] bg-[#0e1a15] text-white'
-                      : 'border-[#bcc1bf] bg-white'
+                      : 'border-[#949a97] bg-white'
                   }`}
                 >
                   {gpsConsent && <IconCheck className="h-3 w-3" />}
@@ -179,7 +185,7 @@ export function RegistrationSheet({
                 {busy ? 'Memverifikasi...' : 'Ambil Nomor Antrean'}
               </motion.button>
 
-              <p className="text-[11px] text-[#757a78]">
+              <p className="text-[11px] text-[#595e5c]">
                 {gpsConsent
                   ? 'Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.'
                   : 'Centang izin lokasi di atas untuk mengaktifkan tombol ambil antrean.'}

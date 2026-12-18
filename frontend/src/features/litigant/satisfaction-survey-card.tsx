@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IconCheck, IconClose, IconStar } from '../../components/adil-icons';
 import { queueApi } from '../../lib/api';
+import { useDialogA11y } from '../../lib/use-dialog-a11y';
 
 interface SatisfactionSurveyModalProps {
   open: boolean;
@@ -27,6 +28,9 @@ export function SatisfactionSurveyModal({
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogA11y(open, onClose, dialogRef);
 
   if (!open) {
     return null;
@@ -56,16 +60,23 @@ export function SatisfactionSurveyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#070d0a]/65 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Survei Kepuasan Layanan Sidang"
     >
+      <button
+        type="button"
+        aria-label="Tutup survei kepuasan"
+        onClick={onClose}
+        className="fixed inset-0 bg-[#070d0a]/65"
+      />
       <motion.div
+        ref={dialogRef}
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="max-h-[92dvh] w-full max-w-[420px] overflow-y-auto border-t-2 border-[#c9a252] bg-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
+        className="relative z-10 max-h-[92dvh] w-full max-w-[420px] overflow-y-auto border-t-2 border-[#c9a252] bg-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#eceeed] px-5 pb-3.5 pt-4">
           <div>
@@ -76,12 +87,12 @@ export function SatisfactionSurveyModal({
             <h2 className="font-brand mt-1 text-[22px] font-medium leading-tight tracking-[-0.015em] text-[#0e1a15]">
               Beri penilaian layanan
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#676b69]">Masukan Anda bersifat anonim.</p>
+            <p className="mt-0.5 text-[12.5px] text-[#595e5c]">Masukan Anda bersifat anonim.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#676b69] transition-colors hover:text-[#0e1a15]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] text-[#595e5c] transition-colors hover:bg-[#f2f3f2] hover:text-[#0e1a15]"
             aria-label="Tutup survei kepuasan"
           >
             <IconClose className="h-5 w-5" />
@@ -90,14 +101,14 @@ export function SatisfactionSurveyModal({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5 px-6 pb-6 pt-5">
           {errorMsg !== null && (
-            <div className="border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]">
+            <div role="alert" className="border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]">
               {errorMsg}
             </div>
           )}
 
           <div className="border-b border-[#eceeed] pb-5 text-center">
             <div
-              className="flex items-center justify-center gap-2"
+              className="flex items-center justify-center gap-1.5"
               role="radiogroup"
               aria-label="Penilaian bintang 1 sampai 5"
             >
@@ -109,11 +120,21 @@ export function SatisfactionSurveyModal({
                   whileHover={{ scale: 1.1 }}
                   role="radio"
                   aria-checked={selected === star}
+                  tabIndex={selected === star || (selected === 0 && star === 1) ? 0 : -1}
                   aria-label={`${star} bintang - ${STAR_LABELS[star]}`}
                   onMouseEnter={() => setHovered(star)}
                   onMouseLeave={() => setHovered(0)}
                   onClick={() => setSelected(star)}
-                  className="p-1.5"
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setSelected(Math.min(5, (selected || star) + 1));
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setSelected(Math.max(1, (selected || star) - 1));
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
                 >
                   <IconStar
                     filled={star <= displayStar}

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
 :root {
   --pa-emerald-obsidian: #0b120f;
@@ -27,17 +26,28 @@
 }
 
 @layer base {
-  *,
-  *::before,
-  *::after {
+  .pa-gadget-welcome,
+  .pa-gadget-active,
+  .pa-active-ticket,
+  .pa-active-board,
+  .no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
 
-  *::-webkit-scrollbar {
+  .pa-gadget-welcome::-webkit-scrollbar,
+  .pa-gadget-active::-webkit-scrollbar,
+  .pa-active-ticket::-webkit-scrollbar,
+  .pa-active-board::-webkit-scrollbar,
+  .no-scrollbar::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #c9a252;
+    outline-offset: 2px;
   }
 
   html,
@@ -86,13 +96,18 @@
 }
 
 .pa-sheet-input::placeholder {
-  color: #9ca19f;
+  color: #676b69;
 }
 
 .pa-sheet-input:focus {
   outline: none;
   border-color: #0e1a15;
   box-shadow: inset 0 0 0 1px #0e1a15;
+}
+
+.pa-sheet-input:focus-visible {
+  outline: 2px solid #c9a252;
+  outline-offset: 2px;
 }
 
 .pa-btn-primary {
@@ -104,11 +119,16 @@
   letter-spacing: 0.01em;
   transition:
     background-color 140ms ease,
+    transform 100ms ease,
     opacity 140ms ease;
 }
 
 .pa-btn-primary:hover:not(:disabled) {
   background-color: #192d25;
+}
+
+.pa-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .pa-btn-primary:disabled {
@@ -124,12 +144,17 @@
   font-weight: 500;
   transition:
     border-color 140ms ease,
-    background-color 140ms ease;
+    background-color 140ms ease,
+    transform 100ms ease;
 }
 
 .pa-btn-secondary:hover:not(:disabled) {
   border-color: #0e1a15;
   background-color: #f4f5f4;
+}
+
+.pa-btn-secondary:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .pa-input {
@@ -144,7 +169,7 @@
 }
 
 .pa-input::placeholder {
-  color: #a39f95;
+  color: #676b69;
 }
 
 .pa-input:focus {
@@ -152,34 +177,20 @@
   border-color: #12231d;
 }
 
-@keyframes paFadeLift {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.pa-input:focus-visible {
+  outline: 2px solid #c9a252;
+  outline-offset: 2px;
 }
 
-@keyframes paSheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.pa-animate-enter {
-  animation: paFadeLift 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.pa-animate-sheet {
-  animation: paSheetUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media print {

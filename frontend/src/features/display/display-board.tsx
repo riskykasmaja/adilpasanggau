@@ -104,6 +104,8 @@ export function DisplayBoard() {
             <img
               src="/brand/adil-mark-dark-bg.svg"
               alt="Logo ADIL"
+              width={40}
+              height={40}
               className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
             />
             <div>
@@ -130,7 +132,7 @@ export function DisplayBoard() {
       {/* Pusat Layar: 100% QR Check-In Murni tanpa Kode Teks */}
       <main className="pa-display-main mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col items-center justify-center overflow-hidden px-5 py-3 sm:px-8 sm:py-5">
         {errorMsg !== null && (
-          <div className="mb-3 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-xs text-[#fecaca] sm:text-sm">
+          <div role="alert" className="mb-3 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-xs text-[#fecaca] sm:text-sm">
             {errorMsg}
           </div>
         )}

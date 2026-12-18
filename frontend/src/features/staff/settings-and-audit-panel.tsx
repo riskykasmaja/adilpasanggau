@@ -23,19 +23,40 @@ export function SettingsAndAuditPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [logs, setLogs] = useState<AuditLogRow[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(true);
 
   const loadLogs = useCallback(async () => {
-    const res = await staffApi.getAuditLogs();
-    setLogs(res.logs);
+    try {
+      const res = await staffApi.getAuditLogs();
+      setLogs(res.logs);
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMsg(err.message);
+      }
+    } finally {
+      setLoadingLogs(false);
+    }
   }, []);
 
   useEffect(() => {
     let alive = true;
-    void staffApi.getAuditLogs().then((res) => {
-      if (alive) {
-        setLogs(res.logs);
-      }
-    });
+    void staffApi
+      .getAuditLogs()
+      .then((res) => {
+        if (alive) {
+          setLogs(res.logs);
+        }
+      })
+      .catch((err) => {
+        if (alive && err instanceof Error) {
+          setErrorMsg(err.message);
+        }
+      })
+      .finally(() => {
+        if (alive) {
+          setLoadingLogs(false);
+        }
+      });
     return () => {
       alive = false;
     };
@@ -260,22 +281,36 @@ export function SettingsAndAuditPanel({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--pa-border)]">
-            {logs.map((item) => (
-              <tr key={item.id}>
-                <td className="tabular-nums px-2.5 py-1.5 text-[var(--pa-ink-muted)]">
-                  {item.created_at}
-                </td>
-                <td className="px-2.5 py-1.5 font-medium">
-                  {item.actor_type}:{item.actor_id}
-                </td>
-                <td className="px-2.5 py-1.5 font-mono text-[11px] text-[var(--pa-emerald-deep)]">
-                  {item.action}
-                </td>
-                <td className="px-2.5 py-1.5 text-[var(--pa-ink-muted)]">
-                  {item.target_type}#{item.target_id}
+            {loadingLogs ? (
+              <tr>
+                <td colSpan={4} className="px-2.5 py-6 text-center text-[var(--pa-ink-muted)]">
+                  Memuat log audit aktivitas...
                 </td>
               </tr>
-            ))}
+            ) : logs.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-2.5 py-6 text-center text-[var(--pa-ink-muted)]">
+                  Belum ada catatan aktivitas audit hari ini.
+                </td>
+              </tr>
+            ) : (
+              logs.map((item) => (
+                <tr key={item.id}>
+                  <td className="tabular-nums px-2.5 py-1.5 text-[var(--pa-ink-muted)]">
+                    {item.created_at}
+                  </td>
+                  <td className="px-2.5 py-1.5 font-medium">
+                    {item.actor_type}:{item.actor_id}
+                  </td>
+                  <td className="px-2.5 py-1.5 font-mono text-[11px] text-[var(--pa-emerald-deep)]">
+                    {item.action}
+                  </td>
+                  <td className="px-2.5 py-1.5 text-[var(--pa-ink-muted)]">
+                    {item.target_type}#{item.target_id}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>

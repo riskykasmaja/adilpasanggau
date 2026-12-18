@@ -1,25 +1,34 @@
 import { motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { IconAlert, IconArrowRight, IconCheck, IconWhatsApp } from '../../components/adil-icons';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { IconAlert, IconArrowRight, IconCheck, IconClose, IconWhatsApp } from '../../components/adil-icons';
 
 const PA_SANGGAU_WA_URL = 'https://wa.me/628115660040';
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
 import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
 import { BoardingPassTicket } from './boarding-pass-ticket';
-import { QrScannerModal } from './qr-scanner-modal';
 import { RegistrationSheet } from './registration-sheet';
-import { SatisfactionSurveyModal, SurveyStatusChip } from './satisfaction-survey-card';
+import { SurveyStatusChip } from './satisfaction-survey-card';
+
+const QrScannerModal = lazy(() =>
+  import('./qr-scanner-modal').then((m) => ({ default: m.QrScannerModal })),
+);
+const SatisfactionSurveyModal = lazy(() =>
+  import('./satisfaction-survey-card').then((m) => ({ default: m.SatisfactionSurveyModal })),
+);
 
 interface LitigantPortalProps {
   onOpenLegal: () => void;
 }
 
 function AdilMark({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
+  const size = variant === 'dark' ? 44 : 36;
   return (
     <img
       src={variant === 'dark' ? '/brand/adil-mark-dark-bg.svg' : '/brand/adil-mark-light.svg'}
       alt="Logo ADIL"
+      width={size}
+      height={size}
       className={variant === 'dark' ? 'h-11 w-11 shrink-0' : 'h-9 w-9 shrink-0'}
     />
   );
@@ -168,10 +177,19 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       return;
     }
     const timer = window.setInterval(() => {
-      void refreshStatus();
+      if (document.visibilityState === 'visible') {
+        void refreshStatus();
+      }
     }, 5000);
+    const onVisChange = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshStatus();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
     return () => {
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [entryId, entryStatus, refreshStatus]);
 
@@ -368,6 +386,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             src="/hero-atrium.jpg"
             alt="Gedung Pengadilan Agama Sanggau"
+            width={1376}
+            height={768}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover object-[54%_38%]"
           />
           <div className="pa-welcome-overlay" />
@@ -422,7 +444,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 href={PA_SANGGAU_WA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#c9a252] transition-colors hover:text-[#faf9f6]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-[#c9a252] transition-colors hover:text-[#faf9f6]"
               >
                 <IconWhatsApp className="h-3.5 w-3.5" />
                 Bantuan WhatsApp
@@ -438,7 +460,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             <button
               type="button"
               onClick={onOpenLegal}
-              className="shrink-0 text-[10.5px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
+              className="inline-flex min-h-[44px] shrink-0 items-center text-[10.5px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
             >
               Hak Cipta &amp; Privasi
             </button>
@@ -495,20 +517,40 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           {errorMsg !== null && (
             <div
               role="alert"
-              className="pa-active-alert flex shrink-0 items-start gap-2 border-l-2 border-[#b42318] bg-[#fef3f2] px-3 py-2 text-[11.5px] text-[#b42318]"
+              className="pa-active-alert flex shrink-0 items-start justify-between gap-2 border-l-2 border-[#b42318] bg-[#fef3f2] px-3 py-2 text-[11.5px] text-[#b42318]"
             >
-              <IconAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <p className="leading-snug">{errorMsg}</p>
+              <div className="flex items-start gap-2">
+                <IconAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <p className="leading-snug">{errorMsg}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMsg(null)}
+                aria-label="Tutup pesan kesalahan"
+                className="shrink-0 p-0.5 text-[#b42318] hover:opacity-75"
+              >
+                <IconClose className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
 
           {infoMsg !== null && (
             <div
               aria-live="polite"
-              className="pa-active-alert flex shrink-0 items-start gap-2 border-l-2 border-[#166534] bg-[#edf7f0] px-3 py-2 text-[11.5px] text-[#166534]"
+              className="pa-active-alert flex shrink-0 items-start justify-between gap-2 border-l-2 border-[#166534] bg-[#edf7f0] px-3 py-2 text-[11.5px] text-[#166534]"
             >
-              <IconCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <p className="leading-snug">{infoMsg}</p>
+              <div className="flex items-start gap-2">
+                <IconCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <p className="leading-snug">{infoMsg}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInfoMsg(null)}
+                aria-label="Tutup pesan informasi"
+                className="shrink-0 p-0.5 text-[#166534] hover:opacity-75"
+              >
+                <IconClose className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
 
@@ -544,7 +586,11 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                   ...arrivedAll.map((item) => ({ ...item, tier: 'HADIR' as const })),
                   ...roomBoard.pre_queue.map((item) => ({ ...item, tier: 'OTW' as const })),
                 ];
-                return (
+                return combined.length === 0 ? (
+                  <p className="border-t border-[#eceeed] py-4 text-center text-[12px] text-[#595e5c]">
+                    Belum ada antrean aktif pada ruang ini.
+                  </p>
+                ) : (
                   <ul className="min-h-0 flex-1 divide-y divide-[#eceeed] overflow-y-auto overscroll-contain border-t border-[#eceeed] pr-0.5 text-[12.5px]">
                     {combined.map((row, idx) => {
                       const isSelf = row.id === entry.id;
@@ -558,21 +604,21 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                           <div className="flex items-baseline gap-3">
                             <span
                               className={`tabular-nums w-5 font-mono text-[12px] ${
-                                isSelf ? 'font-semibold text-[#12231d]' : 'text-[#676b69]'
+                                isSelf ? 'font-semibold text-[#12231d]' : 'text-[#595e5c]'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <div>
-                              <p className="font-medium leading-tight text-[#111312]">
+                              <p className="font-mono text-[12px] font-medium leading-tight tabular-nums text-[#111312]">
                                 {row.nomor_perkara}
                                 {isSelf && (
-                                  <span className="ml-2 text-[10.5px] font-semibold text-[#866224]">
+                                  <span className="ml-2 font-sans text-[10.5px] font-semibold text-[#866224]">
                                     &middot; Anda
                                   </span>
                                 )}
                               </p>
-                              <p className="text-[11px] text-[#676b69]">
+                              <p className="text-[11px] text-[#595e5c]">
                                 {row.pihak_nama_masked}
                               </p>
                             </div>
@@ -581,7 +627,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                             className={`tabular-nums text-[11.5px] ${
                               row.tier === 'HADIR'
                                 ? 'font-semibold text-[#166534]'
-                                : 'font-mono text-[#676b69]'
+                                : 'font-mono text-[#595e5c]'
                             }`}
                           >
                             {row.tier === 'HADIR'
@@ -607,7 +653,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           )}
         </main>
 
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#e5e7e6] bg-[#fafafa] px-5 py-2.5 text-[10.5px] leading-tight text-[#676b69]">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-[#e5e7e6] bg-[#fafafa] px-5 py-1 text-[10.5px] leading-tight text-[#595e5c]">
           <div className="min-w-0 truncate">
             <span className="font-medium text-[#111312]">&copy; 2026 PA Sanggau</span>
             <span className="hidden sm:inline"> &middot; Tim Inovasi</span>
@@ -615,29 +661,37 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           <button
             type="button"
             onClick={onOpenLegal}
-            className="shrink-0 py-0.5 text-[10.5px] text-[#111312] underline underline-offset-4"
+            className="inline-flex min-h-[44px] shrink-0 items-center text-[10.5px] text-[#111312] underline underline-offset-4"
           >
             Hak Cipta &amp; Privasi
           </button>
         </footer>
       </div>
 
-      <QrScannerModal
-        open={qrOpen}
-        submitting={busy}
-        onDetected={(code) => void handleQrDetected(code)}
-        onClose={() => setQrOpen(false)}
-      />
+      {qrOpen && (
+        <Suspense fallback={null}>
+          <QrScannerModal
+            open={qrOpen}
+            submitting={busy}
+            onDetected={(code) => void handleQrDetected(code)}
+            onClose={() => setQrOpen(false)}
+          />
+        </Suspense>
+      )}
 
-      <SatisfactionSurveyModal
-        open={surveyOpen}
-        onSubmitted={(rating) => {
-          setSurveyOpen(false);
-          setEntry({ ...entry, survey_rating: rating });
-          setInfoMsg(`Terima kasih — penilaian bintang ${rating}/5 Anda tercatat.`);
-        }}
-        onClose={() => setSurveyOpen(false)}
-      />
+      {surveyOpen && (
+        <Suspense fallback={null}>
+          <SatisfactionSurveyModal
+            open={surveyOpen}
+            onSubmitted={(rating) => {
+              setSurveyOpen(false);
+              setEntry({ ...entry, survey_rating: rating });
+              setInfoMsg(`Terima kasih — penilaian bintang ${rating}/5 Anda tercatat.`);
+            }}
+            onClose={() => setSurveyOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

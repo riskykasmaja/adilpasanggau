@@ -125,3 +125,12 @@ export function IconWhatsApp(props: IconProps) {
     </svg>
   );
 }
+
+export function IconShieldCheck(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true" {...props}>
+      <path d="M12 3L19.5 6V11.8C19.5 16.4 16.2 19.8 12 21C7.8 19.8 4.5 16.4 4.5 11.8V6L12 3Z" />
+      <path d="M8.8 12.2L11 14.4L15.5 9.6" />
+    </svg>
+  );
+}

@@ -1,4 +1,6 @@
-import { ShieldCheck, X } from 'lucide-react';
+import { useRef } from 'react';
+import { IconClose, IconShieldCheck } from '../../components/adil-icons';
+import { useDialogA11y } from '../../lib/use-dialog-a11y';
 
 interface LegalModalProps {
   open: boolean;
@@ -6,26 +8,38 @@ interface LegalModalProps {
 }
 
 export function LegalModal({ open, onClose }: LegalModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogA11y(open, onClose, dialogRef);
+
   if (!open) {
     return null;
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Informasi Hak Cipta dan Pelindungan Data Pribadi"
     >
-      <div className="pa-card max-h-[88vh] w-full max-w-2xl overflow-y-auto p-6">
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--pa-border)] pb-4">
+      <button
+        type="button"
+        aria-label="Tutup jendela hukum"
+        onClick={onClose}
+        className="fixed inset-0 bg-[#070d0a]/70"
+      />
+      <div
+        ref={dialogRef}
+        className="relative z-10 max-h-[88dvh] w-full max-w-2xl overflow-y-auto border-t-2 border-[#c9a252] bg-white p-5 text-[#0e1a15] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.45)] sm:rounded-[3px] sm:border sm:p-6"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[#eceeed] pb-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-[var(--pa-emerald)]" />
+            <IconShieldCheck className="h-5 w-5 shrink-0 text-[#0e1a15]" />
             <div>
-              <h2 className="text-lg font-bold text-[var(--pa-emerald-deep)]">
+              <h2 className="font-brand text-lg font-medium text-[#0e1a15]">
                 Hak Cipta, Privasi UU PDP, &amp; Keamanan
               </h2>
-              <p className="text-xs text-[var(--pa-ink-muted)]">
+              <p className="text-xs text-[#595e5c]">
                 Pengadilan Agama Sanggau — Mahkamah Agung Republik Indonesia
               </p>
             </div>
@@ -33,10 +47,10 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[3px] border border-[var(--pa-border)] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[2px] text-[#595e5c] transition-colors hover:bg-[#f2f3f2] hover:text-[#0e1a15]"
             aria-label="Tutup jendela hukum"
           >
-            <X className="h-4 w-4" />
+            <IconClose className="h-5 w-5" />
           </button>
         </div>
 
