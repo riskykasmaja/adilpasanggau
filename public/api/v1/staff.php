@@ -72,7 +72,11 @@ try {
         if (!$tv['ok']) {
             HttpResponse::error($tv['message'], 403, 'TURNSTILE_FAILED');
         }
-        $res = $staffAuth->login((string) ($body['username'] ?? ''), (string) ($body['password'] ?? ''));
+        $res = $staffAuth->login(
+            (string) ($body['username'] ?? ''),
+            (string) ($body['password'] ?? ''),
+            (string) ($body['totp_code'] ?? '')
+        );
         if (!$res['ok']) {
             $status = ($res['code'] ?? '') === 'RATE_LIMITED' ? 429 : 401;
             HttpResponse::error((string) $res['message'], $status, (string) ($res['code'] ?? 'AUTH_FAILED'));

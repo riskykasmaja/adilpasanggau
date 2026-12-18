@@ -50,6 +50,7 @@ export function StaffDashboard() {
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -133,7 +134,7 @@ export function StaffDashboard() {
     setLoginBusy(true);
     setErrorMsg(null);
     try {
-      const res = await staffApi.login(username, password, turnstileToken);
+      const res = await staffApi.login(username, password, turnstileToken, totpCode);
       setTurnstileToken('');
       setUser(res.user);
       setCsrfToken(res.csrf_token);
@@ -266,6 +267,23 @@ export function StaffDashboard() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="staff-totp" className="mb-1.5 block text-xs font-medium text-[#2c3531]">
+                  Kode 2FA <span className="font-normal text-[#676b69]">(Authenticator · Opsional)</span>
+                </label>
+                <input
+                  id="staff-totp"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="6 digit kode OTP"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="pa-sheet-input font-mono tracking-[0.2em]"
+                  autoComplete="one-time-code"
+                />
               </div>
 
               <TurnstileWidget

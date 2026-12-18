@@ -60,7 +60,7 @@ final class StaffAuthService
      *
      * @return array<string, mixed>
      */
-    public function login(string $username, string $password): array
+    public function login(string $username, string $password, string $totpCode = ''): array
     {
         $this->ensureBootstrapAdmin();
         $cleanUser = trim($username);
@@ -94,6 +94,16 @@ final class StaffAuthService
                 'ok' => false,
                 'code' => 'INVALID_CREDENTIALS',
                 'message' => 'Nama pengguna atau kata sandi tidak sesuai.',
+            ];
+        }
+
+        $twoFaSecret = trim(antrian_env('STAFF_2FA_SECRET', ''));
+        if ($twoFaSecret !== '' && !$this->verifyTotp($twoFaSecret, $totpCode)) {
+            $this->guard->audit('staff', $cleanUser, 'STAFF_2FA_FAILED', 'staff_user', $cleanUser);
+            return [
+                'ok' => false,
+                'code' => 'INVALID_2FA',
+                'message' => 'Kode 2FA (Authenticator) tidak valid atau kedaluwarsa.',
             ];
         }
 
@@ -188,5 +198,45 @@ final class StaffAuthService
 
         $this->guard->audit('staff', $actorUsername, 'SETTINGS_UPDATED', 'app_settings', 'global', $updated);
         return Helpers::loadSettings($this->pdo, $allowedDefaults);
+    }
+
+    private function verifyTotp(string $base32Secret, string $code): bool
+    {
+        $cleanCode = preg_replace('/\D/', '', $code) ?? '';
+        if (strlen($cleanCode) !== 6) {
+            return false;
+        }
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $secret = strtoupper(preg_replace('/[^A-Za-z2-7]/', '', $base32Secret) ?? '');
+        $bits = '';
+        for ($i = 0, $len = strlen($secret); $i < $len; $i++) {
+            $pos = strpos($alphabet, $secret[$i]);
+            if ($pos !== false) {
+                $bits .= str_pad(decbin($pos), 5, '0', STR_PAD_LEFT);
+            }
+        }
+        $key = '';
+        for ($i = 0; $i + 8 <= strlen($bits); $i += 8) {
+            $key .= chr((int) bindec(substr($bits, $i, 8)));
+        }
+        if ($key === '') {
+            return false;
+        }
+        $counter = (int) floor(time() / 30);
+        for ($offset = -1; $offset <= 1; $offset++) {
+            $binCounter = pack('N*', 0) . pack('N*', $counter + $offset);
+            $hash = hash_hmac('sha1', $binCounter, $key, true);
+            $ord = ord($hash[19]) & 0x0f;
+            $otp = (
+                ((ord($hash[$ord]) & 0x7f) << 24) |
+                ((ord($hash[$ord + 1]) & 0xff) << 16) |
+                ((ord($hash[$ord + 2]) & 0xff) << 8) |
+                (ord($hash[$ord + 3]) & 0xff)
+            ) % 1000000;
+            if (hash_equals(str_pad((string) $otp, 6, '0', STR_PAD_LEFT), $cleanCode)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

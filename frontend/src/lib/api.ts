@@ -194,6 +194,7 @@ export const staffApi = {
     username: string,
     password: string,
     turnstileToken = '',
+    totpCode = '',
   ): Promise<{ ok: true; user: StaffUser; csrf_token: string }> {
     return requestJson('/api/v1/staff.php?action=login', {
       method: 'POST',
@@ -201,6 +202,7 @@ export const staffApi = {
         username,
         password,
         ...(turnstileToken !== '' ? { turnstile_token: turnstileToken } : {}),
+        ...(totpCode !== '' ? { totp_code: totpCode } : {}),
       }),
     });
   },
