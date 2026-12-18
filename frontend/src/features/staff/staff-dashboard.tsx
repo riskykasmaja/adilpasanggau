@@ -706,6 +706,7 @@ export function StaffDashboard() {
             >
               <OtwMap
                 heightClass="h-[560px]"
+                selectedEntryId={selectedMapEntryId}
                 courtLat={board.settings.court_lat}
                 courtLng={board.settings.court_lng}
                 radiusMeters={board.settings.court_radius_meters}

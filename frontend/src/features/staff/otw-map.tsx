@@ -9,6 +9,7 @@ interface OtwMapProps {
   radiusMeters: number;
   points: MapPoint[];
   heightClass?: string;
+  selectedEntryId?: number | null;
 }
 
 export function OtwMap({
@@ -17,10 +18,12 @@ export function OtwMap({
   radiusMeters,
   points,
   heightClass = 'h-[460px]',
+  selectedEntryId = null,
 }: OtwMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const markersRef = useRef<Map<number, L.CircleMarker>>(new Map());
 
   useEffect(() => {
     if (containerRef.current === null || mapRef.current !== null) {
@@ -63,6 +66,7 @@ export function OtwMap({
     }
 
     group.clearLayers();
+    markersRef.current.clear();
 
     // Titik pusat & lingkaran geofence PA Sanggau (memakai DOM textContent agar 100% bebas XSS).
     const geofencePopup = document.createElement('div');
@@ -122,7 +126,7 @@ export function OtwMap({
         popupEl.appendChild(warnEl);
       }
 
-      L.circleMarker([pt.lat, pt.lng], {
+      const marker = L.circleMarker([pt.lat, pt.lng], {
         radius: 7,
         color: '#ffffff',
         fillColor: color,
@@ -131,6 +135,7 @@ export function OtwMap({
       })
         .bindPopup(popupEl)
         .addTo(group);
+      markersRef.current.set(pt.id, marker);
 
       bounds.extend([pt.lat, pt.lng]);
     }
@@ -141,6 +146,18 @@ export function OtwMap({
       map.setView([courtLat, courtLng], 15);
     }
   }, [courtLat, courtLng, radiusMeters, points]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map === null || selectedEntryId === null) {
+      return;
+    }
+    const marker = markersRef.current.get(selectedEntryId);
+    if (marker !== undefined) {
+      map.flyTo(marker.getLatLng(), 16, { duration: 0.7 });
+      marker.openPopup();
+    }
+  }, [selectedEntryId]);
 
   return <div ref={containerRef} className={`${heightClass} w-full bg-[#0b0b0e]`} />;
 }
