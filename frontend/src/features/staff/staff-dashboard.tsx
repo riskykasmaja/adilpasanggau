@@ -374,38 +374,41 @@ export function StaffDashboard() {
 
       {tab === 'queue' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="pa-card p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+          <div className="pa-card grid grid-cols-2 divide-y divide-[#cfe0d7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="flex items-baseline justify-between px-4 py-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#676b69]">
                 Total Terdaftar
-              </p>
-              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#0e1a15]">
+              </span>
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0e1a15]">
                 {entries.length}
-              </p>
+              </span>
             </div>
-            <div className="pa-card p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
-                Sah Tiba (Hadir)
-              </p>
-              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#166534]">
+            <div className="flex items-baseline justify-between px-4 py-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#166534]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#166534]" />
+                Sah Tiba
+              </span>
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#166534]">
                 {countArrived}
-              </p>
+              </span>
             </div>
-            <div className="pa-card p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
-                Dalam Perjalanan
-              </p>
-              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#866224]">
+            <div className="flex items-baseline justify-between px-4 py-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#866224]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#c98a00]" />
+                Perjalanan
+              </span>
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#866224]">
                 {countOtw}
-              </p>
+              </span>
             </div>
-            <div className="pa-card p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#676b69]">
+            <div className="flex items-baseline justify-between px-4 py-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b42318]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
                 Anomali GPS
-              </p>
-              <p className="font-brand tabular-nums mt-1 text-2xl font-semibold text-[#b42318]">
+              </span>
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#b42318]">
                 {countAnomaly}
-              </p>
+              </span>
             </div>
           </div>
 
