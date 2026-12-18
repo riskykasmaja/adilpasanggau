@@ -57,342 +57,278 @@ export function ZiEvidencePanel() {
 
   const csvUrl = `/api/v1/staff.php?action=zi_export_csv&start=${encodeURIComponent(startDate)}&end=${encodeURIComponent(endDate)}`;
 
+  const maxDaily = Math.max(1, ...(report?.daily.map((d) => d.total_pendaftar) ?? [1]));
+  const satPct = report ? Math.min(100, Math.max(0, report.summary.indeks_kepuasan_persen)) : 0;
+  const ringCircumference = 2 * Math.PI * 38;
+  const ringOffset = ringCircumference * (1 - satPct / 100);
+
   return (
     <div className="space-y-5">
-      <div className="no-print rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="zi-start" className="mb-1 block text-xs font-semibold text-[var(--pa-ink-muted)]">
-                Tanggal Mulai
-              </label>
-              <input
-                id="zi-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="rounded-[10px] border border-[#e2e8e5] bg-[#f8faf9] px-3 py-1.5 text-xs text-[#0e1a15] focus:border-[#0b4f35] focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="zi-end" className="mb-1 block text-xs font-semibold text-[var(--pa-ink-muted)]">
-                Tanggal Akhir
-              </label>
-              <input
-                id="zi-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="rounded-[10px] border border-[#e2e8e5] bg-[#f8faf9] px-3 py-1.5 text-xs text-[#0e1a15] focus:border-[#0b4f35] focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => applyPreset(isoDateDaysAgo(0), isoDateDaysAgo(0))}
-                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
-              >
-                Hari Ini
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(isoDateDaysAgo(6), isoDateDaysAgo(0))}
-                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
-              >
-                7 Hari
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset(firstDayOfMonthIso(), isoDateDaysAgo(0))}
-                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
-              >
-                Bulan Ini
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void loadReport(startDate, endDate)}
-              className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Muat Ulang
-            </button>
-            <a
-              href={csvUrl}
-              className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Unduh CSV Eviden ZI
-            </a>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              Cetak Laporan ZI
-            </button>
-          </div>
-        </div>
-      </div>
-
       {errorMsg !== null && (
-        <div className="rounded-[4px] border border-[var(--pa-danger)] bg-[var(--pa-danger-bg)] p-3 text-sm text-[var(--pa-danger)]">
+        <div className="rounded-[12px] border border-[#b42318]/40 bg-[#b42318]/10 px-4 py-3 text-xs text-[#fca5a5]">
           {errorMsg}
         </div>
       )}
 
       {loading || report === null ? (
-        <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-8 text-center text-sm text-[var(--pa-ink-muted)]">
+        <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-12 text-center text-xs text-[#8f9b95]">
           Menyusun statistik eviden Zona Integritas...
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Kop laporan eviden resmi saat ditampilkan maupun dicetak */}
-          <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-5">
-            <div className="flex items-start justify-between gap-4">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Kolom Kiri (8 col) — General Statistic ala Template 3 */}
+          <div className="space-y-5 lg:col-span-8">
+            <div className="no-print flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase text-[var(--pa-gold-text)]">
-                  <Award className="h-4 w-4" />
-                  Eviden Pembangunan Zona Integritas (Area Peningkatan Kualitas Pelayanan Publik)
-                </p>
-                <h2 className="mt-1 text-xl font-bold text-[var(--pa-emerald-deep)]">
-                  Laporan Pemanfaatan ADIL (Antrean Dinamis &amp; Integrasi Lokasi) —{' '}
-                  {report.satker}
+                <h2 className="font-brand text-xl font-semibold tracking-tight text-white">
+                  Statistik Eviden ZI
                 </h2>
-                <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
-                  Periode: <strong>{report.period.start_date}</strong> s.d.{' '}
-                  <strong>{report.period.end_date}</strong> • Bebas PII/NIK (UU PDP No. 27/2022)
+                <p className="mt-0.5 text-xs text-[#8f9b95]">
+                  {report.satker} &middot; {report.period.start_date} s.d. {report.period.end_date}
                 </p>
               </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <div className="rounded-[12px] bg-[#f8faf9] p-4">
-                <p className="text-[11px] font-medium text-[#676b69]">Total Pendaftar</p>
-                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
-                  {report.summary.total_pendaftar}
-                </p>
-                <p className="text-[11px] text-[#676b69]">
-                  {report.summary.total_perkara_terlayani} perkara terlayani
-                </p>
-              </div>
-
-              <div className="rounded-[12px] bg-[#f8faf9] p-4">
-                <p className="text-[11px] font-medium text-[#676b69]">Hadir Terverifikasi</p>
-                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0b4f35]">
-                  {report.summary.total_hadir_terverifikasi}
-                </p>
-                <p className="text-[11px] text-[#676b69]">
-                  {report.summary.tingkat_kehadiran_persen}% hadir · {report.summary.total_selesai_sidang} selesai
-                </p>
-              </div>
-
-              <div className="rounded-[12px] bg-[#f8faf9] p-4">
-                <p className="text-[11px] font-medium text-[#676b69]">Pengunjung Unik</p>
-                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
-                  {report.summary.kunjungan_unik}
-                </p>
-                <p className="text-[11px] text-[#676b69]">
-                  {report.summary.pengguna_pwa_standalone} PWA · {report.summary.total_akses_halaman} akses
-                </p>
-              </div>
-
-              <div className="rounded-[12px] bg-[#f8faf9] p-4">
-                <p className="text-[11px] font-medium text-[#676b69]">Efisiensi Tunggu</p>
-                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
-                  {report.summary.rata_rata_tunggu_menit} mnt
-                </p>
-                <p className="text-[11px] text-[#676b69]">
-                  Rata-rata jarak {report.summary.rata_rata_jarak_km} km
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#eef2f0] pt-3.5 text-xs text-[#454a48]">
-              <span className="inline-flex items-center gap-1.5">
-                <Star className="h-3.5 w-3.5 text-[#0b4f35]" />
-                Kepuasan:{' '}
-                <strong className="font-brand tabular-nums text-[#0e1a15]">
-                  {report.summary.rata_rata_bintang.toFixed(2)} / 5,00
-                </strong>
-                <span className="text-[#676b69]">
-                  ({report.summary.indeks_kepuasan_persen}% · {report.summary.total_responden_survei} resp.)
-                </span>
-              </span>
-              <span>
-                Mandiri (GPS/QR):{' '}
-                <strong className="font-brand tabular-nums text-[#0e1a15]">
-                  {report.summary.metode_auto_geofence} / {report.summary.metode_qr_geofence}
-                </strong>
-              </span>
-              <span>
-                Manual Petugas:{' '}
-                <strong className="font-brand tabular-nums text-[#0e1a15]">
-                  {report.summary.metode_manual_petugas}
-                </strong>
-              </span>
-              <span>
-                Anomali GPS:{' '}
-                <strong
-                  className={`font-brand tabular-nums ${
-                    report.summary.anomali_gps_terdeteksi > 0 ? 'text-[#b42318]' : 'text-[#0e1a15]'
-                  }`}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  aria-label="Tanggal mulai"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="rounded-full border border-white/10 bg-[#121a16] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
+                />
+                <input
+                  type="date"
+                  aria-label="Tanggal akhir"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="rounded-full border border-white/10 bg-[#121a16] px-3 py-1.5 text-xs text-[#f4f6f5] focus:border-[#146c43] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => applyPreset(firstDayOfMonthIso(), isoDateDaysAgo(0))}
+                  className="rounded-full bg-[#146c43] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#198754]"
                 >
-                  {report.summary.anomali_gps_terdeteksi}
-                </strong>
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
-              <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
-                Distribusi Survei Kepuasan (Bintang 1–5)
-              </h3>
-              <div className="space-y-2 text-xs">
-                {(['5', '4', '3', '2', '1'] as const).map((starKey) => {
-                  const count = report.summary.distribusi_bintang[starKey] ?? 0;
-                  const total = Math.max(1, report.summary.total_responden_survei);
-                  const pct = report.summary.total_responden_survei > 0 ? Math.round((count / total) * 100) : 0;
-                  return (
-                    <div key={starKey} className="flex items-center gap-2.5">
-                      <span className="tabular-nums inline-flex w-12 items-center gap-1 font-semibold">
-                        <Star className="h-3.5 w-3.5 fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]" />
-                        {starKey}
-                      </span>
-                      <div className="h-2.5 flex-1 overflow-hidden rounded-[2px] bg-[var(--pa-highlight)]">
-                        <div
-                          className="h-full bg-[var(--pa-emerald)]"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="tabular-nums w-16 text-right text-[var(--pa-ink-muted)]">
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                  );
-                })}
+                  Bulan Ini
+                </button>
               </div>
             </div>
 
-            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
-              <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
-                Masukan Anonim Masyarakat Terbaru
-              </h3>
-              {report.survey_feedback.length === 0 ? (
-                <p className="text-xs text-[var(--pa-ink-muted)]">
-                  Belum ada responden survei pada rentang tanggal ini.
+            {/* 3 Kartu Metrik Atas */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+                <p className="text-xs text-[#8f9b95]">Total Pendaftar</p>
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-brand tabular-nums text-3xl font-bold text-white">
+                    {report.summary.total_pendaftar}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#34d399]">
+                    {report.summary.total_perkara_terlayani} perkara
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+                <p className="text-xs text-[#8f9b95]">Hadir Terverifikasi</p>
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-brand tabular-nums text-3xl font-bold text-white">
+                    {report.summary.total_hadir_terverifikasi}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#c9a252]">
+                    {report.summary.tingkat_kehadiran_persen}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+                <p className="text-xs text-[#8f9b95]">Rata-Rata Tunggu</p>
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-brand tabular-nums text-3xl font-bold text-white">
+                    {report.summary.rata_rata_tunggu_menit} mnt
+                  </span>
+                  <span className="text-[11px] font-medium text-[#8f9b95]">
+                    {report.summary.rata_rata_jarak_km} km
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 2 Kartu Tengah: Ring Kepuasan & Metode Verifikasi */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-white">Indeks Kepuasan</p>
+                  <span className="text-[11px] text-[#c9a252]">
+                    {report.summary.rata_rata_bintang.toFixed(2)} / 5,00
+                  </span>
+                </div>
+                <div className="mt-4 flex items-center gap-5">
+                  <svg className="h-24 w-24 shrink-0 -rotate-90" viewBox="0 0 96 96">
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r="38"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.08)"
+                      strokeWidth="7"
+                    />
+                    <circle
+                      cx="48"
+                      cy="48"
+                      r="38"
+                      fill="none"
+                      stroke="#146c43"
+                      strokeWidth="7"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringOffset}
+                    />
+                  </svg>
+                  <div className="space-y-1">
+                    <p className="font-brand tabular-nums text-2xl font-bold text-white">
+                      {satPct}%
+                    </p>
+                    <p className="text-xs text-[#8f9b95]">
+                      {report.summary.total_responden_survei} responden survei
+                    </p>
+                    <p className="text-[11px] text-[#6d7a73]">Bebas PII &middot; UU PDP 27/2022</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-white">Metode Verifikasi</p>
+                  <span className="text-[11px] text-[#8f9b95]">Periode Aktif</span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-[12px] bg-white/[0.03] p-3">
+                    <p className="text-[#8f9b95]">Auto Geofence</p>
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-white">
+                      {report.summary.metode_auto_geofence}
+                    </p>
+                  </div>
+                  <div className="rounded-[12px] bg-white/[0.03] p-3">
+                    <p className="text-[#8f9b95]">QR Dinamis 45s</p>
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#34d399]">
+                      {report.summary.metode_qr_geofence}
+                    </p>
+                  </div>
+                  <div className="rounded-[12px] bg-white/[0.03] p-3">
+                    <p className="text-[#8f9b95]">ACC Petugas</p>
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-white">
+                      {report.summary.metode_manual_petugas}
+                    </p>
+                  </div>
+                  <div className="rounded-[12px] bg-white/[0.03] p-3">
+                    <p className="text-[#8f9b95]">Anomali GPS</p>
+                    <p className="font-brand tabular-nums mt-1 text-lg font-semibold text-[#c9a252]">
+                      {report.summary.anomali_gps_terdeteksi}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Grafik Batang Vertikal — Tren Harian */}
+            <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-white">Tren Antrean Harian</p>
+                <span className="text-[11px] text-[#8f9b95]">{report.daily.length} hari tercatat</span>
+              </div>
+              {report.daily.length === 0 ? (
+                <p className="py-10 text-center text-xs text-[#6d7a73]">
+                  Belum ada data harian pada periode ini.
                 </p>
               ) : (
-                <ul className="max-h-44 space-y-2 overflow-y-auto text-xs">
-                  {report.survey_feedback.map((fb) => (
-                    <li key={fb.id} className="rounded-[3px] border border-[var(--pa-border)] p-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-0.5 font-bold text-[var(--pa-gold-text)]">
-                          <Star className="h-3 w-3 fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]" />
-                          {fb.rating}/5 • {fb.ruangan_nama}
-                        </span>
-                        <span className="tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
-                          {fb.tanggal}
+                <div className="mt-5 flex h-44 items-end gap-2 overflow-x-auto pb-1">
+                  {report.daily.slice(-24).map((row) => {
+                    const hPct = Math.max(8, Math.round((row.total_pendaftar / maxDaily) * 100));
+                    return (
+                      <div key={row.tanggal} className="flex min-w-[20px] flex-1 flex-col items-center gap-1.5">
+                        <div className="flex h-36 w-full items-end justify-center rounded-full bg-white/[0.04]">
+                          <div
+                            title={`${row.tanggal}: ${row.total_pendaftar} pendaftar, ${row.hadir_terverifikasi} hadir`}
+                            style={{ height: `${hPct}%` }}
+                            className="w-2 rounded-full bg-gradient-to-t from-[#0b4f35] to-[#34d399]"
+                          />
+                        </div>
+                        <span className="font-mono text-[9px] text-[#6d7a73]">
+                          {row.tanggal.slice(8, 10)}
                         </span>
                       </div>
-                      {fb.comment !== '' && (
-                        <p className="mt-1 text-[var(--pa-ink)]">{fb.comment}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                    );
+                  })}
+                </div>
               )}
             </div>
           </div>
 
-          <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] overflow-x-auto p-4">
-            <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
-              Rekapitulasi Harian Layanan
-            </h3>
-            {report.daily.length === 0 ? (
-              <p className="text-xs text-[var(--pa-ink-muted)]">
-                Belum ada catatan transaksi pada rentang tanggal ini.
+          {/* Kolom Kanan (4 col) — Kartu Ringkasan ZI + 3 Tombol Bulat + Ulasan Terbaru */}
+          <div className="space-y-5 lg:col-span-4">
+            <div className="rounded-[18px] border border-[#c9a252]/30 bg-gradient-to-br from-[#0b4f35] via-[#0d3526] to-[#121a16] p-6 text-white shadow-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#c9a252]">
+                  Zona Integritas
+                </span>
+                <Award className="h-5 w-5 text-[#c9a252]" />
+              </div>
+              <p className="font-brand tabular-nums mt-5 text-3xl font-bold">
+                {report.summary.kunjungan_unik}
               </p>
-            ) : (
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#eef2f0] bg-white text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#8a938f]">
-                    <th className="px-3 py-2">Tanggal</th>
-                    <th className="px-3 py-2 text-right">Pendaftar</th>
-                    <th className="px-3 py-2 text-right">Hadir Sah</th>
-                    <th className="px-3 py-2 text-right">Selesai</th>
-                    <th className="px-3 py-2 text-right">QR+GPS</th>
-                    <th className="px-3 py-2 text-right">Manual</th>
-                    <th className="px-3 py-2 text-right">Pengunjung Unik</th>
-                    <th className="px-3 py-2 text-right">PWA</th>
-                    <th className="px-3 py-2 text-right">Survei (★)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--pa-border)] tabular-nums">
-                  {report.daily.map((row) => (
-                    <tr key={row.tanggal}>
-                      <td className="px-3 py-2 font-medium">{row.tanggal}</td>
-                      <td className="px-3 py-2 text-right">{row.total_pendaftar}</td>
-                      <td className="px-3 py-2 text-right">{row.hadir_terverifikasi}</td>
-                      <td className="px-3 py-2 text-right">{row.selesai_sidang}</td>
-                      <td className="px-3 py-2 text-right">{row.metode_qr_geofence}</td>
-                      <td className="px-3 py-2 text-right">{row.metode_manual_petugas}</td>
-                      <td className="px-3 py-2 text-right">{row.kunjungan_unik}</td>
-                      <td className="px-3 py-2 text-right">{row.pwa_standalone}</td>
-                      <td className="px-3 py-2 text-right">
-                        {row.responden_survei > 0
-                          ? `${row.rata_rata_bintang.toFixed(1)} (${row.responden_survei})`
-                          : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
-              <h3 className="mb-2.5 text-sm font-bold text-[var(--pa-emerald-deep)]">
-                Distribusi per Ruang Sidang
-              </h3>
-              {report.by_room.length === 0 ? (
-                <p className="text-xs text-[var(--pa-ink-muted)]">Belum ada data ruang sidang.</p>
-              ) : (
-                <ul className="divide-y divide-[var(--pa-border)] text-xs">
-                  {report.by_room.map((rm) => (
-                    <li key={rm.ruangan_nama} className="flex items-center justify-between py-2">
-                      <span className="font-medium">{rm.ruangan_nama}</span>
-                      <span className="tabular-nums text-[var(--pa-ink-muted)]">
-                        Daftar: <strong>{rm.total_pendaftar}</strong> • Hadir:{' '}
-                        <strong>{rm.hadir_terverifikasi}</strong> • Selesai:{' '}
-                        <strong>{rm.selesai_sidang}</strong>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <p className="text-xs text-white/75">Pengunjung Unik Portal ADIL</p>
+              <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-white/80">
+                <span>PWA Terpasang: {report.summary.pengguna_pwa_standalone}</span>
+                <span>Akses: {report.summary.total_akses_halaman}</span>
+              </div>
             </div>
 
-            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
-              <h3 className="mb-2.5 text-sm font-bold text-[var(--pa-emerald-deep)]">
-                Distribusi per Jenis Perkara
-              </h3>
-              {report.by_case_type.length === 0 ? (
-                <p className="text-xs text-[var(--pa-ink-muted)]">Belum ada data perkara.</p>
+            {/* 3 Tombol Aksi Bulat ala Template 3 */}
+            <div className="no-print grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-white/[0.08] bg-[#121a16] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-[#146c43] hover:bg-[#16221c]"
+              >
+                <Printer className="h-4 w-4 text-[#c9a252]" />
+                Cetak
+              </button>
+              <a
+                href={csvUrl}
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-white/[0.08] bg-[#121a16] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-[#146c43] hover:bg-[#16221c]"
+              >
+                <Download className="h-4 w-4 text-[#34d399]" />
+                CSV
+              </a>
+              <button
+                type="button"
+                onClick={() => void loadReport(startDate, endDate)}
+                className="flex flex-col items-center justify-center gap-1.5 rounded-[16px] border border-white/[0.08] bg-[#121a16] py-4 text-xs font-medium text-[#f4f6f5] transition-colors hover:border-[#146c43] hover:bg-[#16221c]"
+              >
+                <RefreshCw className="h-4 w-4 text-[#8f9b95]" />
+                Segarkan
+              </button>
+            </div>
+
+            {/* Daftar Ulasan Terbaru ala Transactions */}
+            <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+              <p className="text-sm font-semibold text-white">Ulasan Pihak Terbaru</p>
+              {report.survey_feedback.length === 0 ? (
+                <p className="mt-4 text-xs text-[#6d7a73]">
+                  Belum ada ulasan kepuasan pada periode ini.
+                </p>
               ) : (
-                <ul className="divide-y divide-[var(--pa-border)] text-xs">
-                  {report.by_case_type.map((ct) => (
-                    <li key={ct.jenis_perkara} className="flex items-center justify-between py-2">
-                      <span>{ct.jenis_perkara}</span>
-                      <strong className="tabular-nums text-[var(--pa-emerald-deep)]">
-                        {ct.jumlah}
-                      </strong>
+                <ul className="mt-4 divide-y divide-white/[0.06]">
+                  {report.survey_feedback.slice(0, 6).map((fb) => (
+                    <li key={fb.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-medium text-[#f4f6f5]">
+                          {fb.comment || 'Layanan berjalan baik dan tertib.'}
+                        </p>
+                        <p className="mt-0.5 text-[10.5px] text-[#6d7a73]">{fb.created_at}</p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#c9a252]">
+                        <Star className="h-3 w-3 fill-[#c9a252]" />
+                        {fb.rating}
+                      </span>
                     </li>
                   ))}
                 </ul>

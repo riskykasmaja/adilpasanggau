@@ -386,8 +386,7 @@ export function StaffDashboard() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
       <div className="min-h-[82vh]">
-        {/* Top Floating Bar ala ArgoLogics */}
-        <header className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
+        <header className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-white/[0.08] bg-[#121a16] px-4 py-2.5">
           <div className="flex items-center gap-2.5">
             <img
               src="/brand/adil-mark-banana.png"
@@ -395,10 +394,8 @@ export function StaffDashboard() {
               className="h-7 w-7 object-contain"
             />
             <div className="leading-tight">
-              <span className="font-brand text-sm font-bold tracking-tight text-[#0e1a15]">
-                ADIL
-              </span>
-              <span className="ml-1.5 text-[11px] font-medium text-[#676b69]">PA Sanggau</span>
+              <span className="font-brand text-sm font-bold tracking-tight text-white">ADIL</span>
+              <span className="ml-1.5 text-[11px] font-medium text-[#8f9b95]">PA Sanggau</span>
             </div>
           </div>
 
@@ -428,13 +425,14 @@ export function StaffDashboard() {
                   title={item.label}
                   aria-label={item.label}
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-[#0b4f35] text-white'
-                      : 'text-[#8a938f] hover:bg-[#eef2f0] hover:text-[#0e1a15]'
+                      ? 'bg-[#146c43] text-white'
+                      : 'text-[#8f9b95] hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">{item.label}</span>
                 </button>
               );
             })}
@@ -446,7 +444,7 @@ export function StaffDashboard() {
               target="_blank"
               rel="noopener noreferrer"
               title="Buka Layar QR"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5eae7] bg-white text-[#454a48] transition-colors hover:bg-[#f2f4f3] hover:text-[#0b4f35]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0b120f] text-[#9aa6a0] transition-colors hover:border-[#c9a252]/60 hover:text-[#c9a252]"
             >
               <Monitor className="h-4 w-4" />
             </a>
@@ -454,7 +452,7 @@ export function StaffDashboard() {
               type="button"
               onClick={() => void loadBoard()}
               title="Segarkan Data"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5eae7] bg-white text-[#454a48] transition-colors hover:bg-[#f2f4f3] hover:text-[#0b4f35]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0b120f] text-[#9aa6a0] transition-colors hover:border-[#146c43] hover:text-white"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
@@ -462,7 +460,7 @@ export function StaffDashboard() {
               type="button"
               onClick={() => void handleLogout()}
               title={`Keluar (${user.full_name})`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#e5eae7] bg-white px-3 text-xs font-medium text-[#454a48] transition-colors hover:border-[#b42318]/40 hover:text-[#b42318]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-[#0b120f] px-3 text-xs font-medium text-[#9aa6a0] transition-colors hover:border-[#b42318]/60 hover:text-[#fca5a5]"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Keluar</span>
@@ -492,63 +490,63 @@ export function StaffDashboard() {
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
-              <p className="text-xs font-semibold text-[#0e1a15]">Volume Antrean Hari Ini</p>
+            <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
+              <p className="text-xs font-medium text-[#8f9b95]">Volume Antrean Hari Ini</p>
               <div className="mt-3 flex items-baseline gap-6">
                 <div>
-                  <p className="font-brand tabular-nums text-3xl font-bold text-[#0e1a15]">{entries.length}</p>
-                  <p className="text-[11px] text-[#676b69]">Total Terdaftar</p>
+                  <p className="font-brand tabular-nums text-3xl font-bold text-white">{entries.length}</p>
+                  <p className="text-[11px] text-[#6d7a73]">Total Terdaftar</p>
                 </div>
                 <div>
-                  <p className="font-brand tabular-nums text-3xl font-bold text-[#0b4f35]">{entries.length > 0 ? Math.round((countArrived / entries.length) * 100) : 0}%</p>
-                  <p className="text-[11px] text-[#676b69]">Tingkat Kehadiran</p>
+                  <p className="font-brand tabular-nums text-3xl font-bold text-[#34d399]">{entries.length > 0 ? Math.round((countArrived / entries.length) * 100) : 0}%</p>
+                  <p className="text-[11px] text-[#6d7a73]">Tingkat Kehadiran</p>
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#eef2f0] pt-3 text-xs">
-                <div><span className="text-[#676b69]">Dalam Perjalanan</span><p className="font-brand tabular-nums text-base font-semibold text-[#0e1a15]">{countOtw}</p></div>
-                <div><span className="text-[#676b69]">Anomali GPS</span><p className={`font-brand tabular-nums text-base font-semibold ${countAnomaly > 0 ? 'text-[#b42318]' : 'text-[#0e1a15]'}`}>{countAnomaly}</p></div>
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3 text-xs">
+                <div><span className="text-[#8f9b95]">Dalam Perjalanan</span><p className="font-brand tabular-nums text-base font-semibold text-white">{countOtw}</p></div>
+                <div><span className="text-[#8f9b95]">Anomali GPS</span><p className={`font-brand tabular-nums text-base font-semibold ${countAnomaly > 0 ? 'text-[#c9a252]' : 'text-white'}`}>{countAnomaly}</p></div>
               </div>
             </div>
 
-            <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
+            <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-[#0e1a15]">Ruang Sidang Aktif</p>
-                <span className="text-[11px] text-[#676b69]">{roomNames.length} Ruang</span>
+                <p className="text-xs font-medium text-[#8f9b95]">Ruang Sidang Aktif</p>
+                <span className="text-[11px] text-[#6d7a73]">{roomNames.length} Ruang</span>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-[10px] bg-[#f8faf9] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#0b4f35]">{countArrived}</p><p className="text-[10px] text-[#676b69]">Sah Tiba</p></div>
-                <div className="rounded-[10px] bg-[#f8faf9] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#0e1a15]">{countOtw}</p><p className="text-[10px] text-[#676b69]">Menuju PA</p></div>
-                <div className="rounded-[10px] bg-[#f8faf9] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#0e1a15]">45s</p><p className="text-[10px] text-[#676b69]">Rotasi QR</p></div>
+                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#34d399]">{countArrived}</p><p className="text-[10px] text-[#8f9b95]">Sah Tiba</p></div>
+                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-white">{countOtw}</p><p className="text-[10px] text-[#8f9b95]">Menuju PA</p></div>
+                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#c9a252]">45s</p><p className="text-[10px] text-[#8f9b95]">Rotasi QR</p></div>
               </div>
-              <p className="mt-3 text-[11px] text-[#676b69]">Petugas aktif: <strong className="text-[#0e1a15]">{user.full_name}</strong></p>
+              <p className="mt-3 text-[11px] text-[#8f9b95]">Petugas aktif: <strong className="text-white">{user.full_name}</strong></p>
             </div>
 
-            <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
+            <div className="rounded-[16px] border border-white/[0.08] bg-[#121a16] p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-[#0e1a15]">Antrean Teratas</p>
-                <span className="text-[11px] text-[#676b69]">Terbaru</span>
+                <p className="text-xs font-medium text-[#8f9b95]">Antrean Teratas</p>
+                <span className="text-[11px] text-[#c9a252]">Terbaru</span>
               </div>
               {topEntry !== undefined ? (
                 <div className="mt-3">
-                  <p className="font-mono text-sm font-bold text-[#0e1a15]">{topEntry.nomor_perkara}</p>
-                  <p className="mt-0.5 text-xs text-[#454a48]">{topEntry.pihak_nama_masked} · {topEntry.ruangan_nama}</p>
-                  <p className="mt-2 text-[11px] text-[#676b69]">Status: <strong className="text-[#0b4f35]">{STATUS_LABELS[topEntry.status] ?? topEntry.status}</strong> · Jarak {topEntry.last_distance_m ?? '-'} m</p>
+                  <p className="font-mono text-sm font-bold text-white">{topEntry.nomor_perkara}</p>
+                  <p className="mt-0.5 text-xs text-[#9aa6a0]">{topEntry.pihak_nama_masked} &middot; {topEntry.ruangan_nama}</p>
+                  <p className="mt-2 text-[11px] text-[#8f9b95]">Status: <strong className="text-[#34d399]">{STATUS_LABELS[topEntry.status] ?? topEntry.status}</strong> &middot; Jarak {topEntry.last_distance_m ?? '-'} m</p>
                 </div>
               ) : (
-                <p className="mt-4 text-xs text-[#676b69]">Belum ada pihak yang mendaftar hari ini.</p>
+                <p className="mt-4 text-xs text-[#6d7a73]">Belum ada pihak yang mendaftar hari ini.</p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 border-b border-[#e2e8e5] pb-2 text-xs">
-            <span className="font-medium text-[#676b69]">Filter Ruang:</span>
+          <div className="flex flex-wrap items-center gap-4 border-b border-white/[0.08] pb-2 text-xs">
+            <span className="font-medium text-[#8f9b95]">Filter Ruang:</span>
             <button
               type="button"
               onClick={() => setRoomFilter('ALL')}
               className={`pb-1 transition-colors ${
                 roomFilter === 'ALL'
-                  ? 'border-b-2 border-[#0b4f35] font-semibold text-[#0e1a15]'
-                  : 'text-[#676b69] hover:text-[#0e1a15]'
+                  ? 'border-b-2 border-[#c9a252] font-semibold text-white'
+                  : 'text-[#8f9b95] hover:text-white'
               }`}
             >
               Semua ({entries.length})
@@ -560,8 +558,8 @@ export function StaffDashboard() {
                 onClick={() => setRoomFilter(rn)}
                 className={`pb-1 transition-colors ${
                   roomFilter === rn
-                    ? 'border-b-2 border-[#0b4f35] font-semibold text-[#0e1a15]'
-                    : 'text-[#676b69] hover:text-[#0e1a15]'
+                    ? 'border-b-2 border-[#c9a252] font-semibold text-white'
+                    : 'text-[#8f9b95] hover:text-white'
                 }`}
               >
                 {rn}
@@ -579,10 +577,10 @@ export function StaffDashboard() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
+            <div className="overflow-x-auto rounded-[16px] border border-white/[0.08] bg-[#121a16]">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#eef2f0] bg-white text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#8a938f]">
+                  <tr className="border-b border-white/[0.08] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6d7a73]">
                     <th className="px-4 py-3 font-medium">Urutan</th>
                     <th className="px-4 py-3 font-medium">Perkara &amp; Ruang</th>
                     <th className="px-4 py-3 font-medium">Pihak &amp; Cocok SIPP</th>
@@ -590,7 +588,7 @@ export function StaffDashboard() {
                     <th className="px-4 py-3 font-medium">Aksi Petugas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f3f2]">
+                <tbody className="divide-y divide-white/[0.06] text-[#f4f6f5]">
                   {filteredEntries.map((item: StaffEntry) => {
                     const busy = actionBusyId === item.id;
                     return (
@@ -696,22 +694,73 @@ export function StaffDashboard() {
       )}
 
       {tab === 'map' && board !== null && (
-        <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
-          <h2 className="mb-3 text-base font-bold text-[var(--pa-emerald-deep)]">
-            Peta Sebaran Posisi Pihak Aktif Hari Ini
-          </h2>
-          <Suspense
-            fallback={
-              <div className="py-12 text-center text-xs text-[#676b69]">Memuat peta lokasi...</div>
-            }
-          >
-            <OtwMap
-              courtLat={board.settings.court_lat}
-              courtLng={board.settings.court_lng}
-              radiusMeters={board.settings.court_radius_meters}
-              points={board.map_points}
-            />
-          </Suspense>
+        <div className="relative overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0b120f]">
+          <div className="h-[560px] w-full">
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">
+                  Memuat peta lokasi...
+                </div>
+              }
+            >
+              <OtwMap
+                courtLat={board.settings.court_lat}
+                courtLng={board.settings.court_lng}
+                radiusMeters={board.settings.court_radius_meters}
+                points={board.map_points}
+              />
+            </Suspense>
+          </div>
+
+          {/* Overlay Kiri & Kanan (Template 1) */}
+          <div className="pointer-events-auto absolute top-4 left-4 z-[400] hidden w-64 space-y-2.5 lg:block">
+            <div className="rounded-[14px] border border-white/10 bg-[#0b120f]/85 p-3.5 backdrop-blur-md">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c9a252]">Pantauan Lokasi (OTW)</p>
+              <p className="font-brand mt-0.5 text-sm font-semibold text-white">{entries.length} Pihak Aktif</p>
+            </div>
+            {entries.slice(0, 3).map((e) => {
+              const etaMin = e.last_distance_m !== null ? Math.max(1, Math.round(e.last_distance_m / 350)) : null;
+              return (
+                <div key={e.id} className="rounded-[14px] border border-white/10 bg-[#0b120f]/85 p-3.5 backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-semibold text-white">{e.nomor_perkara}</span>
+                    <span className="text-[10px] font-medium text-[#34d399]">{e.status === 'ARRIVED_VERIFIED' ? 'Tiba' : etaMin !== null ? `~${etaMin} mnt` : 'OTW'}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#9aa6a0]">{e.pihak_nama_masked} &middot; {e.ruangan_nama}</p>
+                  <p className="mt-1 font-mono text-[10.5px] text-[#6d7a73]">Jarak: {formatDistanceId(e.last_distance_m)}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {topEntry !== undefined && (
+            <div className="pointer-events-auto absolute top-4 right-4 z-[400] hidden w-64 rounded-[14px] border border-white/10 bg-[#0b120f]/85 p-4 backdrop-blur-md lg:block">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8f9b95]">Laporan Posisi Terbaru</p>
+              <p className="font-mono mt-1 text-xs font-semibold text-white">{topEntry.nomor_perkara}</p>
+              <div className="mt-3 border-t border-white/10 pt-3">
+                <p className="text-[10px] uppercase tracking-wider text-[#6d7a73]">Skor Cocok SIPP</p>
+                <p className="font-brand tabular-nums mt-0.5 text-2xl font-bold text-[#c9a252]">
+                  {(topEntry.match_score <= 1 ? topEntry.match_score * 100 : topEntry.match_score).toFixed(0)}%
+                </p>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[#9aa6a0]">
+                <span>Jarak Terakhir</span>
+                <strong className="font-mono text-white">{formatDistanceId(topEntry.last_distance_m)}</strong>
+              </div>
+            </div>
+          )}
+
+          {/* Overlay Bawah — Timeline Kedatangan (Template 1) */}
+          <div className="border-t border-white/[0.08] bg-[#121a16] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="font-medium text-white">Ringkasan Kedatangan Hari Ini</span>
+              <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#8f9b95]">
+                <span>Sah Tiba: <strong className="text-[#34d399]">{countArrived}</strong></span>
+                <span>Dalam Perjalanan: <strong className="text-white">{countOtw}</strong></span>
+                <span>Anomali GPS: <strong className="text-[#c9a252]">{countAnomaly}</strong></span>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

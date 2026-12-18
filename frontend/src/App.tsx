@@ -78,14 +78,14 @@ export function App() {
     );
   }
 
-  // Mode Dasbor Operasional (/petugas) dengan kanvas terang ArgoLogics #f2f4f3
+  // Mode Dasbor Operasional (/petugas) dengan kanvas Dark Obsidian #0b120f
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#f2f4f3] text-[#0e1a15]">
+      <div className="flex min-h-screen flex-col bg-[#0b120f] text-[#f4f6f5]">
         <main className="flex flex-1 flex-col">
           <Suspense
             fallback={
-              <div className="mx-auto max-w-4xl px-5 py-12 text-center text-sm text-[#676b69]">
+              <div className="mx-auto max-w-4xl px-5 py-12 text-center text-sm text-[#8f9b95]">
                 Memuat panel petugas sidang...
               </div>
             }
@@ -94,8 +94,8 @@ export function App() {
           </Suspense>
         </main>
 
-        <footer className="no-print px-5 pb-4 pt-2 text-[11px] text-[#676b69] sm:px-8">
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#e2e8e5] pt-3">
+        <footer className="no-print px-5 pb-4 pt-2 text-[11px] text-[#7d8a83] sm:px-8">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
             <p>
               &copy; 2026 Pengadilan Agama Sanggau (Mahkamah Agung RI) &middot; Risky Kasmaja
               &amp; Tim Inovasi PA Sanggau
@@ -104,21 +104,21 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="font-medium text-[#454a48] hover:text-[#0b4f35]"
+                className="font-medium text-[#9aa6a0] hover:text-white"
               >
                 Portal Pihak
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/display')}
-                className="font-medium text-[#454a48] hover:text-[#0b4f35]"
+                className="font-medium text-[#9aa6a0] hover:text-white"
               >
                 Layar QR
               </button>
               <button
                 type="button"
                 onClick={() => setLegalOpen(true)}
-                className="font-medium text-[#454a48] underline underline-offset-4 hover:text-[#0b4f35]"
+                className="font-medium text-[#9aa6a0] underline underline-offset-4 hover:text-white"
               >
                 Hak Cipta &amp; Privasi UU PDP
               </button>
