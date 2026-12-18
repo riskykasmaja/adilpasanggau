@@ -128,34 +128,5 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
     }
   }, [courtLat, courtLng, radiusMeters, points]);
 
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-4 text-xs text-[#8f9b95]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full border border-[#0e1a15] bg-[#c9a252]" />
-          Titik Pengadilan &amp; Geofence ({radiusMeters} m)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#166534]" />
-          Sudah Sah Tiba
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#a67c32]" />
-          Dalam Perjalanan (OTW)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#b42318]" />
-          Anomali GPS
-        </span>
-      </div>
-      <div
-        ref={containerRef}
-        className="h-[420px] w-full rounded-[4px] border border-white/[0.08]"
-      />
-      <p className="text-xs text-[#8f9b95]">
-        Peta ini khusus untuk petugas sidang terotentikasi. Seluruh koordinat GPS mentah dihapus
-        otomatis pada akhir hari sidang sesuai kepatuhan UU PDP No. 27 Tahun 2022.
-      </p>
-    </div>
-  );
+  return <div ref={containerRef} className="h-full min-h-[280px] w-full bg-[#0b120f]" />;
 }

@@ -482,8 +482,8 @@ export function StaffDashboard() {
       {tab === 'queue' && (
         <div className="space-y-4">
           {board !== null && (
-            <div className="overflow-hidden rounded-[14px] border border-[#dce3df] bg-white p-1.5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
-              <Suspense fallback={<div className="flex h-[280px] items-center justify-center rounded-[10px] bg-[#eef2f0] text-xs text-[#676b69]">Memuat peta...</div>}>
+            <div className="h-[280px] overflow-hidden rounded-[16px] border border-white/[0.08] bg-[#121a16]">
+              <Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">Memuat peta...</div>}>
                 <OtwMap courtLat={Number(board.settings.court_lat)} courtLng={Number(board.settings.court_lng)} radiusMeters={Number(board.settings.court_radius_meters)} points={board.map_points} />
               </Suspense>
             </div>
