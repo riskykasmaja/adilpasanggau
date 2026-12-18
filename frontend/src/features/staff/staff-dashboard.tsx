@@ -337,7 +337,7 @@ export function StaffDashboard() {
                     <img
                       src={captchaQuestion}
                       alt="Kode verifikasi keamanan"
-                      className="h-[42px] w-[150px] shrink-0 rounded-[2px] border border-[#dce3df] bg-[#f4f6f5] object-contain select-none"
+                      className="h-[52px] w-[180px] shrink-0 rounded-[2px] border border-[#dce3df] bg-[#f4f6f5] object-contain select-none"
                     />
                     <input
                       id="staff-captcha"

@@ -70,15 +70,15 @@ try {
             $code .= $chars[random_int(0, strlen($chars) - 1)];
         }
         $_SESSION['staff_captcha_answer'] = strtolower($code);
-        $_SESSION['staff_captcha_expires_at'] = time() + 300;
+        $_SESSION['staff_captcha_expires_at'] = time() + 600;
 
         $letters = '';
         for ($i = 0; $i < 5; $i++) {
-            $x = 18 + $i * 26;
-            $y = random_int(26, 33);
-            $rot = random_int(-14, 14);
+            $x = 20 + $i * 32;
+            $y = random_int(34, 40);
+            $rot = random_int(-12, 12);
             $letters .= sprintf(
-                '<text x="%d" y="%d" transform="rotate(%d %d %d)" font-family="monospace" font-size="22" font-weight="700" fill="#0b4f35">%s</text>',
+                '<text x="%d" y="%d" transform="rotate(%d %d %d)" font-family="monospace" font-size="30" font-weight="800" fill="#0b4f35">%s</text>',
                 $x,
                 $y,
                 $rot,
@@ -90,14 +90,14 @@ try {
         $lines = '';
         for ($i = 0; $i < 4; $i++) {
             $lines .= sprintf(
-                '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#9aa39e" stroke-width="1" opacity="0.55"/>',
-                random_int(0, 30),
-                random_int(4, 38),
-                random_int(120, 150),
-                random_int(4, 38)
+                '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#9aa39e" stroke-width="1.2" opacity="0.5"/>',
+                random_int(0, 35),
+                random_int(6, 46),
+                random_int(145, 180),
+                random_int(6, 46)
             );
         }
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="150" height="42" viewBox="0 0 150 42"><rect width="150" height="42" fill="#f4f6f5"/>' . $lines . $letters . '</svg>';
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="52" viewBox="0 0 180 52"><rect width="180" height="52" fill="#f4f6f5"/>' . $lines . $letters . '</svg>';
         HttpResponse::json([
             'ok' => true,
             'question' => 'data:image/svg+xml;base64,' . base64_encode($svg),
