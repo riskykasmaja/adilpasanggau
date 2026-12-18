@@ -3,6 +3,29 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { IconAlert, IconArrowRight, IconCheck, IconClose, IconWhatsApp } from '../../components/adil-icons';
 
 const PA_SANGGAU_WA_URL = 'https://wa.me/628115660040';
+
+const HERO_SLIDES = [
+  {
+    src: '/hero-atrium.jpg',
+    alt: 'Gedung Pengadilan Agama Sanggau tampak serong pagi',
+    pos: 'object-[54%_38%]',
+  },
+  {
+    src: '/hero-slide-2.jpg',
+    alt: 'Fasad utama dan halaman Pengadilan Agama Sanggau',
+    pos: 'object-[50%_40%]',
+  },
+  {
+    src: '/hero-slide-4.jpg',
+    alt: 'Atrium dan ruang tunggu pelayanan Pengadilan Agama Sanggau',
+    pos: 'object-[50%_45%]',
+  },
+  {
+    src: '/hero-slide-3.jpg',
+    alt: 'Gedung Pengadilan Agama Sanggau pada suasana senja',
+    pos: 'object-[54%_38%]',
+  },
+] as const;
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
 import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
@@ -50,6 +73,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [autoTrack, setAutoTrack] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
   const autoCheckedOnOpenRef = useRef(false);
   const surveyShownForIdRef = useRef<number | null>(null);
 
@@ -171,6 +195,22 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     }, 400);
     return () => window.clearTimeout(timer);
   }, [entryId, entryStatus, entrySurveyRating]);
+
+  useEffect(() => {
+    if (entryId !== null) {
+      return;
+    }
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (reduced) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      }
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [entryId]);
 
   useEffect(() => {
     if (entryId === null || entryStatus === 'COMPLETED' || entryStatus === 'CANCELLED') {
@@ -378,19 +418,42 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   if (entry === null) {
     return (
       <div className="pa-gadget-welcome bg-[#0b120f] text-[#faf9f6] sm:border-x sm:border-white/10">
-        {/* Foto Fasad Asli 3/4 PA Sanggau menyesuaikan penuh layar vertikal atau samping horizontal */}
+        {/* Galeri Fasad & Atrium PA Sanggau bergantian halus (Crossfade + Ken Burns) */}
         <div className="pa-welcome-hero">
-          <img
-            src="/hero-atrium.jpg"
-            alt="Gedung Pengadilan Agama Sanggau"
-            width={1376}
-            height={768}
-            fetchPriority="high"
-            decoding="async"
-            className="pa-welcome-hero-img h-full w-full object-cover object-[54%_38%]"
-          />
+          {HERO_SLIDES.map((slide, idx) => {
+            const active = idx === heroIndex;
+            return (
+              <img
+                key={slide.src}
+                src={slide.src}
+                alt={slide.alt}
+                width={1376}
+                height={768}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchPriority={idx === 0 ? 'high' : 'low'}
+                decoding="async"
+                aria-hidden={!active}
+                className={`pa-welcome-hero-img absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ease-in-out ${slide.pos} ${
+                  active ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            );
+          })}
           <div className="pa-welcome-sheen" aria-hidden="true" />
           <div className="pa-welcome-overlay" />
+          <div
+            className="absolute inset-x-6 top-[max(0.85rem,env(safe-area-inset-top))] z-10 flex gap-1.5"
+            aria-hidden="true"
+          >
+            {HERO_SLIDES.map((slide, idx) => (
+              <span
+                key={slide.src}
+                className={`h-[2px] flex-1 transition-colors duration-700 ${
+                  idx === heroIndex ? 'bg-[#c9a252]' : 'bg-white/25'
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Zona Identitas + Judul Tenang + 1 Tombol Utama + Footer Hukum */}
