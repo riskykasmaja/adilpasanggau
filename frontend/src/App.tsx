@@ -90,11 +90,11 @@ export function App() {
               className="flex items-center gap-3 text-left"
             >
               <img
-                src="/brand/adil-mark-dark-bg.svg"
+                src="/brand/adil-mark-banana.png"
                 alt="Logo ADIL"
-                width={40}
-                height={40}
-                className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
+                width={44}
+                height={44}
+                className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
               />
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#c9a252]">

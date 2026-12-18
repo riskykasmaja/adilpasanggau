@@ -45,14 +45,14 @@ interface LitigantPortalProps {
 }
 
 function AdilMark({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
-  const size = variant === 'dark' ? 44 : 36;
+  const size = variant === 'dark' ? 48 : 36;
   return (
     <img
-      src={variant === 'dark' ? '/brand/adil-mark-dark-bg.svg' : '/brand/adil-mark-light.svg'}
+      src={variant === 'dark' ? '/brand/adil-mark-banana.png' : '/brand/adil-mark-light.svg'}
       alt="Logo ADIL"
       width={size}
       height={size}
-      className={variant === 'dark' ? 'h-11 w-11 shrink-0' : 'h-9 w-9 shrink-0'}
+      className={variant === 'dark' ? 'h-12 w-12 shrink-0 object-contain' : 'h-9 w-9 shrink-0'}
     />
   );
 }
