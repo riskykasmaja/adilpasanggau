@@ -619,25 +619,14 @@ export function StaffDashboard() {
                             %
                           </p>
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-4 py-3.5">
                           <span
-                            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                            className={`text-xs ${
                               item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
-                                ? 'text-[#0b4f35]'
-                                : item.status === 'PRE_QUEUE'
-                                  ? 'text-[#676b69]'
-                                  : 'text-[#8a938f]'
+                                ? 'font-semibold text-[#0e1a15]'
+                                : 'font-medium text-[#676b69]'
                             }`}
                           >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
-                                  ? 'bg-[#0b4f35]'
-                                  : item.status === 'PRE_QUEUE'
-                                    ? 'bg-[#c9a252]'
-                                    : 'bg-[#9aa39e]'
-                              }`}
-                            />
                             {STATUS_LABELS[item.status] ?? item.status}
                           </span>
                           <p className="mt-1 tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
@@ -659,14 +648,14 @@ export function StaffDashboard() {
                             </p>
                           )}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-4 py-3.5">
                           <div className="flex flex-wrap gap-1.5">
                             {item.status === 'PRE_QUEUE' && (
                               <button
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
-                                className="pa-btn-primary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#0b4f35] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50"
                               >
                                 <UserCheck className="h-3 w-3" />
                                 Konfirmasi Hadir
@@ -677,7 +666,7 @@ export function StaffDashboard() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleTransition(item.id, 'SKIP')}
-                                className="pa-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-[11px]"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#dce3df] bg-white px-3 py-1.5 text-[11px] font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50"
                               >
                                 <SkipForward className="h-3 w-3" />
                                 Geser / Tunda
