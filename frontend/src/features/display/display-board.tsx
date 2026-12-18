@@ -96,9 +96,15 @@ export function DisplayBoard() {
   const formattedDate = formatSidangDateId(board?.sidang_date);
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0b120f] text-[#faf9f6]">
+    <div
+      className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0b120f] text-[#faf9f6]"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 75% 45%, rgba(201, 162, 82, 0.08) 0%, rgba(14, 26, 21, 0.45) 45%, rgba(11, 18, 15, 1) 100%)',
+      }}
+    >
       {/* Header Editorial Tipografi Tipis tanpa Boxed Bar */}
-      <header className="pa-display-header shrink-0 px-5 pt-4 sm:px-8 sm:pt-7">
+      <header className="pa-display-header relative z-10 shrink-0 px-5 pt-4 sm:px-8 sm:pt-7">
         <div className="mx-auto flex w-full max-w-[1040px] items-end justify-between gap-4 border-b border-white/10 pb-3 sm:pb-4">
           <div className="flex items-center gap-3">
             <img
@@ -133,20 +139,62 @@ export function DisplayBoard() {
         </div>
       </header>
 
-      {/* Pusat Layar: 100% QR Check-In Murni tanpa Kode Teks */}
-      <main className="pa-display-main mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col items-center justify-center overflow-hidden px-5 py-3 sm:px-8 sm:py-5">
+      {/* Pusat Layar: Showcase Modern 2-Kolom (Panduan Kiri + Bingkai QR Presisi Kanan) */}
+      <main className="pa-display-main relative z-10 mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-5 py-3 md:flex-row md:justify-between md:gap-12 sm:px-8 sm:py-5">
         {errorMsg !== null && (
-          <div role="alert" className="mb-3 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-xs text-[#fecaca] sm:text-sm">
+          <div
+            role="alert"
+            className="mb-2 border-l-2 border-[#b42318] bg-[#fef3f2]/10 px-4 py-2 text-xs text-[#fecaca] sm:text-sm md:absolute md:top-4 md:left-8"
+          >
             {errorMsg}
           </div>
         )}
 
-        <div className="pa-display-card w-full max-w-[400px] border border-white/15 border-t-2 border-t-[#c9a252] bg-[#faf9f6] p-5 text-center text-[#0e1a15] sm:p-7">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#555e59]">
-            Pindai QR Kehadiran
+        <div className="pa-display-steps hidden max-w-[440px] text-left md:block">
+          <div className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-[#c9a252]">
+            <span className="h-2 w-2 rounded-full bg-[#22c55e]" aria-hidden="true" />
+            <span>Verifikasi Kehadiran Otomatis</span>
+          </div>
+          <h1 className="font-brand mt-2.5 text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-[#faf9f6] lg:text-[38px]">
+            Pindai QR untuk Konfirmasi Sidang
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-[#aab3ae]">
+            Kode QR berganti otomatis demi menjaga keabsahan kehadiran Anda di ruang tunggu.
           </p>
 
-          <div className="pa-display-qr mx-auto mt-3.5 flex aspect-square w-full max-w-[min(300px,40dvh,64vw)] items-center justify-center border border-[#e3e5e3] bg-white p-2.5 sm:mt-4 sm:p-3">
+          <ol className="mt-5 divide-y divide-white/10 border-y border-white/10 text-sm">
+            <li className="flex items-baseline gap-3.5 py-2.5">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#c9a252]">01</span>
+              <span className="text-[#e6eae8]">
+                Buka portal <strong className="font-semibold text-white">ADIL</strong> pada ponsel Anda
+              </span>
+            </li>
+            <li className="flex items-baseline gap-3.5 py-2.5">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#c9a252]">02</span>
+              <span className="text-[#e6eae8]">
+                Ketuk tombol <strong className="font-semibold text-white">Pindai QR</strong> di kartu antrean
+              </span>
+            </li>
+            <li className="flex items-baseline gap-3.5 py-2.5">
+              <span className="font-mono text-xs font-semibold tabular-nums text-[#c9a252]">03</span>
+              <span className="text-[#e6eae8]">
+                Arahkan kamera ke bingkai QR — status berubah <strong className="font-semibold text-white">Sah Tiba</strong>
+              </span>
+            </li>
+          </ol>
+        </div>
+
+        <div className="pa-display-card relative w-full max-w-[390px] border border-white/15 border-t-2 border-t-[#c9a252] bg-[#faf9f6] p-5 text-center text-[#0e1a15] shadow-[0_28px_70px_-20px_rgba(0,0,0,0.65)] sm:p-7">
+          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#555e59]">
+            <span>Pindai QR Kehadiran</span>
+            <span className="font-mono text-[#866224]">TOTP &middot; 45S</span>
+          </div>
+
+          <div className="pa-display-qr relative mx-auto mt-3.5 flex aspect-square w-full max-w-[min(290px,38dvh,64vw)] items-center justify-center border border-[#e3e5e3] bg-white p-3 sm:mt-4 sm:p-3.5">
+            <span className="pointer-events-none absolute top-0 left-0 h-3.5 w-3.5 border-t-2 border-l-2 border-[#c9a252]" aria-hidden="true" />
+            <span className="pointer-events-none absolute top-0 right-0 h-3.5 w-3.5 border-t-2 border-r-2 border-[#c9a252]" aria-hidden="true" />
+            <span className="pointer-events-none absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-[#c9a252]" aria-hidden="true" />
+            <span className="pointer-events-none absolute right-0 bottom-0 h-3.5 w-3.5 border-r-2 border-b-2 border-[#c9a252]" aria-hidden="true" />
             {qrDataUrl !== '' ? (
               <img
                 src={qrDataUrl}
@@ -159,22 +207,22 @@ export function DisplayBoard() {
           </div>
 
           <div className="mt-4">
-            <div className="h-[2px] w-full overflow-hidden bg-[#e3e5e3]">
+            <div className="h-[3px] w-full overflow-hidden bg-[#e3e5e3]">
               <div
-                className="h-full bg-[#0e1a15] transition-all duration-1000"
+                className="h-full bg-gradient-to-r from-[#0e1a15] to-[#c9a252] transition-all duration-1000"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <p className="tabular-nums mt-2 text-[11px] text-[#676b69] sm:text-xs">
+            <p className="tabular-nums mt-2.5 text-[11px] text-[#595e5c] sm:text-xs">
               Pembaruan otomatis dalam{' '}
-              <span className="font-mono font-medium text-[#0e1a15]">{countdown} dtk</span>
+              <span className="font-mono font-semibold text-[#0e1a15]">{countdown} dtk</span>
             </p>
           </div>
         </div>
 
-        <p className="pa-display-steps mt-4 max-w-[420px] text-center text-xs leading-relaxed text-[#aab3ae] sm:mt-5 sm:text-sm">
-          Buka aplikasi <span className="font-medium text-[#faf9f6]">ADIL</span> di ponsel Anda,
-          ketuk <span className="font-medium text-[#faf9f6]">Pindai QR</span>, lalu arahkan kamera ke
+        <p className="mt-1 max-w-[360px] text-center text-xs leading-relaxed text-[#aab3ae] md:hidden">
+          Buka <span className="font-medium text-[#faf9f6]">ADIL</span> di ponsel Anda, ketuk{' '}
+          <span className="font-medium text-[#faf9f6]">Pindai QR</span>, lalu arahkan kamera ke
           layar ini.
         </p>
       </main>
