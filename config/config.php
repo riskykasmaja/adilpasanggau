@@ -73,7 +73,7 @@ if (!function_exists('antrian_config')) {
                 'charset' => antrian_env('DB_CHARSET', 'utf8mb4'),
             ],
             'sipp' => [
-                'mode' => strtolower(antrian_env('SIPP_ACCESS_MODE', 'mock')),
+                'mode' => strtolower(antrian_env('SIPP_ACCESS_MODE', strtolower(antrian_env('APP_ENV', 'production')) === 'production' ? 'view' : 'mock')),
                 'host' => antrian_env('SIPP_DB_HOST', '127.0.0.1'),
                 'port' => (int) antrian_env('SIPP_DB_PORT', '3306'),
                 'name' => antrian_env('SIPP_DB_NAME', 'sipp_db'),

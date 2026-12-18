@@ -40,7 +40,9 @@ try {
 
     if ($method === 'GET' && $action === 'meta') {
         $isPwa = ((string) ($_GET['pwa'] ?? '0')) === '1';
-        $zi->recordVisit($today, 'litigant', $isPwa);
+        if ($guard->consumeRateLimit('litigant_visit|' . $guard->ipHash(), 60, 60)) {
+            $zi->recordVisit($today, 'litigant', $isPwa);
+        }
 
         $openTime = (string) $settings['queue_open_time'];
         $closeTime = (string) $settings['queue_close_time'];
@@ -218,6 +220,10 @@ try {
     }
 
     if ($method === 'POST' && $action === 'logout_session') {
+        $tokenHash = $guard->resolveLitigantTokenHash();
+        if ($tokenHash !== null) {
+            $engine->revokeLitigantSession($tokenHash, $today);
+        }
         $guard->clearLitigantCookie();
         HttpResponse::json(['ok' => true]);
     }

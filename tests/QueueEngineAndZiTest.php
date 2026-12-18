@@ -145,7 +145,7 @@ return [
         $engine = new QueueEngineService($pdo, $guard, $sipp, $matcher, $geo, $qr, $config);
         $today = '2026-12-08';
 
-        // 1. Pihak daftar langsung di titik PA Sanggau -> langsung auto check-in ARRIVED_VERIFIED.
+        // 1. Pihak daftar di titik PA Sanggau -> tetap PRE_QUEUE (wajib verifikasi QR Dinamis / ACC petugas).
         $atCourt = $engine->registerPreQueue([
             'nama' => 'Hendra Wijaya',
             'nik' => '6103012104850003',
@@ -154,9 +154,8 @@ return [
             'accuracy_m' => 18.0,
         ], $today, '2026-12-08 07:10:00');
         TestAssert::isTrue($atCourt['ok'], 'Pendaftaran di area pengadilan harus sukses.');
-        TestAssert::isTrue((bool) $atCourt['auto_checked_in'], 'Harus auto check-in.');
-        TestAssert::same('ARRIVED_VERIFIED', $atCourt['entry']['status']);
-        TestAssert::same('auto_geofence', $atCourt['entry']['verification_method']);
+        TestAssert::isFalse((bool) $atCourt['auto_checked_in'], 'GPS saja tidak boleh auto check-in tanpa QR/petugas.');
+        TestAssert::same('PRE_QUEUE', $atCourt['entry']['status']);
 
         // 2. Pihak daftar dari 50 km jauh lalu teleport dalam 10 detik ke pengadilan -> auto check-in WAJIB diblokir.
         $farReg = $engine->registerPreQueue([

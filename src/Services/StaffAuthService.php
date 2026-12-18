@@ -67,10 +67,12 @@ final class StaffAuthService
         $ipHash = $this->guard->ipHash();
         $bucket = 'staff_login|' . $ipHash . '|' . strtolower($cleanUser);
         $ipGlobalBucket = 'staff_login_ip|' . $ipHash;
+        $accountBucket = 'staff_login_user|' . strtolower($cleanUser);
 
         if (
             !$this->guard->consumeRateLimit($bucket, 5, 900)
             || !$this->guard->consumeRateLimit($ipGlobalBucket, 15, 900)
+            || ($cleanUser !== '' && !$this->guard->consumeRateLimit($accountBucket, 15, 900))
         ) {
             return [
                 'ok' => false,
@@ -98,13 +100,15 @@ final class StaffAuthService
         }
 
         $twoFaSecret = trim(antrian_env('STAFF_2FA_SECRET', ''));
-        if ($twoFaSecret !== '' && !$this->verifyTotp($twoFaSecret, $totpCode)) {
-            $this->guard->audit('staff', $cleanUser, 'STAFF_2FA_FAILED', 'staff_user', $cleanUser);
-            return [
-                'ok' => false,
-                'code' => 'INVALID_2FA',
-                'message' => 'Kode 2FA (Authenticator) tidak valid atau kedaluwarsa.',
-            ];
+        if ($twoFaSecret !== '') {
+            if (!$this->verifyAndConsumeTotp($twoFaSecret, $totpCode, (int) $user['id'])) {
+                $this->guard->audit('staff', $cleanUser, 'STAFF_2FA_FAILED', 'staff_user', $cleanUser);
+                return [
+                    'ok' => false,
+                    'code' => 'INVALID_2FA',
+                    'message' => 'Kode 2FA (Authenticator) tidak valid, kedaluwarsa, atau sudah digunakan.',
+                ];
+            }
         }
 
         $this->guard->startStaffSession();
@@ -114,6 +118,7 @@ final class StaffAuthService
             'username' => (string) $user['username'],
             'full_name' => (string) $user['full_name'],
             'role' => (string) $user['role'],
+            'pw_sig' => substr(hash('sha256', (string) $user['password_hash']), 0, 16),
         ];
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
@@ -121,28 +126,73 @@ final class StaffAuthService
         $upd->execute([':now' => Helpers::now(), ':id' => (int) $user['id']]);
         $this->guard->audit('staff', (string) $user['username'], 'STAFF_LOGIN_OK', 'staff_user', (string) $user['id']);
 
+        $publicUser = [
+            'id' => (int) $user['id'],
+            'username' => (string) $user['username'],
+            'full_name' => (string) $user['full_name'],
+            'role' => (string) $user['role'],
+        ];
+
         return [
             'ok' => true,
-            'user' => $_SESSION['staff_user'],
+            'user' => $publicUser,
             'csrf_token' => (string) $_SESSION['csrf_token'],
         ];
     }
 
     /**
-     * Mengembalikan informasi petugas yang sedang masuk atau null jika belum terotentikasi.
+     * Mengembalikan informasi petugas aktif dengan verifikasi ulang status dan peran terbaru di DB.
      *
      * @return array<string, mixed>|null
      */
     public function currentStaff(): ?array
     {
         $this->guard->startStaffSession();
-        return isset($_SESSION['staff_user']) && is_array($_SESSION['staff_user'])
-            ? $_SESSION['staff_user']
-            : null;
+        if (!isset($_SESSION['staff_user']) || !is_array($_SESSION['staff_user'])) {
+            return null;
+        }
+        $sess = $_SESSION['staff_user'];
+        $id = (int) ($sess['id'] ?? 0);
+        if ($id <= 0) {
+            $this->destroyStaffSession();
+            return null;
+        }
+
+        $stmt = $this->pdo->prepare(
+            'SELECT id, username, full_name, role, password_hash, is_active
+             FROM staff_users
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!is_array($row) || (int) $row['is_active'] !== 1) {
+            $this->destroyStaffSession();
+            return null;
+        }
+
+        $expectedSig = substr(hash('sha256', (string) $row['password_hash']), 0, 16);
+        $sessionSig = (string) ($sess['pw_sig'] ?? '');
+        if ($sessionSig === '' || !hash_equals($expectedSig, $sessionSig)) {
+            $this->destroyStaffSession();
+            return null;
+        }
+
+        $_SESSION['staff_user']['username'] = (string) $row['username'];
+        $_SESSION['staff_user']['full_name'] = (string) $row['full_name'];
+        $_SESSION['staff_user']['role'] = (string) $row['role'];
+
+        return [
+            'id' => (int) $row['id'],
+            'username' => (string) $row['username'],
+            'full_name' => (string) $row['full_name'],
+            'role' => (string) $row['role'],
+        ];
     }
 
     /**
-     * Mengakhiri sesi petugas secara bersih.
+     * Mengakhiri sesi petugas secara bersih termasuk menghapus cookie sesi di browser.
      */
     public function logout(): void
     {
@@ -151,8 +201,25 @@ final class StaffAuthService
         if (is_array($user)) {
             $this->guard->audit('staff', (string) $user['username'], 'STAFF_LOGOUT', 'staff_user', (string) $user['id']);
         }
+        $this->destroyStaffSession();
+    }
+
+    private function destroyStaffSession(): void
+    {
+        $sessName = session_name();
         $_SESSION = [];
-        session_destroy();
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        if ($sessName !== '' && !headers_sent()) {
+            setcookie($sessName, '', [
+                'expires' => time() - 3600,
+                'path' => '/',
+                'secure' => $this->guard->isSecureRequest(),
+                'httponly' => true,
+                'samesite' => 'Strict',
+            ]);
+        }
     }
 
     /**
@@ -175,9 +242,20 @@ final class StaffAuthService
             if (is_int($defaultVal)) {
                 $val = (string) max(1, (int) $raw);
             } elseif (is_float($defaultVal)) {
-                $val = (string) (float) $raw;
+                $f = (float) $raw;
+                if ($key === 'court_lat') {
+                    $f = max(-90.0, min(90.0, $f));
+                } elseif ($key === 'court_lng') {
+                    $f = max(-180.0, min(180.0, $f));
+                } elseif ($key === 'identity_min_score') {
+                    $f = max(0.5, min(1.0, $f));
+                }
+                $val = (string) $f;
             } else {
                 $val = trim((string) $raw);
+                if (($key === 'queue_open_time' || $key === 'queue_close_time') && !preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]$/', $val)) {
+                    continue;
+                }
             }
 
             if ($this->driver === 'sqlite') {
@@ -200,7 +278,10 @@ final class StaffAuthService
         return Helpers::loadSettings($this->pdo, $allowedDefaults);
     }
 
-    private function verifyTotp(string $base32Secret, string $code): bool
+    /**
+     * Memverifikasi dan mengonsumsi counter TOTP secara atomik (anti-replay paralel).
+     */
+    private function verifyAndConsumeTotp(string $base32Secret, string $code, int $staffId): bool
     {
         $cleanCode = preg_replace('/\D/', '', $code) ?? '';
         if (strlen($cleanCode) !== 6) {
@@ -222,9 +303,12 @@ final class StaffAuthService
         if ($key === '') {
             return false;
         }
+
         $counter = (int) floor(time() / 30);
+        $matchedCounter = null;
         for ($offset = -1; $offset <= 1; $offset++) {
-            $binCounter = pack('N*', 0) . pack('N*', $counter + $offset);
+            $candidateCounter = $counter + $offset;
+            $binCounter = pack('N*', 0) . pack('N*', $candidateCounter);
             $hash = hash_hmac('sha1', $binCounter, $key, true);
             $ord = ord($hash[19]) & 0x0f;
             $otp = (
@@ -234,9 +318,71 @@ final class StaffAuthService
                 (ord($hash[$ord + 3]) & 0xff)
             ) % 1000000;
             if (hash_equals(str_pad((string) $otp, 6, '0', STR_PAD_LEFT), $cleanCode)) {
-                return true;
+                $matchedCounter = $candidateCounter;
+                break;
             }
         }
-        return false;
+        if ($matchedCounter === null) {
+            return false;
+        }
+
+        $settingKey = 'staff_totp_last_counter_' . $staffId;
+        $now = Helpers::now();
+
+        if ($this->driver === 'sqlite') {
+            $this->pdo->exec('BEGIN IMMEDIATE');
+            try {
+                $stmt = $this->pdo->prepare('SELECT setting_value FROM app_settings WHERE setting_key = :k LIMIT 1');
+                $stmt->execute([':k' => $settingKey]);
+                $val = $stmt->fetchColumn();
+                $lastCounter = is_string($val) || is_int($val) ? (int) $val : 0;
+                if ($matchedCounter <= $lastCounter) {
+                    $this->pdo->rollBack();
+                    return false;
+                }
+                $up = $this->pdo->prepare(
+                    'INSERT OR REPLACE INTO app_settings (setting_key, setting_value, updated_by, updated_at)
+                     VALUES (:k, :v, :u, :t)'
+                );
+                $up->execute([':k' => $settingKey, ':v' => (string) $matchedCounter, ':u' => 'system:totp', ':t' => $now]);
+                $this->pdo->commit();
+                return true;
+            } catch (\Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                throw $e;
+            }
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            $ins = $this->pdo->prepare(
+                'INSERT IGNORE INTO app_settings (setting_key, setting_value, updated_by, updated_at)
+                 VALUES (:k, \'0\', :u, :t)'
+            );
+            $ins->execute([':k' => $settingKey, ':u' => 'system:totp', ':t' => $now]);
+
+            $upd = $this->pdo->prepare(
+                'UPDATE app_settings
+                 SET setting_value = :v, updated_by = :u, updated_at = :t
+                 WHERE setting_key = :k AND CAST(setting_value AS UNSIGNED) < :new_counter'
+            );
+            $upd->execute([
+                ':v' => (string) $matchedCounter,
+                ':u' => 'system:totp',
+                ':t' => $now,
+                ':k' => $settingKey,
+                ':new_counter' => $matchedCounter,
+            ]);
+            $consumed = $upd->rowCount() === 1;
+            $this->pdo->commit();
+            return $consumed;
+        } catch (\Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 }

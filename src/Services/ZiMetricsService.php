@@ -140,9 +140,13 @@ final class ZiMetricsService
         $entries = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $visitStmt = $this->pdo->prepare(
-            'SELECT visit_date, page_type, is_pwa_standalone, hit_count
+            "SELECT visit_date,
+                    COUNT(*) AS unique_visits,
+                    COALESCE(SUM(hit_count), 0) AS total_hits,
+                    COALESCE(SUM(CASE WHEN is_pwa_standalone = 1 THEN 1 ELSE 0 END), 0) AS pwa_users
              FROM portal_visits
-             WHERE visit_date BETWEEN :start AND :end'
+             WHERE visit_date BETWEEN :start AND :end AND page_type = 'litigant'
+             GROUP BY visit_date"
         );
         $visitStmt->execute([':start' => $startDate, ':end' => $endDate]);
         $visits = $visitStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -256,15 +260,13 @@ final class ZiMetricsService
         $pwaStandaloneUsers = 0;
 
         foreach ($visits as $v) {
-            if ((string) $v['page_type'] !== 'litigant') {
-                continue;
-            }
             $d = (string) $v['visit_date'];
-            $uniqueVisits++;
-            $totalPageHits += (int) $v['hit_count'];
-            if ((int) $v['is_pwa_standalone'] === 1) {
-                $pwaStandaloneUsers++;
-            }
+            $uCount = (int) $v['unique_visits'];
+            $hCount = (int) $v['total_hits'];
+            $pCount = (int) $v['pwa_users'];
+            $uniqueVisits += $uCount;
+            $totalPageHits += $hCount;
+            $pwaStandaloneUsers += $pCount;
             if (!isset($daily[$d])) {
                 $daily[$d] = [
                     'tanggal' => $d,
@@ -279,10 +281,8 @@ final class ZiMetricsService
                     'rata_rata_bintang' => 0.0,
                 ];
             }
-            $daily[$d]['kunjungan_unik']++;
-            if ((int) $v['is_pwa_standalone'] === 1) {
-                $daily[$d]['pwa_standalone']++;
-            }
+            $daily[$d]['kunjungan_unik'] += $uCount;
+            $daily[$d]['pwa_standalone'] += $pCount;
         }
 
         $starDist = ['5' => 0, '4' => 0, '3' => 0, '2' => 0, '1' => 0];

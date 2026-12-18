@@ -74,11 +74,37 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const res = await fetch(url, {
-    ...init,
-    credentials: 'same-origin',
-    headers,
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+  const externalSignal = init.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...init,
+      credentials: 'same-origin',
+      headers,
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError('Koneksi ke server melebihi batas waktu. Mencoba ulang...', 408, 'REQUEST_TIMEOUT');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
 
   if (res.status === 304) {
     throw new ApiError('NOT_MODIFIED', 304, 'NOT_MODIFIED');
@@ -172,6 +198,7 @@ export const queueApi = {
 
   logoutSession(): Promise<{ ok: true }> {
     setStoredQueueToken('');
+    etagCache.clear();
     return requestJson<{ ok: true }>('/api/v1/queue.php?action=logout_session', {
       method: 'POST',
       body: JSON.stringify({}),
@@ -214,6 +241,7 @@ export const staffApi = {
   },
 
   logout(csrfToken: string): Promise<{ ok: true }> {
+    etagCache.clear();
     return requestJson('/api/v1/staff.php?action=logout', {
       method: 'POST',
       headers: { 'X-CSRF-Token': csrfToken },

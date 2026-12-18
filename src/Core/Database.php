@@ -121,11 +121,14 @@ final class Database
         $port = (int) ($db['port'] ?? 3306);
         $name = (string) ($db['name'] ?? '');
         $charset = (string) ($db['charset'] ?? 'utf8mb4');
-        $user = (string) (($sipp['user'] ?? '') !== '' ? $sipp['user'] : ($db['user'] ?? ''));
-        $pass = (string) (($sipp['user'] ?? '') !== '' ? ($sipp['pass'] ?? '') : ($db['pass'] ?? ''));
+        $sippUser = trim((string) ($sipp['user'] ?? ''));
+        $sippPass = (string) ($sipp['pass'] ?? '');
+        if ($sippUser === '') {
+            throw new \RuntimeException('Kredensial SIPP_DB_USER wajib diisi untuk isolasi read-only (tidak diizinkan fallback ke akun DB aplikasi).');
+        }
 
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $name, $charset);
-        $pdo = new PDO($dsn, $user, $pass, [
+        $pdo = new PDO($dsn, $sippUser, $sippPass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
@@ -151,7 +154,11 @@ final class Database
         try {
             $pdo->exec('SET SESSION TRANSACTION READ ONLY');
         } catch (\PDOException $e) {
-            error_log('[antrian:sipp-ro] Sesi read-only tidak didukung server SIPP (' . $version . '): ' . $e->getMessage());
+            error_log('[antrian:sipp-ro] Gagal mengaktifkan sesi read-only SIPP (' . $version . '): ' . $e->getMessage());
+            $appEnv = strtolower((string) ($this->config['app']['env'] ?? 'production'));
+            if ($appEnv === 'production') {
+                throw new \RuntimeException('Koneksi SIPP gagal mengaktifkan mode baca-saja (READ ONLY).', 0, $e);
+            }
         }
     }
 

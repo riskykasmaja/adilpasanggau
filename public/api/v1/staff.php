@@ -70,6 +70,7 @@ try {
             $code .= $chars[random_int(0, strlen($chars) - 1)];
         }
         $_SESSION['staff_captcha_answer'] = strtolower($code);
+        $_SESSION['staff_captcha_expires_at'] = time() + 300;
 
         $letters = '';
         for ($i = 0; $i < 5; $i++) {
@@ -117,10 +118,11 @@ try {
         } else {
             $guard->startStaffSession();
             $expected = $_SESSION['staff_captcha_answer'] ?? null;
-            unset($_SESSION['staff_captcha_answer']);
+            $expiresAt = (int) ($_SESSION['staff_captcha_expires_at'] ?? 0);
+            unset($_SESSION['staff_captcha_answer'], $_SESSION['staff_captcha_expires_at']);
             $given = strtolower(trim((string) ($body['captcha_answer'] ?? '')));
-            if (!is_string($expected) || $expected === '' || !hash_equals($expected, $given)) {
-                HttpResponse::error('Kode verifikasi keamanan (Captcha) tidak sesuai.', 403, 'CAPTCHA_FAILED');
+            if (!is_string($expected) || $expected === '' || $expiresAt < time() || !hash_equals($expected, $given)) {
+                HttpResponse::error('Kode verifikasi keamanan (Captcha) tidak sesuai atau sudah kedaluwarsa.', 403, 'CAPTCHA_FAILED');
             }
         }
         $res = $staffAuth->login(
@@ -190,6 +192,10 @@ try {
         }
         if ($start > $end) {
             [$start, $end] = [$end, $start];
+        }
+        $daysSpan = (int) floor((strtotime($end) - strtotime($start)) / 86400);
+        if ($daysSpan > 366) {
+            HttpResponse::error('Rentang tanggal laporan maksimal 366 hari.', 400, 'DATE_RANGE_TOO_LARGE');
         }
 
         if ($action === 'zi_export_csv') {

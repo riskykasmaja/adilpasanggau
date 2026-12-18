@@ -5,6 +5,11 @@
  */
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Forbidden\n");
+}
+
 require_once dirname(__DIR__) . '/bootstrap/app.php';
 require_once dirname(__DIR__) . '/config/config.php';
 

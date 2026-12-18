@@ -57,14 +57,15 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
         <div className="mt-4 space-y-4 text-sm leading-relaxed text-[var(--pa-ink)]">
           <section>
             <h3 className="font-bold text-[var(--pa-emerald-deep)]">
-              1. Hak Cipta &amp; Pencatatan DJKI
+              1. Hak Cipta &amp; Privasi
             </h3>
-              <p className="mt-1">
+            <p className="mt-1">
               <strong>ADIL (Antrean Dinamis &amp; Integrasi Lokasi)</strong> — Hak Cipta &copy;
               2026 Pengadilan Agama Sanggau (Mahkamah Agung Republik Indonesia). Pencipta (Hak
-              Moral): Risky Kasmaja &amp; Tim Inovasi Pengadilan Agama Sanggau. Dilindungi
-              Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta (Program Komputer) dan terbuka
-              bebas biaya untuk replikasi satuan kerja lingkungan Mahkamah Agung RI.
+              Moral): Risky Kasmaja &amp; Tim Inovasi Pengadilan Agama Sanggau. Disiapkan untuk
+              pencatatan Program Komputer berdasarkan Undang-Undang Nomor 28 Tahun 2014 tentang
+              Hak Cipta dan terbuka bebas biaya untuk replikasi satuan kerja lingkungan Mahkamah
+              Agung RI.
             </p>
           </section>
 
@@ -101,8 +102,8 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
             </h3>
             <p className="mt-1 text-xs text-[var(--pa-ink-muted)]">
               Seluruh komponen pihak ketiga menggunakan lisensi permisif (MIT, BSD-2-Clause, ISC,
-              Apache-2.0): React, TypeScript, Vite, Tailwind CSS, Lucide Icons, Leaflet,
-              OpenStreetMap, qrcode, dan jsQR sebagaimana tercatat di{' '}
+              Apache-2.0): React, TypeScript, Vite, Tailwind CSS, Motion, Lucide Icons, Leaflet,
+              Esri World Imagery, qrcode, dan jsQR sebagaimana tercatat di{' '}
               <code>THIRD_PARTY_NOTICES.md</code>.
             </p>
           </section>

@@ -27,7 +27,7 @@ final class IdentityMatcher
     public function findBestMatch(string $inputName, string $inputNik, array $candidates): array
     {
         $cleanNik = Helpers::normalizeNik($inputNik);
-        if (strlen($cleanNik) !== 16) {
+        if (strlen($cleanNik) !== 16 || preg_match('/^0+$/', $cleanNik) === 1) {
             return [
                 'matched' => false,
                 'score' => 0.0,
@@ -37,7 +37,8 @@ final class IdentityMatcher
         }
 
         $normInputName = $this->normalizeName($inputName);
-        if (Helpers::strLen($normInputName) < 3) {
+        $inputLen = Helpers::strLen($normInputName);
+        if ($inputLen < 3) {
             return [
                 'matched' => false,
                 'score' => 0.0,
@@ -45,9 +46,17 @@ final class IdentityMatcher
                 'candidate' => null,
             ];
         }
+        if ($inputLen > 150) {
+            return [
+                'matched' => false,
+                'score' => 0.0,
+                'reason' => 'Nama lengkap terlalu panjang (maksimal 150 karakter).',
+                'candidate' => null,
+            ];
+        }
 
         $scored = [];
-        $emptyNikMatches = [];
+        $hasEmptyNikCandidate = false;
 
         foreach ($candidates as $cand) {
             $candNameRaw = (string) ($cand['pihak_nama'] ?? '');
@@ -72,14 +81,9 @@ final class IdentityMatcher
                 continue;
             }
 
-            // Fallback aman bila kolom nomor_indentitas di SIPP kosong pada perkara lama.
-            $fallbackThreshold = max(0.85, $this->minScore);
-            if ($nameSim >= $fallbackThreshold) {
-                $emptyNikMatches[] = [
-                    'score' => round($nameSim, 4),
-                    'has_nik' => false,
-                    'candidate' => $cand,
-                ];
+            // Jangan mengautentikasi mandiri hanya bermodal nama bila NIK SIPP belum valid.
+            if ($nameSim >= 0.85) {
+                $hasEmptyNikCandidate = true;
             }
         }
 
@@ -93,20 +97,11 @@ final class IdentityMatcher
             ];
         }
 
-        if (count($emptyNikMatches) === 1) {
-            return [
-                'matched' => true,
-                'score' => $emptyNikMatches[0]['score'],
-                'reason' => 'Identitas cocok dengan jadwal sidang hari ini.',
-                'candidate' => $emptyNikMatches[0]['candidate'],
-            ];
-        }
-
-        if (count($emptyNikMatches) > 1) {
+        if ($hasEmptyNikCandidate) {
             return [
                 'matched' => false,
                 'score' => 0.0,
-                'reason' => 'Ditemukan lebih dari satu jadwal dengan nama serupa; silakan mendaftar melalui antrean manual petugas.',
+                'reason' => 'NIK pada data perkara SIPP belum lengkap. Silakan mendaftar melalui Petugas PTSP / meja informasi.',
                 'candidate' => null,
             ];
         }
@@ -143,8 +138,10 @@ final class IdentityMatcher
             return 1.0;
         }
 
-        $maxLen = max(strlen($a), strlen($b));
-        $levSim = $maxLen > 0 ? max(0.0, 1.0 - (levenshtein(substr($a, 0, 255), substr($b, 0, 255)) / $maxLen)) : 0.0;
+        $sliceA = function_exists('mb_strcut') ? mb_strcut($a, 0, 255, 'UTF-8') : substr($a, 0, 255);
+        $sliceB = function_exists('mb_strcut') ? mb_strcut($b, 0, 255, 'UTF-8') : substr($b, 0, 255);
+        $maxLen = max(strlen($sliceA), strlen($sliceB));
+        $levSim = $maxLen > 0 ? max(0.0, 1.0 - (levenshtein($sliceA, $sliceB) / $maxLen)) : 0.0;
 
         $tokensA = array_values(array_unique(array_filter(explode(' ', $a))));
         $tokensB = array_values(array_unique(array_filter(explode(' ', $b))));

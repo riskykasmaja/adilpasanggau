@@ -16,6 +16,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { TurnstileWidget } from '../../components/turnstile-widget';
 import { staffApi } from '../../lib/api';
 import { formatDistanceId } from '../../lib/gps';
+import { ensureMonoFont } from '../../lib/load-fonts';
 import type { StaffBoardResponse, StaffEntry, StaffUser } from '../../types/queue';
 
 const OtwMap = lazy(() => import('./otw-map').then((m) => ({ default: m.OtwMap })));
@@ -78,6 +79,19 @@ export function StaffDashboard() {
         setErrorMsg(err.message);
       }
     }
+  }, []);
+
+  useEffect(() => {
+    ensureMonoFont();
+    const id = 'adil-staff-inter-font';
+    if (document.getElementById(id) !== null) {
+      return;
+    }
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+    document.head.appendChild(link);
   }, []);
 
   useEffect(() => {
@@ -217,7 +231,7 @@ export function StaffDashboard() {
             <div>
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/brand/adil-mark-banana.png"
+                  src="/brand/adil-mark-icon.png"
                   alt="ADIL"
                   className="h-8 w-8 object-contain"
                 />
@@ -378,7 +392,7 @@ export function StaffDashboard() {
     roomFilter === 'ALL' ? entries : entries.filter((e) => e.ruangan_nama === roomFilter);
 
   const countArrived = entries.filter(
-    (e) => e.status === 'ARRIVED_VERIFIED' || e.status === 'IN_SESSION',
+    (e) => (e.status === 'ARRIVED_VERIFIED' || e.status === 'IN_SESSION') && !e.gps_anomaly_flag,
   ).length;
   const countOtw = entries.filter((e) => e.status === 'PRE_QUEUE').length;
   const countAnomaly = entries.filter((e) => e.gps_anomaly_flag).length;
@@ -387,12 +401,12 @@ export function StaffDashboard() {
     entries.find((e) => e.id === selectedMapEntryId) ?? topEntry;
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] text-[#f4f6f5]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#09090b] text-[#f4f6f5]">
       <header className="no-print sticky top-0 z-30 flex h-12 w-full items-center justify-between border-b border-white/[0.1] bg-[#0b0b0e] px-4">
-        <div className="flex h-full items-center gap-6 overflow-x-auto">
+        <div className="no-scrollbar flex h-full min-w-0 items-center gap-6 overflow-x-auto">
           <div className="flex shrink-0 items-center gap-2">
             <img
-              src="/brand/adil-mark-banana.png"
+              src="/brand/adil-mark-icon.png"
               alt="ADIL"
               className="h-6 w-6 object-contain"
             />
@@ -519,7 +533,7 @@ export function StaffDashboard() {
               </div>
             </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="grid grid-cols-1 lg:min-h-[calc(100vh-94px)] lg:grid-cols-12">
               <section className="min-w-0 lg:col-span-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] bg-[#0d0d10] px-4 py-2.5 text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -588,8 +602,10 @@ export function StaffDashboard() {
                             <tr
                               key={item.id}
                               onClick={() => setSelectedMapEntryId(item.id)}
-                              className={`cursor-pointer align-top transition-colors ${
-                                isSelected ? 'bg-white/[0.05]' : 'hover:bg-white/[0.025]'
+                              className={`cursor-pointer border-l-2 align-top transition-colors ${
+                                isSelected
+                                  ? 'border-l-[#f59e0b] bg-[#18181b]/80'
+                                  : 'border-l-transparent hover:bg-white/[0.025]'
                               }`}
                             >
                               <td className="tabular-nums px-4 py-3 text-sm font-semibold text-[#f59e0b]">
@@ -669,10 +685,14 @@ export function StaffDashboard() {
                                       type="button"
                                       disabled={busy}
                                       onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
-                                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#f59e0b] px-2.5 py-1.5 text-[11px] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50"
+                                      className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1.5 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+                                        item.gps_anomaly_flag
+                                          ? 'border border-[#f59e0b]/50 bg-[#f59e0b]/10 text-[#fbbf24] hover:bg-[#f59e0b]/20'
+                                          : 'bg-[#f59e0b] text-[#09090b] hover:bg-[#fbbf24]'
+                                      }`}
                                     >
                                       <UserCheck className="h-3 w-3" />
-                                      Konfirmasi Hadir
+                                      {item.gps_anomaly_flag ? 'Verifikasi Manual' : 'Konfirmasi Hadir'}
                                     </button>
                                   )}
                                   {(item.status === 'ARRIVED_VERIFIED' || item.status === 'IN_SESSION') && (
@@ -680,7 +700,11 @@ export function StaffDashboard() {
                                       type="button"
                                       disabled={busy}
                                       onClick={() => void handleTransition(item.id, 'SKIP')}
-                                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/[0.15] bg-[#16161c] px-2.5 py-1.5 text-[11px] font-medium text-[#f4f6f5] transition-colors hover:bg-white/10 disabled:opacity-50"
+                                      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                                        item.gps_anomaly_flag
+                                          ? 'border-[#f59e0b]/50 bg-[#f59e0b]/10 text-[#fbbf24] hover:bg-[#f59e0b]/20'
+                                          : 'border-white/[0.15] bg-[#16161c] text-[#f4f6f5] hover:bg-white/10'
+                                      }`}
                                     >
                                       <SkipForward className="h-3 w-3" />
                                       Geser / Tunda
@@ -838,9 +862,8 @@ export function StaffDashboard() {
         )}
 
       {tab === 'map' && board !== null && (
-        <div className="p-4 sm:p-5">
-        <div className="relative overflow-hidden rounded-[4px] border border-white/[0.1] bg-[#0b0b0e]">
-          <div className="h-[560px] w-full">
+        <div className="flex h-[calc(100vh-48px)] flex-col overflow-hidden bg-[#0b0b0e]">
+          <div className="relative min-h-0 flex-1 w-full">
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">
@@ -849,7 +872,7 @@ export function StaffDashboard() {
               }
             >
               <OtwMap
-                heightClass="h-[560px]"
+                heightClass="h-full"
                 selectedEntryId={selectedMapEntryId}
                 courtLat={board.settings.court_lat}
                 courtLng={board.settings.court_lng}
@@ -857,7 +880,6 @@ export function StaffDashboard() {
                 points={board.map_points}
               />
             </Suspense>
-          </div>
 
           {/* Overlay Kiri & Kanan (Backdrop Pekat bg-zinc-950/85 & Sudut Tajam) */}
           <div className="pointer-events-auto absolute top-4 left-4 z-[400] hidden w-64 space-y-2 lg:block">
@@ -910,26 +932,27 @@ export function StaffDashboard() {
             </div>
           )}
 
-          {/* Overlay Bawah — Timeline Kedatangan (Template 1) */}
-          <div className="border-t border-white/[0.08] bg-[#16161c] px-5 py-3.5">
+          </div>
+
+          {/* Overlay Bawah — Timeline Kedatangan menempel di tepi bawah */}
+          <div className="shrink-0 border-t border-white/[0.1] bg-[#111113] px-5 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <span className="font-medium text-white">Ringkasan Kedatangan Hari Ini</span>
-              <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#8f9b95]">
+              <div className="flex flex-wrap items-center gap-4 tabular-nums text-[11px] text-[#8f9b95]">
                 <span>Sah Tiba: <strong className="text-[#22c55e]">{countArrived}</strong></span>
                 <span>Dalam Perjalanan: <strong className="text-white">{countOtw}</strong></span>
-                <span>Anomali GPS: <strong className="text-[#f59e0b]">{countAnomaly}</strong></span>
+                <span>Anomali GPS: <strong className="text-[#f87171]">{countAnomaly}</strong></span>
               </div>
             </div>
           </div>
         </div>
-        </div>
       )}
 
       {tab === 'zi' && (
-        <div className="p-4 sm:p-5">
+        <div className="w-full min-w-0">
           <Suspense
             fallback={
-              <div className="rounded-[4px] border border-white/[0.1] bg-[#111113] p-8 text-center text-xs text-[#8f9b95]">
+              <div className="flex min-h-[calc(100vh-48px)] items-center justify-center bg-[#09090b] text-xs text-[#8f9b95]">
                 Memuat panel eviden Zona Integritas...
               </div>
             }
@@ -940,10 +963,10 @@ export function StaffDashboard() {
       )}
 
       {tab === 'settings' && board !== null && (
-        <div className="p-4 sm:p-5">
+        <div className="w-full min-w-0">
           <Suspense
             fallback={
-              <div className="rounded-[4px] border border-white/[0.1] bg-[#111113] p-8 text-center text-xs text-[#8f9b95]">
+              <div className="flex min-h-[calc(100vh-48px)] items-center justify-center bg-[#09090b] text-xs text-[#8f9b95]">
                 Memuat pengaturan dan log audit...
               </div>
             }

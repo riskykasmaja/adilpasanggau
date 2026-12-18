@@ -18,13 +18,17 @@ storage/version.json
 vendor/
 frontend/node_modules/
 docs/promosi/remotion-studio/node_modules/
-docs/promosi/*.mp4
+docs/promosi/**/*.mp4
 docs/promosi/clips/
 frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
 .tmp-*
 *.log
+
+# Aturan & workflow agent lokal
+GEMINI.md
+.agents/
 
 # OS & IDE
 .DS_Store

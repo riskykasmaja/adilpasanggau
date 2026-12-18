@@ -209,10 +209,13 @@ final class GithubUpdaterService
         }
 
         $zipPath = $workDir . '/release_' . bin2hex(random_bytes(6)) . '.zip';
+        $targetSha = preg_match('/^[a-f0-9]{40}$/i', (string) ($remote['sha'] ?? ''))
+            ? (string) $remote['sha']
+            : rawurlencode($this->branch);
         $zipUrl = sprintf(
-            'https://codeload.github.com/%s/zip/refs/heads/%s',
+            'https://codeload.github.com/%s/zip/%s',
             $this->repo,
-            rawurlencode($this->branch)
+            $targetSha
         );
 
         try {
@@ -271,18 +274,30 @@ final class GithubUpdaterService
         }
 
         try {
-            // Audit anti Zip-Slip: tolak mentah-mentah entri yang mengandung traversal atau jalur absolut.
+            // Audit anti Zip-Slip & symlink: tolak segmen '..', jalur absolut, null byte, dan symlink Unix.
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $entryName = (string) $zip->getNameIndex($i);
                 $normalized = str_replace('\\', '/', $entryName);
+                $segments = explode('/', $normalized);
+                $hasTraversal = in_array('..', $segments, true);
+
+                $externalAttr = 0;
+                $opsys = 0;
+                $isSymlink = false;
+                if ($zip->getExternalAttributesIndex($i, $opsys, $externalAttr) && $opsys === ZipArchive::OPSYS_UNIX) {
+                    $fileType = ($externalAttr >> 16) & 0170000;
+                    $isSymlink = ($fileType === 0120000);
+                }
+
                 if (
                     $normalized === ''
                     || str_starts_with($normalized, '/')
-                    || str_contains($normalized, '../')
-                    || $normalized === '..'
+                    || str_contains($normalized, ':')
+                    || $hasTraversal
+                    || $isSymlink
                     || str_contains($normalized, "\0")
                 ) {
-                    throw new RuntimeException('Arsip ditolak karena terdeteksi jalur berbahaya (Zip-Slip).');
+                    throw new RuntimeException('Arsip ditolak karena terdeteksi jalur berbahaya (Zip-Slip / symlink).');
                 }
             }
 
@@ -296,25 +311,61 @@ final class GithubUpdaterService
                 throw new RuntimeException('Struktur arsip GitHub tidak valid (folder public/ atau src/ tidak ditemukan).');
             }
 
+            $backupDir = $this->appRoot . '/storage/updates/backup_' . bin2hex(random_bytes(6));
+            @mkdir($backupDir, 0755, true);
+            $backedUp = [];
             $synced = [];
-            foreach (self::ALLOWED_SYNC_TARGETS as $relTarget) {
-                $srcPath = $sourceRoot . '/' . $relTarget;
-                if (!file_exists($srcPath)) {
-                    continue;
-                }
-                $destPath = $this->appRoot . '/' . $relTarget;
+            $appRealRoot = realpath($this->appRoot);
 
-                // Bersihkan berkas hash lama di public/assets sebelum menyalin aset baru.
-                if ($relTarget === 'public' && is_dir($destPath . '/assets') && is_dir($srcPath . '/assets')) {
-                    $this->removeDirectory($destPath . '/assets');
-                }
+            try {
+                foreach (self::ALLOWED_SYNC_TARGETS as $relTarget) {
+                    $srcPath = $sourceRoot . '/' . $relTarget;
+                    if (!file_exists($srcPath) || is_link($srcPath)) {
+                        continue;
+                    }
+                    $destPath = $this->appRoot . '/' . $relTarget;
+                    $destParentReal = realpath(dirname($destPath));
+                    if ($appRealRoot === false || $destParentReal === false || !str_starts_with($destParentReal, $appRealRoot)) {
+                        throw new RuntimeException('Jalur tujuan di luar direktori aplikasi.');
+                    }
 
-                if (is_dir($srcPath)) {
-                    $this->copyDirectory($srcPath, $destPath);
-                } else {
-                    $this->copySingleFile($srcPath, $destPath);
+                    // Backup target lama sebelum menimpa agar bisa rollback bila gagal.
+                    if (file_exists($destPath)) {
+                        $bakTarget = $backupDir . '/' . $relTarget;
+                        if (is_dir($destPath)) {
+                            $this->copyDirectory($destPath, $bakTarget);
+                        } else {
+                            $this->copySingleFile($destPath, $bakTarget);
+                        }
+                        $backedUp[] = $relTarget;
+                    }
+
+                    if ($relTarget === 'public' && is_dir($destPath . '/assets') && is_dir($srcPath . '/assets')) {
+                        $this->removeDirectory($destPath . '/assets');
+                    }
+
+                    if (is_dir($srcPath)) {
+                        $this->copyDirectory($srcPath, $destPath);
+                    } else {
+                        $this->copySingleFile($srcPath, $destPath);
+                    }
+                    $synced[] = $relTarget;
                 }
-                $synced[] = $relTarget;
+            } catch (RuntimeException $e) {
+                foreach ($backedUp as $relTarget) {
+                    $bakTarget = $backupDir . '/' . $relTarget;
+                    $destPath = $this->appRoot . '/' . $relTarget;
+                    if (is_dir($bakTarget)) {
+                        $this->copyDirectory($bakTarget, $destPath);
+                    } elseif (is_file($bakTarget)) {
+                        $this->copySingleFile($bakTarget, $destPath);
+                    }
+                }
+                throw $e;
+            } finally {
+                if (is_dir($backupDir)) {
+                    $this->removeDirectory($backupDir);
+                }
             }
 
             $now = Helpers::now();
@@ -331,6 +382,10 @@ final class GithubUpdaterService
                 'sha' => substr($remoteSha, 0, 7),
                 'synced' => $synced,
             ]);
+
+            if (function_exists('opcache_reset')) {
+                @opcache_reset();
+            }
 
             return [
                 'ok' => true,
@@ -369,6 +424,8 @@ final class GithubUpdaterService
                 CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+                CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
                 CURLOPT_HTTPHEADER => $headers,
             ]);
             $body = curl_exec($ch);
@@ -443,6 +500,9 @@ final class GithubUpdaterService
             }
             $from = $srcDir . '/' . $item;
             $to = $destDir . '/' . $item;
+            if (is_link($from)) {
+                throw new RuntimeException('Symlink tidak diizinkan di dalam paket pembaruan.');
+            }
             if (is_dir($from)) {
                 $this->copyDirectory($from, $to);
             } else {

@@ -23,6 +23,11 @@ final class HttpResponse
         header('X-Permitted-Cross-Domain-Policies: none');
         header("Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'self'");
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (int) ($_SERVER['SERVER_PORT'] ?? 80) === 443;
+        if ($isHttps) {
+            header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+        }
     }
 
     /**

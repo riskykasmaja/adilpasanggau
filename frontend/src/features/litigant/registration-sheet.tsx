@@ -205,7 +205,7 @@ export function RegistrationSheet({
 
               <p className="text-[11px] text-[#595e5c]">
                 {gpsConsent
-                  ? 'Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.'
+                  ? 'Status Sah Tiba aktif setelah memindai QR dinamis di ruang tunggu atau verifikasi petugas.'
                   : 'Centang izin lokasi di atas untuk mengaktifkan tombol ambil antrean.'}
               </p>
             </form>

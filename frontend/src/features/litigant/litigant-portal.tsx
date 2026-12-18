@@ -6,28 +6,29 @@ const PA_SANGGAU_WA_URL = 'https://wa.me/628115660040';
 
 const HERO_SLIDES = [
   {
-    src: '/hero-atrium.jpg',
+    src: '/hero-atrium.webp',
     alt: 'Gedung Pengadilan Agama Sanggau',
     pos: 'object-[54%_38%]',
   },
   {
-    src: '/hero-func-arrival.jpg',
+    src: '/hero-func-arrival.webp',
     alt: 'Pihak pencari keadilan memantau antrean sidang lewat ponsel di halaman PA Sanggau',
     pos: 'object-[46%_28%]',
   },
   {
-    src: '/hero-func-qr.jpg',
+    src: '/hero-func-qr.webp',
     alt: 'Check-in kehadiran sidang dengan pindai QR di Pengadilan Agama Sanggau',
     pos: 'object-[55%_42%]',
   },
   {
-    src: '/hero-slide-3.jpg',
+    src: '/hero-slide-3.webp',
     alt: 'Suasana senja gedung Pengadilan Agama Sanggau',
     pos: 'object-[54%_38%]',
   },
 ] as const;
 import { ApiError, displayApi, queueApi, setStoredQueueToken } from '../../lib/api';
 import { isPwaStandalone, requestCurrentPosition } from '../../lib/gps';
+import { ensureMonoFont } from '../../lib/load-fonts';
 import type { DisplayRoom, LitigantEntry, QueueMetaResponse } from '../../types/queue';
 import { BoardingPassTicket } from './boarding-pass-ticket';
 import { RegistrationSheet } from './registration-sheet';
@@ -48,7 +49,7 @@ function AdilMark({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   const size = variant === 'dark' ? 48 : 36;
   return (
     <img
-      src={variant === 'dark' ? '/brand/adil-mark-banana.png' : '/brand/adil-mark-light.svg'}
+      src={variant === 'dark' ? '/brand/adil-mark-icon.png' : '/brand/adil-mark-light.svg'}
       alt="Logo ADIL"
       width={size}
       height={size}
@@ -61,7 +62,6 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [meta, setMeta] = useState<QueueMetaResponse | null>(null);
   const [entry, setEntry] = useState<LitigantEntry | null>(null);
   const [roomBoard, setRoomBoard] = useState<DisplayRoom | null>(null);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
@@ -74,6 +74,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [slidesReady, setSlidesReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const autoCheckedOnOpenRef = useRef(false);
@@ -117,31 +118,28 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     let alive = true;
     const init = async () => {
       try {
-        const hashMatch = /^#ticket=([a-f0-9]{64})$/i.exec(window.location.hash);
-        if (hashMatch && hashMatch[1]) {
-          setStoredQueueToken(hashMatch[1]);
-          window.history.replaceState({}, '', window.location.pathname);
-        }
-
         const [metaRes, statusRes] = await Promise.all([
           queueApi.getMeta(isPwaStandalone()),
-          queueApi.getStatus(),
+          queueApi.getStatus().catch((err: unknown) => {
+            if (err instanceof ApiError && err.status === 304) {
+              return null;
+            }
+            throw err;
+          }),
         ]);
         if (!alive) {
           return;
         }
         setMeta(metaRes);
-        setEntry(statusRes.entry);
-        if (statusRes.entry !== null) {
-          void loadRoomBoard(statusRes.entry.ruangan_id);
+        if (statusRes !== null) {
+          setEntry(statusRes.entry);
+          if (statusRes.entry !== null) {
+            void loadRoomBoard(statusRes.entry.ruangan_id);
+          }
         }
       } catch (err) {
         if (alive && err instanceof Error) {
           setErrorMsg(err.message);
-        }
-      } finally {
-        if (alive) {
-          setLoading(false);
         }
       }
     };
@@ -199,6 +197,12 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   }, [entryId, entryStatus, entrySurveyRating]);
 
   useEffect(() => {
+    if (entryId !== null || sheetOpen || qrOpen || surveyOpen) {
+      ensureMonoFont();
+    }
+  }, [entryId, sheetOpen, qrOpen, surveyOpen]);
+
+  useEffect(() => {
     if (entryId !== null) {
       return;
     }
@@ -206,12 +210,18 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     if (reduced) {
       return;
     }
+    const readyTimer = window.setTimeout(() => {
+      setSlidesReady(true);
+    }, 3000);
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
       }
     }, 6000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearTimeout(readyTimer);
+      window.clearInterval(timer);
+    };
   }, [entryId]);
 
   useEffect(() => {
@@ -299,16 +309,15 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         setStoredQueueToken(res.session_token);
       }
       setTurnstileToken('');
+      setNama('');
+      setNik('');
+      setGpsConsent(false);
       setEntry(res.entry);
       setSheetOpen(false);
       if (res.entry !== null) {
         void loadRoomBoard(res.entry.ruangan_id);
       }
-      setInfoMsg(
-        res.auto_checked_in
-          ? 'Identitas cocok & Anda sudah berada di pengadilan — kehadiran langsung sah.'
-          : 'Identitas cocok dengan jadwal sidang hari ini.',
-      );
+      setInfoMsg('Identitas cocok. Setibanya di ruang tunggu, pindai QR dinamis atau temui petugas untuk status Sah Tiba.');
     } catch (err) {
       setTurnstileResetKey((k) => k + 1);
       if (err instanceof Error) {
@@ -401,6 +410,9 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       await queueApi.logoutSession();
       setEntry(null);
       setRoomBoard(null);
+      setNama('');
+      setNik('');
+      setGpsConsent(false);
       setAutoTrack(false);
       setSurveyOpen(false);
       autoCheckedOnOpenRef.current = false;
@@ -412,20 +424,15 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="mx-auto flex h-[100dvh] w-full max-w-[460px] items-center justify-center overflow-hidden overscroll-none bg-[#0b120f] text-sm text-[#c2c7c4]">
-        Memuat ADIL...
-      </div>
-    );
-  }
-
   if (entry === null) {
     return (
       <div className="pa-gadget-welcome bg-[#0b120f] text-[#faf9f6] sm:border-x sm:border-white/10">
         {/* Galeri seamless bergaya video: crossfade 2.4s + Ken Burns halus tanpa penanda slide */}
         <div className="pa-welcome-hero">
           {HERO_SLIDES.map((slide, idx) => {
+            if (idx > 0 && !slidesReady) {
+              return null;
+            }
             const active = idx === heroIndex;
             return (
               <img
@@ -450,9 +457,8 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
         {/* Zona Identitas + Judul Tenang + 1 Tombol Utama + Footer Hukum */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="pa-welcome-body"
         >
           <div className="inline-flex items-center gap-3">
@@ -478,21 +484,24 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
 
           <motion.button
             type="button"
-            whileTap={{ scale: 0.985 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => {
+              if (meta === null) {
+                return;
+              }
               setErrorMsg(null);
               setSheetOpen(true);
             }}
-            className="mt-4 flex min-h-[48px] w-full items-center justify-between rounded-[2px] bg-[#faf9f6] px-5 py-2.5 text-[14.5px] font-semibold tracking-[-0.005em] text-[#0e1a15] transition-colors hover:bg-white"
+            className="mt-4 flex min-h-[48px] w-full touch-manipulation select-none items-center justify-between rounded-[2px] bg-[#faf9f6] px-5 py-2.5 text-[14.5px] font-semibold tracking-[-0.005em] text-[#0e1a15] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.98]"
           >
             <span>Ambil Nomor Antrean</span>
             <IconArrowRight className="h-4.5 w-4.5 text-[#0e1a15]" />
           </motion.button>
 
           <div className="mt-3 space-y-1 text-[11px] leading-snug text-[#a2a8a5]">
-            <p>Nomor antrean menyesuaikan otomatis saat Anda tiba di pengadilan.</p>
+            <p>Status Sah Tiba aktif setelah memindai QR dinamis di ruang tunggu atau verifikasi petugas.</p>
             <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[10.5px] text-[#7c8380]">
-              <span>
+              <span className="min-h-[16px]">
                 Layanan {meta?.operating.open_time ?? '06:00'}–{meta?.operating.close_time ?? '14:00'}{' '}
                 WIB
                 {meta !== null && !meta.operating.is_open ? ' · Tutup' : ''}
@@ -501,7 +510,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 href={PA_SANGGAU_WA_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-[#c9a252] transition-colors hover:text-[#faf9f6]"
+                className="inline-flex min-h-[44px] touch-manipulation select-none items-center gap-1.5 text-[#c9a252] transition-[color,transform,opacity] duration-150 hover:text-[#faf9f6] active:scale-[0.98] active:opacity-80"
               >
                 <IconWhatsApp className="h-3.5 w-3.5" />
                 Bantuan WhatsApp
@@ -509,7 +518,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             </div>
           </div>
 
-          <footer className="mt-3.5 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5 text-[10px] leading-snug text-[#8d9490]">
+          <footer className="pa-welcome-footer mt-3.5 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5 text-[10px] leading-snug text-[#8d9490]">
             <div>
               <p className="text-[#c8cdca]">&copy; 2026 Pengadilan Agama Sanggau</p>
               <p>Risky Kasmaja &amp; Tim Inovasi PA Sanggau</p>
@@ -517,7 +526,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
             <button
               type="button"
               onClick={onOpenLegal}
-              className="inline-flex min-h-[44px] shrink-0 items-center text-[10.5px] text-[#d6dbd8] underline underline-offset-4 transition-colors hover:text-white"
+              className="inline-flex min-h-[44px] shrink-0 touch-manipulation select-none items-center text-[10.5px] text-[#d6dbd8] underline underline-offset-4 transition-[color,transform,opacity] duration-150 hover:text-white active:scale-[0.98] active:opacity-80"
             >
               Hak Cipta &amp; Privasi
             </button>

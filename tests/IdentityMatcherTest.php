@@ -71,13 +71,21 @@ return [
         $matcher = new IdentityMatcher(0.80);
         $res = $matcher->findBestMatch('Siti Aminah', '610301', $sampleCandidates);
         TestAssert::isFalse($res['matched'], 'NIK kurang dari 16 digit wajib ditolak.');
+        $zeros = $matcher->findBestMatch('Siti Aminah', '0000000000000000', $sampleCandidates);
+        TestAssert::isFalse($zeros['matched'], 'NIK placeholder seluruh nol wajib ditolak.');
     },
 
-    'IdentityMatcher: fallback aman bila NIK di SIPP kosong dan nama unik >= 85%' => static function () use ($sampleCandidates): void {
+    'IdentityMatcher: tolak autentikasi mandiri jika NIK di SIPP kosong' => static function () use ($sampleCandidates): void {
         $matcher = new IdentityMatcher(0.80);
         $res = $matcher->findBestMatch('Ahmad Fauzi', '6103011205880003', $sampleCandidates);
-        TestAssert::isTrue($res['matched'], 'Kandidat tunggal tanpa NIK di SIPP + nama >= 85% harus lolos.');
-        TestAssert::same(102, $res['candidate']['sipp_jadwal_id']);
+        TestAssert::isFalse($res['matched'], 'Kandidat tanpa NIK valid di SIPP wajib ditolak dan diarahkan ke petugas.');
+    },
+
+    'IdentityMatcher: tolak input nama melebihi 150 karakter (anti bypass levenshtein)' => static function () use ($sampleCandidates): void {
+        $matcher = new IdentityMatcher(0.80);
+        $longName = str_repeat('a', 3000);
+        $res = $matcher->findBestMatch($longName, '6103014502910001', $sampleCandidates);
+        TestAssert::isFalse($res['matched'], 'Input nama sangat panjang wajib ditolak.');
     },
 
     'IdentityMatcher: tolak jika NIK SIPP kosong dan terdapat 2 nama ambigu' => static function (): void {

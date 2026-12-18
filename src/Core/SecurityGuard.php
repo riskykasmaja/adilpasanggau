@@ -35,34 +35,33 @@ final class SecurityGuard
             return $remote !== '' ? $remote : '0.0.0.0';
         }
 
-        $cfIp = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
-        if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP) !== false) {
-            return $cfIp;
+        $trustCfHeader = strtolower(trim((string) antrian_env('TRUST_CLOUDFLARE_HEADER', '0'))) === '1';
+        if ($trustCfHeader) {
+            $cfIp = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+            if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP) !== false) {
+                return $cfIp;
+            }
         }
 
+        // Parse X-Forwarded-For kanan-ke-kiri: lewati hop proxy tepercaya, ambil IP tak tepercaya pertama.
         $xff = trim((string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
         if ($xff !== '') {
-            $first = trim(explode(',', $xff)[0]);
-            if ($first !== '' && filter_var($first, FILTER_VALIDATE_IP) !== false) {
-                return $first;
+            $parts = array_reverse(explode(',', $xff));
+            foreach ($parts as $part) {
+                $candidate = trim($part);
+                if ($candidate === '' || filter_var($candidate, FILTER_VALIDATE_IP) === false) {
+                    continue;
+                }
+                if (!$this->isTrustedProxy($candidate)) {
+                    return $candidate;
+                }
             }
         }
 
         return $remote;
     }
 
-    private function isTrustedProxy(string $ip): bool
-    {
-        foreach ($this->trustedProxyCidrs as $cidr) {
-            $cidr = trim($cidr);
-            if ($cidr !== '' && $this->ipMatchesCidr($ip, $cidr)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private function ipMatchesCidr(string $ip, string $cidr): bool
+    public static function ipInCidr(string $ip, string $cidr): bool
     {
         if (!str_contains($cidr, '/')) {
             return $ip === $cidr;
@@ -90,6 +89,17 @@ final class SecurityGuard
         return (ord($ipBin[$bytes]) & $mask) === (ord($subBin[$bytes]) & $mask);
     }
 
+    private function isTrustedProxy(string $ip): bool
+    {
+        foreach ($this->trustedProxyCidrs as $cidr) {
+            $cidr = trim($cidr);
+            if ($cidr !== '' && self::ipInCidr($ip, $cidr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Menghasilkan hash HMAC-SHA256 deterministik (dipakai untuk NIK, token sesi, dan IP).
      */
@@ -108,13 +118,14 @@ final class SecurityGuard
     }
 
     /**
-     * Menghasilkan hash pengunjung harian yang unlinkable antar-hari demi kepatuhan UU PDP.
+     * Menghasilkan hash pengunjung harian yang unlinkable antar-hari tanpa User-Agent
+     * agar tidak dapat dibanjiri oleh satu IP dengan variasi header User-Agent.
      */
     public function dailyVisitorHash(string $visitDate, ?string $ip = null, ?string $userAgent = null): string
     {
+        unset($userAgent);
         $resolvedIp = $ip ?? $this->clientIp();
-        $resolvedUa = $userAgent ?? (string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown');
-        return $this->hmac($visitDate . '|' . $resolvedIp . '|' . $resolvedUa, 'daily_visit');
+        return $this->hmac($visitDate . '|' . $resolvedIp, 'daily_visit');
     }
 
     /**
@@ -131,7 +142,7 @@ final class SecurityGuard
         ];
     }
 
-    private function isSecureRequest(): bool
+    public function isSecureRequest(): bool
     {
         if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
             return true;
@@ -140,7 +151,7 @@ final class SecurityGuard
             return true;
         }
         $remote = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
-        $proxyTrusted = $this->trustedProxyCidrs === [] || ($remote !== '' && $this->isTrustedProxy($remote));
+        $proxyTrusted = $this->trustedProxyCidrs !== [] && $remote !== '' && $this->isTrustedProxy($remote);
         return $proxyTrusted && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     }
 
@@ -240,34 +251,48 @@ final class SecurityGuard
     }
 
     /**
-     * Memverifikasi permintaan mutasi berasal dari origin/host yang sama (pertahanan CSRF lintas-origin).
+     * Memverifikasi permintaan mutasi berasal dari origin (scheme + host + port) yang sama.
      */
     public function verifySameOrigin(): bool
     {
-        $host = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? '')));
-        if ($host === '') {
+        $rawHost = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        if ($rawHost === '') {
             return true;
         }
+        $expectedScheme = $this->isSecureRequest() ? 'https' : 'http';
+        $expectedHostParts = explode(':', $rawHost);
+        $expectedHostname = $expectedHostParts[0];
+        $expectedPort = isset($expectedHostParts[1])
+            ? (int) $expectedHostParts[1]
+            : ($expectedScheme === 'https' ? 443 : 80);
+
+        $matchesExpected = static function (string $url) use ($expectedScheme, $expectedHostname, $expectedPort): bool {
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            if ($host === '' || ($scheme !== 'http' && $scheme !== 'https')) {
+                return false;
+            }
+            $portRaw = parse_url($url, PHP_URL_PORT);
+            $port = ($portRaw !== null && $portRaw !== false)
+                ? (int) $portRaw
+                : ($scheme === 'https' ? 443 : 80);
+            return $scheme === $expectedScheme && $host === $expectedHostname && $port === $expectedPort;
+        };
+
         $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
         if ($origin !== '') {
-            $parsedHost = strtolower((string) parse_url($origin, PHP_URL_HOST));
-            $parsedPort = parse_url($origin, PHP_URL_PORT);
-            $originAuthority = $parsedPort !== null && $parsedPort !== false
-                ? $parsedHost . ':' . $parsedPort
-                : $parsedHost;
-            return $parsedHost !== '' && ($originAuthority === $host || $parsedHost === explode(':', $host)[0]);
+            return $matchesExpected($origin);
         }
         $referer = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
         if ($referer !== '') {
-            $refHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
-            return $refHost !== '' && $refHost === explode(':', $host)[0];
+            return $matchesExpected($referer);
         }
         // Fail-closed di produksi saat permintaan HTTP nyata tidak mengirim Origin maupun Referer.
         return $this->appEnv !== 'production';
     }
 
     /**
-     * Menegakkan rate limiter berbasis database per bucket (misal IP + endpoint).
+     * Menegakkan rate limiter atomik berbasis database per bucket (misal IP + endpoint).
      * Mengembalikan true bila masih diizinkan, false jika melebihi batas.
      */
     public function consumeRateLimit(string $bucketName, int $maxHits, int $windowSeconds, ?int $nowTs = null): bool
@@ -281,41 +306,70 @@ final class SecurityGuard
             $cleanStmt->execute([':now' => $now]);
         }
 
-        $stmt = $this->pdo->prepare(
-            'SELECT hits, window_started_at, expires_at FROM rate_limits WHERE bucket_key = :key'
-        );
-        $stmt->execute([':key' => $key]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($this->driver === 'sqlite') {
+            $this->pdo->exec('BEGIN IMMEDIATE');
+            try {
+                $stmt = $this->pdo->prepare(
+                    'SELECT hits, expires_at FROM rate_limits WHERE bucket_key = :key'
+                );
+                $stmt->execute([':key' => $key]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!is_array($row) || (int) $row['expires_at'] < $now) {
-            if ($this->driver === 'sqlite') {
-                $up = $this->pdo->prepare(
-                    'INSERT OR REPLACE INTO rate_limits (bucket_key, hits, window_started_at, expires_at)
-                     VALUES (:key, 1, :start, :exp)'
-                );
-            } else {
-                $up = $this->pdo->prepare(
-                    'INSERT INTO rate_limits (bucket_key, hits, window_started_at, expires_at)
-                     VALUES (:key, 1, :start, :exp)
-                     ON DUPLICATE KEY UPDATE hits = 1, window_started_at = VALUES(window_started_at), expires_at = VALUES(expires_at)'
-                );
+                if (!is_array($row) || (int) $row['expires_at'] < $now) {
+                    $up = $this->pdo->prepare(
+                        'INSERT OR REPLACE INTO rate_limits (bucket_key, hits, window_started_at, expires_at)
+                         VALUES (:key, 1, :start, :exp)'
+                    );
+                    $up->execute([
+                        ':key' => $key,
+                        ':start' => $now,
+                        ':exp' => $now + $windowSeconds,
+                    ]);
+                    $this->pdo->commit();
+                    return true;
+                }
+
+                $nextHits = (int) $row['hits'] + 1;
+                if ($nextHits > $maxHits) {
+                    $this->pdo->commit();
+                    return false;
+                }
+
+                $upd = $this->pdo->prepare('UPDATE rate_limits SET hits = hits + 1 WHERE bucket_key = :key');
+                $upd->execute([':key' => $key]);
+                $this->pdo->commit();
+                return true;
+            } catch (\Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                throw $e;
             }
-            $up->execute([
-                ':key' => $key,
-                ':start' => $now,
-                ':exp' => $now + $windowSeconds,
-            ]);
-            return true;
         }
 
-        $nextHits = (int) $row['hits'] + 1;
-        if ($nextHits > $maxHits) {
-            return false;
-        }
+        $up = $this->pdo->prepare(
+            'INSERT INTO rate_limits (bucket_key, hits, window_started_at, expires_at)
+             VALUES (:key, 1, :start, :exp)
+             ON DUPLICATE KEY UPDATE
+               window_started_at = IF(expires_at < :now1, :start2, window_started_at),
+               expires_at = IF(expires_at < :now2, :exp2, expires_at),
+               hits = IF(expires_at < :now3, 1, hits + 1)'
+        );
+        $exp = $now + $windowSeconds;
+        $up->execute([
+            ':key' => $key,
+            ':start' => $now,
+            ':exp' => $exp,
+            ':now1' => $now,
+            ':start2' => $now,
+            ':now2' => $now,
+            ':exp2' => $exp,
+            ':now3' => $now,
+        ]);
 
-        $upd = $this->pdo->prepare('UPDATE rate_limits SET hits = :hits WHERE bucket_key = :key');
-        $upd->execute([':hits' => $nextHits, ':key' => $key]);
-        return true;
+        $check = $this->pdo->prepare('SELECT hits FROM rate_limits WHERE bucket_key = :key');
+        $check->execute([':key' => $key]);
+        return ((int) $check->fetchColumn()) <= $maxHits;
     }
 
     /**

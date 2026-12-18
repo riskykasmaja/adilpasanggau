@@ -5,6 +5,11 @@
  */
 declare(strict_types=1);
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("Forbidden\n");
+}
+
 require_once dirname(__DIR__) . '/bootstrap/app.php';
 require_once dirname(__DIR__) . '/config/config.php';
 
@@ -28,8 +33,12 @@ try {
 
     $clearCoords = $pdo->prepare(
         'UPDATE queue_entries
-         SET last_lat = NULL, last_lng = NULL, last_accuracy_m = NULL, gps_purged_at = :now
-         WHERE sidang_date < :today AND (last_lat IS NOT NULL OR last_lng IS NOT NULL)'
+         SET last_lat = NULL,
+             last_lng = NULL,
+             last_accuracy_m = NULL,
+             pihak_nama_label = pihak_nama_masked,
+             gps_purged_at = :now
+         WHERE sidang_date < :today AND (last_lat IS NOT NULL OR last_lng IS NOT NULL OR pihak_nama_label <> pihak_nama_masked)'
     );
     $clearCoords->execute([':now' => $now, ':today' => $today]);
     $purgedEntries = $clearCoords->rowCount();

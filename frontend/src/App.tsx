@@ -30,10 +30,36 @@ export function App() {
   const [legalOpen, setLegalOpen] = useState(false);
 
   useEffect(() => {
+    window.sessionStorage.removeItem('adil_chunk_reloaded');
     const onPop = () => setRoute(resolvePath());
+    const onPreloadError = () => {
+      if (window.sessionStorage.getItem('adil_chunk_reloaded') === '1') {
+        return;
+      }
+      window.sessionStorage.setItem('adil_chunk_reloaded', '1');
+      window.location.reload();
+    };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('vite:preloadError', onPreloadError);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('vite:preloadError', onPreloadError);
+    };
   }, []);
+
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (route === '/petugas' || route === '/display') {
+      if (meta === null) {
+        meta = document.createElement('meta');
+        meta.name = 'robots';
+        document.head.appendChild(meta);
+      }
+      meta.content = 'noindex, nofollow';
+    } else if (meta !== null) {
+      meta.content = 'index, follow';
+    }
+  }, [route]);
 
   const navigate = (next: RoutePath) => {
     if (next === route) {
@@ -82,10 +108,10 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="staff-dark-shell flex min-h-screen flex-col bg-[#0b0b0e] text-[#f4f4f5]"
+        className="staff-dark-shell flex min-h-screen w-full flex-col overflow-x-hidden bg-[#09090b] text-[#f4f4f5]"
         style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}
       >
-        <main className="flex flex-1 flex-col">
+        <main className="flex min-w-0 flex-1 flex-col">
           <Suspense
             fallback={
               <div className="mx-auto max-w-4xl px-5 py-12 text-center text-sm text-[#8f9b95]">

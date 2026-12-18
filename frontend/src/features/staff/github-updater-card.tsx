@@ -93,18 +93,19 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
     (hosting.has_curl || hosting.has_openssl);
 
   return (
-    <section className="rounded-[14px] border border-white/[0.08] bg-[#141619] p-5 text-[#f4f6f5]">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
-        <div>
+    <section className="divide-y divide-white/[0.08] text-[#f4f4f5]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <GitBranch className="h-4 w-4 text-[#34d399]" />
-            <h2 className="font-brand text-base font-semibold text-[#0e1a15]">
+            <GitBranch className="h-4 w-4 shrink-0 text-[#4ade80]" />
+            <h2 className="font-brand text-sm font-semibold text-[#f4f4f5]">
               Pembaruan Sistem dari GitHub (Admin Only)
             </h2>
           </div>
-          <p className="mt-0.5 text-xs text-[#8f9b95]">
-            Pembaruan aman tanpa SSH/git CLI (cURL + ZipArchive PHP). Berkas <code>.env</code> dan
-            folder <code>storage/</code> tidak pernah ditimpa.
+          <p className="mt-0.5 text-xs text-[#a1a1aa]">
+            Pembaruan aman tanpa SSH/git CLI (cURL + ZipArchive PHP). Berkas{' '}
+            <code className="font-mono text-[#d4d4d8]">.env</code> dan folder{' '}
+            <code className="font-mono text-[#d4d4d8]">storage/</code> tidak pernah ditimpa.
           </p>
         </div>
 
@@ -112,7 +113,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
           type="button"
           disabled={checking || applying}
           onClick={() => void handleCheck()}
-          className="rounded-full border border-white/10 bg-white/[0.05] font-medium text-[#c4ccc8] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/[0.12] bg-[#18181b] px-3.5 py-1.5 text-xs font-medium text-[#f4f4f5] transition-colors hover:bg-white/10 disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
           {checking ? 'Memeriksa GitHub...' : 'Cek Update GitHub'}
@@ -120,56 +121,72 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
       </div>
 
       {infoMsg !== null && (
-        <div className="mt-3 border-l-2 border-[#166534] bg-[#edf7f0] px-3 py-2 text-xs text-[#166534]">
+        <div className="border-l-2 border-[#22c55e] bg-[#22c55e]/10 px-6 py-3 text-xs text-[#4ade80]">
           {infoMsg}
         </div>
       )}
       {errorMsg !== null && (
-        <div className="mt-3 border-l-2 border-[#b42318] bg-[#fef3f2] px-3 py-2 text-xs text-[#b42318]">
+        <div className="border-l-2 border-[#ef4444] bg-[#ef4444]/10 px-6 py-3 text-xs text-[#f87171]">
           {errorMsg}
         </div>
       )}
 
       {diag !== null && (
-        <div className="mt-4 grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
-          <div className="space-y-1.5 rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3.5">
-            <p className="font-semibold text-[#0e1a15]">Versi Terpasang</p>
-            <p className="font-mono text-xs text-[#0e1a15]">
+        <div className="grid grid-cols-1 divide-y divide-white/[0.08] text-xs md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="min-w-0 space-y-1.5 px-6 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#a1a1aa]">
+              Versi Terpasang
+            </p>
+            <p className="font-mono text-sm font-semibold text-[#f4f4f5]">
               v{diag.app_version}
               {diag.installed_short_sha !== '' ? ` · ${diag.installed_short_sha}` : ' · awal'}
             </p>
-            <p className="text-[11px] text-[#8f9b95]">
+            <p className="text-[11px] text-[#a1a1aa]">
               Sumber:{' '}
-              <code className="font-mono text-[#0e1a15]">
+              <code className="break-all font-mono text-[#d4d4d8]">
                 {diag.repo}@{diag.branch}
               </code>
             </p>
             {diag.installed_at !== '' && (
-              <p className="text-[11px] text-[#8f9b95]">
+              <p className="text-[11px] text-[#a1a1aa]">
                 Terakhir diperbarui: {diag.installed_at}
               </p>
             )}
           </div>
 
-          <div className="space-y-1.5 rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3.5">
-            <p className="inline-flex items-center gap-1.5 font-semibold text-[#0e1a15]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#166534]" />
+          <div className="min-w-0 space-y-2 px-6 py-4">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#a1a1aa]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#4ade80]" />
               Kesiapan Hosting cPanel
             </p>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
-              <span>PHP {diag.hosting.php_version}</span>
-              <span className={diag.hosting.has_curl ? 'text-[#166534]' : 'text-[#866224]'}>
+            <div className="flex flex-wrap gap-2 font-mono text-[11px]">
+              <span className="rounded-[4px] border border-white/[0.1] bg-[#18181b] px-2 py-0.5 text-[#d4d4d8]">
+                PHP {diag.hosting.php_version}
+              </span>
+              <span
+                className={`rounded-[4px] border px-2 py-0.5 ${
+                  diag.hosting.has_curl
+                    ? 'border-[#22c55e]/20 bg-[#22c55e]/10 text-[#4ade80]'
+                    : 'border-[#f59e0b]/20 bg-[#f59e0b]/10 text-[#fbbf24]'
+                }`}
+              >
                 cURL: {diag.hosting.has_curl ? 'OK' : 'Fallback'}
               </span>
-              <span className={diag.hosting.has_zip ? 'text-[#166534]' : 'text-[#b42318]'}>
+              <span
+                className={`rounded-[4px] border px-2 py-0.5 ${
+                  diag.hosting.has_zip
+                    ? 'border-[#22c55e]/20 bg-[#22c55e]/10 text-[#4ade80]'
+                    : 'border-[#ef4444]/20 bg-[#ef4444]/10 text-[#f87171]'
+                }`}
+              >
                 ZipArchive: {diag.hosting.has_zip ? 'OK' : 'OFF'}
               </span>
               <span
-                className={
+                className={`rounded-[4px] border px-2 py-0.5 ${
                   diag.hosting.writable_root && diag.hosting.writable_public
-                    ? 'text-[#166534]'
-                    : 'text-[#b42318]'
-                }
+                    ? 'border-[#22c55e]/20 bg-[#22c55e]/10 text-[#4ade80]'
+                    : 'border-[#ef4444]/20 bg-[#ef4444]/10 text-[#f87171]'
+                }`}
               >
                 Izin Tulis: {diag.hosting.writable_root && diag.hosting.writable_public ? 'OK' : 'NO'}
               </span>
@@ -179,15 +196,15 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
       )}
 
       {remote !== null && (
-        <div className="mt-4 border border-white/[0.08] bg-white/[0.03] p-3.5 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="font-semibold text-[#0e1a15]">
+        <div className="px-6 py-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-semibold text-[#f4f4f5]">
                 Commit Terbaru GitHub:{' '}
-                <code className="font-mono text-[#866224]">{remote.short_sha}</code>
+                <code className="break-all font-mono text-[#fbbf24]">{remote.short_sha}</code>
               </p>
-              <p className="mt-0.5 text-white">{remote.message}</p>
-              <p className="mt-0.5 text-[11px] text-[#8f9b95]">
+              <p className="mt-1 break-words text-[#e4e4e7]">{remote.message}</p>
+              <p className="mt-0.5 text-[11px] text-[#a1a1aa]">
                 {remote.author} · {remote.date}
               </p>
             </div>
@@ -197,9 +214,9 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                 type="button"
                 disabled={!readyForUpdate || applying}
                 onClick={() => setConfirmApply(true)}
-                className="rounded-full bg-[#f59e0b] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+                className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#f59e0b] px-3.5 py-1.5 text-xs font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50"
               >
-                <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
+                <CloudDownload className="h-3.5 w-3.5 text-[#09090b]" />
                 Pasang Update Sekarang
               </button>
             )}
@@ -207,15 +224,15 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
 
           {confirmApply && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
-              <p className="text-[11.5px] font-medium text-[#866224]">
-                Konfirmasi: pasang commit <code>{remote.short_sha}</code> ke server hosting ini?
+              <p className="text-[11.5px] font-medium text-[#fbbf24]">
+                Konfirmasi: pasang commit <code className="font-mono">{remote.short_sha}</code> ke server hosting ini?
               </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={applying}
                   onClick={() => setConfirmApply(false)}
-                  className="rounded-full border border-white/10 bg-white/[0.05] font-medium text-[#c4ccc8] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-3 py-1.5 text-xs"
+                  className="rounded-[4px] border border-white/[0.12] bg-[#18181b] px-3 py-1.5 text-xs font-medium text-[#d4d4d8] transition-colors hover:bg-white/10 disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -223,9 +240,9 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => void handleApply()}
-                  className="rounded-full bg-[#f59e0b] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                  className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#f59e0b] px-3.5 py-1.5 text-xs font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50"
                 >
-                  <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
+                  <CloudDownload className="h-3.5 w-3.5 text-[#09090b]" />
                   {applying ? 'Memasang Update...' : 'Ya, Pasang Sekarang'}
                 </button>
               </div>

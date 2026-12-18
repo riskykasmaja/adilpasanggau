@@ -91,20 +91,20 @@ final class QueueEngineService
         $nikHash = $this->guard->hmac($cleanNik, 'pihak_nik');
         $nikMasked = Helpers::maskNik($cleanNik);
         $tokenPair = $this->guard->issueLitigantToken();
-        $autoCheckIn = $geo['inside_geofence'] && $geo['accuracy_ok'];
+        $autoCheckIn = false;
 
-        $this->pdo->beginTransaction();
+        $this->beginWriteTransaction();
         try {
             $existingStmt = $this->pdo->prepare(
                 'SELECT id, status, last_lat, last_lng, last_ping_at, gps_anomaly_flag
                  FROM queue_entries
-                 WHERE sidang_date = :d AND sipp_jadwal_id = :jid AND pihak_role = :role AND nik_hash = :nh'
+                 WHERE sidang_date = :d AND sipp_jadwal_id = :jid AND pihak_role = :role
+                 LIMIT 1'
             );
             $existingStmt->execute([
                 ':d' => $today,
                 ':jid' => (int) $cand['sipp_jadwal_id'],
                 ':role' => (string) $cand['pihak_role'],
-                ':nh' => $nikHash,
             ]);
             $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -119,15 +119,9 @@ final class QueueEngineService
                     ];
                 }
                 $entryId = (int) $existing['id'];
-                $canPromoteExisting = $autoCheckIn
-                    && $existingStatus === 'PRE_QUEUE'
-                    && (int) $existing['gps_anomaly_flag'] === 0;
                 $upd = $this->pdo->prepare(
                     'UPDATE queue_entries
                      SET session_token_hash = :sth,
-                         status = CASE WHEN :promote = 1 THEN \'ARRIVED_VERIFIED\' ELSE status END,
-                         verification_method = CASE WHEN :promote2 = 1 THEN \'auto_geofence\' ELSE verification_method END,
-                         verified_arrived_at = CASE WHEN :promote3 = 1 THEN COALESCE(verified_arrived_at, :arrived_at) ELSE verified_arrived_at END,
                          last_distance_m = :dist,
                          last_lat = :lat,
                          last_lng = :lng,
@@ -138,10 +132,6 @@ final class QueueEngineService
                 );
                 $upd->execute([
                     ':sth' => $tokenPair['hash'],
-                    ':promote' => $canPromoteExisting ? 1 : 0,
-                    ':promote2' => $canPromoteExisting ? 1 : 0,
-                    ':promote3' => $canPromoteExisting ? 1 : 0,
-                    ':arrived_at' => $now,
                     ':dist' => $geo['distance_m'],
                     ':lat' => $lat,
                     ':lng' => $lng,
@@ -150,12 +140,11 @@ final class QueueEngineService
                     ':pwa' => $isPwa,
                     ':id' => $entryId,
                 ]);
-                $autoCheckIn = $canPromoteExisting;
             } else {
                 $fullName = (string) $cand['pihak_nama'];
-                $initialStatus = $autoCheckIn ? 'ARRIVED_VERIFIED' : 'PRE_QUEUE';
-                $initialMethod = $autoCheckIn ? 'auto_geofence' : null;
-                $initialArrivedAt = $autoCheckIn ? $now : null;
+                $initialStatus = 'PRE_QUEUE';
+                $initialMethod = null;
+                $initialArrivedAt = null;
 
                 $ins = $this->pdo->prepare(
                     'INSERT INTO queue_entries (
@@ -282,19 +271,14 @@ final class QueueEngineService
             }
         }
 
-        $canAutoCheckIn = (string) $entry['status'] === 'PRE_QUEUE'
-            && $geo['inside_geofence']
-            && $geo['accuracy_ok']
-            && $anomalyFlag === 0;
+        // Anti-Fake GPS: lokasi GPS saja tidak pernah otomatis meluluskan ARRIVED_VERIFIED (wajib QR Dinamis / ACC petugas).
+        $canAutoCheckIn = false;
 
-        $this->pdo->beginTransaction();
+        $this->beginWriteTransaction();
         try {
             $upd = $this->pdo->prepare(
                 'UPDATE queue_entries
-                 SET status = CASE WHEN :auto_ci = 1 THEN \'ARRIVED_VERIFIED\' ELSE status END,
-                     verification_method = CASE WHEN :auto_ci2 = 1 THEN \'auto_geofence\' ELSE verification_method END,
-                     verified_arrived_at = CASE WHEN :auto_ci3 = 1 THEN COALESCE(verified_arrived_at, :arrived_at) ELSE verified_arrived_at END,
-                     last_distance_m = :dist,
+                 SET last_distance_m = :dist,
                      last_lat = :lat,
                      last_lng = :lng,
                      last_accuracy_m = :acc,
@@ -304,10 +288,6 @@ final class QueueEngineService
                  WHERE id = :id'
             );
             $upd->execute([
-                ':auto_ci' => $canAutoCheckIn ? 1 : 0,
-                ':auto_ci2' => $canAutoCheckIn ? 1 : 0,
-                ':auto_ci3' => $canAutoCheckIn ? 1 : 0,
-                ':arrived_at' => $now,
                 ':dist' => $geo['distance_m'],
                 ':lat' => $lat,
                 ':lng' => $lng,
@@ -319,12 +299,6 @@ final class QueueEngineService
             ]);
 
             $this->insertPing((int) $entry['id'], $today, $lat, $lng, $accuracyM, $geo['distance_m'], $speedKmh, $anomalyFlag, $now);
-            if ($canAutoCheckIn) {
-                $this->guard->audit('litigant', (string) $entry['id'], 'ARRIVAL_AUTO_GEOFENCE', 'queue_entry', (string) $entry['id'], [
-                    'distance_m' => $geo['distance_m'],
-                    'accuracy_m' => $accuracyM,
-                ]);
-            }
             $this->pdo->commit();
         } catch (Throwable $e) {
             if ($this->pdo->inTransaction()) {
@@ -415,7 +389,7 @@ final class QueueEngineService
             ];
         }
 
-        $this->pdo->beginTransaction();
+        $this->beginWriteTransaction();
         try {
             $upd = $this->pdo->prepare(
                 'UPDATE queue_entries
@@ -669,7 +643,7 @@ final class QueueEngineService
                 return ['ok' => false, 'code' => 'INVALID_ACTION', 'message' => 'Aksi transisi antrean tidak dikenal.'];
         }
 
-        $this->pdo->beginTransaction();
+        $this->beginWriteTransaction();
         try {
             $upd = $this->pdo->prepare($sql);
             $upd->execute($params);
@@ -686,6 +660,35 @@ final class QueueEngineService
         }
 
         return ['ok' => true, 'entry_id' => $entryId, 'action' => $actionUpper];
+    }
+
+    /**
+     * Mencabut token sesi pihak di basis data saat logout agar token lama tidak dapat dipakai ulang.
+     */
+    public function revokeLitigantSession(string $tokenHash, ?string $sidangDate = null): void
+    {
+        $tz = (string) ($this->config['app']['timezone'] ?? 'Asia/Jakarta');
+        $today = $sidangDate ?? Helpers::today($tz);
+        $newHash = hash('sha256', 'revoked:' . bin2hex(random_bytes(32)));
+        $stmt = $this->pdo->prepare(
+            'UPDATE queue_entries
+             SET session_token_hash = :nh
+             WHERE session_token_hash = :oh AND sidang_date = :d'
+        );
+        $stmt->execute([
+            ':nh' => $newHash,
+            ':oh' => $tokenHash,
+            ':d' => $today,
+        ]);
+    }
+
+    private function beginWriteTransaction(): void
+    {
+        if ((string) $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            $this->pdo->exec('BEGIN IMMEDIATE');
+            return;
+        }
+        $this->pdo->beginTransaction();
     }
 
     /**
