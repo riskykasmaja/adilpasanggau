@@ -101,7 +101,7 @@ export function SettingsAndAuditPanel({
   );
 
   const inputCls =
-    'w-full max-w-[200px] rounded-[8px] border border-white/10 bg-[#0b120f] px-3 py-1.5 text-right font-mono text-xs text-white focus:border-[#146c43] focus:outline-none';
+    'w-full max-w-[200px] rounded-[8px] border border-white/10 bg-[#0b0b0e] px-3 py-1.5 text-right font-mono text-xs text-white focus:border-[#c026d3] focus:outline-none';
 
   return (
     <div className="space-y-4">
@@ -114,7 +114,7 @@ export function SettingsAndAuditPanel({
 
       <div className="flex flex-col gap-5 md:flex-row">
         {/* Sub-menu kiri ala Template 2 */}
-        <aside className="w-full shrink-0 space-y-5 rounded-[14px] border border-white/[0.08] bg-[#121a16] p-4 md:w-56">
+        <aside className="w-full shrink-0 space-y-5 rounded-[14px] border border-white/[0.08] bg-[#121216] p-4 md:w-56">
           {isAdmin && (
             <div className="space-y-1">
               <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6d7a73]">
@@ -156,7 +156,7 @@ export function SettingsAndAuditPanel({
           {section === 'geofence' && (
             <form
               onSubmit={(e) => void handleSubmit(e)}
-              className="rounded-[14px] border border-white/[0.08] bg-[#121a16] divide-y divide-white/[0.06]"
+              className="rounded-[14px] border border-white/[0.08] bg-[#121216] divide-y divide-white/[0.06]"
             >
               <div className="flex items-center justify-between px-5 py-4">
                 <div>
@@ -169,7 +169,7 @@ export function SettingsAndAuditPanel({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#146c43] px-4 py-2 text-xs font-semibold text-white hover:bg-[#198754] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#c026d3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a21caf] disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {saving ? 'Menyimpan...' : 'Simpan'}
@@ -261,7 +261,7 @@ export function SettingsAndAuditPanel({
                     disabled={!isAdmin}
                     value={form.queue_open_time}
                     onChange={(e) => setForm({ ...form, queue_open_time: e.target.value })}
-                    className="rounded-[8px] border border-white/10 bg-[#0b120f] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded-[8px] border border-white/10 bg-[#0b0b0e] px-2.5 py-1.5 font-mono text-xs text-white"
                   />
                   <span className="text-xs text-[#6d7a73]">&ndash;</span>
                   <input
@@ -269,7 +269,7 @@ export function SettingsAndAuditPanel({
                     disabled={!isAdmin}
                     value={form.queue_close_time}
                     onChange={(e) => setForm({ ...form, queue_close_time: e.target.value })}
-                    className="rounded-[8px] border border-white/10 bg-[#0b120f] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded-[8px] border border-white/10 bg-[#0b0b0e] px-2.5 py-1.5 font-mono text-xs text-white"
                   />
                 </div>
               </div>
@@ -277,7 +277,7 @@ export function SettingsAndAuditPanel({
           )}
 
           {section === 'audit' && (
-            <div className="overflow-x-auto rounded-[14px] border border-white/[0.08] bg-[#121a16]">
+            <div className="overflow-x-auto rounded-[14px] border border-white/[0.08] bg-[#121216]">
               <div className="border-b border-white/[0.06] px-5 py-4">
                 <p className="text-sm font-semibold text-white">Log Audit Aktivitas (50 Terbaru)</p>
                 <p className="text-xs text-[#8f9b95]">Rekam jejak seluruh aksi petugas dan sistem.</p>
@@ -305,7 +305,7 @@ export function SettingsAndAuditPanel({
                         <td className="px-5 py-3 text-[#f4f6f5]">
                           {row.actor_type}:{row.actor_id}
                         </td>
-                        <td className="px-5 py-3 font-mono text-[11px] text-[#c9a252]">
+                        <td className="px-5 py-3 font-mono text-[11px] text-[#e879f9]">
                           {row.action}
                         </td>
                         <td className="px-5 py-3 font-mono text-[11px] text-[#8f9b95]">

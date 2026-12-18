@@ -38,7 +38,7 @@ export function ConnectionHealthCard() {
       : [];
 
   return (
-    <section className="rounded-[14px] border border-white/[0.08] bg-[#121a16] p-5 text-[#f4f6f5]">
+    <section className="rounded-[14px] border border-white/[0.08] bg-[#121216] p-5 text-[#f4f6f5]">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -58,9 +58,9 @@ export function ConnectionHealthCard() {
           type="button"
           disabled={checking}
           onClick={() => void runCheck()}
-          className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+          className="rounded-full bg-[#c026d3] font-medium text-white transition-colors hover:bg-[#a21caf] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
         >
-          <RefreshCw className={`h-3.5 w-3.5 text-[#c9a252] ${checking ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 text-[#e879f9] ${checking ? 'animate-spin' : ''}`} />
           {checking ? 'Menguji...' : 'Uji Semua Koneksi'}
         </button>
       </div>

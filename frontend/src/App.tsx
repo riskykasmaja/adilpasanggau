@@ -81,7 +81,7 @@ export function App() {
   // Mode Dasbor Operasional (/petugas) dengan kanvas Dark Obsidian #0b120f
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#0b120f] text-[#f4f6f5]">
+      <div className="flex min-h-screen flex-col bg-[#0b0b0e] text-[#f4f4f5]">
         <main className="flex flex-1 flex-col">
           <Suspense
             fallback={
