@@ -74,6 +74,8 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   const [qrOpen, setQrOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const autoCheckedOnOpenRef = useRef(false);
   const surveyShownForIdRef = useRef<number | null>(null);
 
@@ -291,10 +293,12 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         lng: gps.lng,
         accuracy_m: gps.accuracy_m,
         is_pwa_standalone: isPwaStandalone(),
+        ...(turnstileToken !== '' ? { turnstile_token: turnstileToken } : {}),
       });
       if (res.session_token) {
         setStoredQueueToken(res.session_token);
       }
+      setTurnstileToken('');
       setEntry(res.entry);
       setSheetOpen(false);
       if (res.entry !== null) {
@@ -306,6 +310,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           : 'Identitas cocok dengan jadwal sidang hari ini.',
       );
     } catch (err) {
+      setTurnstileResetKey((k) => k + 1);
       if (err instanceof Error) {
         setErrorMsg(err.message);
       }
@@ -523,6 +528,10 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           gpsConsent={gpsConsent}
           busy={busy}
           errorMsg={errorMsg}
+          turnstileSiteKey={meta?.security?.turnstile_site_key ?? ''}
+          turnstileToken={turnstileToken}
+          turnstileResetKey={turnstileResetKey}
+          onTurnstileToken={setTurnstileToken}
           onNamaChange={setNama}
           onNikChange={setNik}
           onGpsConsentChange={setGpsConsent}

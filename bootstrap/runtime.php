@@ -19,6 +19,7 @@ use App\Services\IdentityMatcher;
 use App\Services\QueueEngineService;
 use App\Services\SippScheduleRepository;
 use App\Services\StaffAuthService;
+use App\Services\TurnstileService;
 use App\Services\ZiMetricsService;
 
 /**
@@ -63,6 +64,12 @@ function antrian_runtime(): array
         $guard
     );
     $health = new ConnectionHealthService(APP_ROOT, $db, $sippRepo, $guard, $config);
+    $turnstileHosts = is_array($secCfg['turnstile_hostnames'] ?? null) ? $secCfg['turnstile_hostnames'] : [];
+    $turnstile = new TurnstileService(
+        (string) ($secCfg['turnstile_site_key'] ?? ''),
+        (string) ($secCfg['turnstile_secret_key'] ?? ''),
+        $turnstileHosts
+    );
 
     return [
         'config' => $config,
@@ -76,5 +83,6 @@ function antrian_runtime(): array
         'staffAuth' => $staffAuth,
         'updater' => $updater,
         'health' => $health,
+        'turnstile' => $turnstile,
     ];
 }

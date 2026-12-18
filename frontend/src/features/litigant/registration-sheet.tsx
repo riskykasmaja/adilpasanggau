@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef } from 'react';
 import { IconAlert, IconCheck, IconClose, IconLocate } from '../../components/adil-icons';
+import { TurnstileWidget } from '../../components/turnstile-widget';
 import { useDialogA11y } from '../../lib/use-dialog-a11y';
 import type { QueueMetaResponse } from '../../types/queue';
 
@@ -12,6 +13,10 @@ interface RegistrationSheetProps {
   gpsConsent: boolean;
   busy: boolean;
   errorMsg: string | null;
+  turnstileSiteKey: string;
+  turnstileToken: string;
+  turnstileResetKey: number;
+  onTurnstileToken: (token: string) => void;
   onNamaChange: (value: string) => void;
   onNikChange: (value: string) => void;
   onGpsConsentChange: (checked: boolean) => void;
@@ -27,6 +32,10 @@ export function RegistrationSheet({
   gpsConsent,
   busy,
   errorMsg,
+  turnstileSiteKey,
+  turnstileToken,
+  turnstileResetKey,
+  onTurnstileToken,
   onNamaChange,
   onNikChange,
   onGpsConsentChange,
@@ -173,10 +182,19 @@ export function RegistrationSheet({
                 <span>Aktifkan lokasi untuk verifikasi kehadiran di pengadilan.</span>
               </label>
 
+              <TurnstileWidget
+                siteKey={turnstileSiteKey}
+                action="litigant_register"
+                resetKey={turnstileResetKey}
+                onToken={onTurnstileToken}
+              />
+
               <motion.button
                 type="submit"
                 whileTap={gpsConsent ? { scale: 0.99 } : undefined}
-                disabled={busy || isClosed || !gpsConsent}
+                disabled={
+                  busy || isClosed || !gpsConsent || (turnstileSiteKey !== '' && turnstileToken === '')
+                }
                 className="pa-btn-primary mt-1 flex min-h-[50px] w-full items-center justify-center gap-2.5 px-5 py-3 text-[14.5px]"
               >
                 <IconLocate

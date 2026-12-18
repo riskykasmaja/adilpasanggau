@@ -32,6 +32,9 @@ export interface QueueMetaResponse {
     gps_max_accuracy_meters: number;
     identity_min_score: number;
   };
+  security?: {
+    turnstile_site_key: string;
+  };
 }
 
 export interface LitigantEntry {
@@ -123,6 +126,7 @@ export interface StaffMeResponse {
   user: StaffUser | null;
   csrf_token: string;
   satker: string;
+  turnstile_site_key?: string;
 }
 
 export interface StaffEntry {

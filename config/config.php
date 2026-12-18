@@ -101,6 +101,21 @@ if (!function_exists('antrian_config')) {
                     array_map('trim', explode(',', antrian_env('TRUSTED_PROXY_CIDRS', ''))),
                     static fn(string $v): bool => $v !== ''
                 )),
+                'turnstile_site_key' => trim(antrian_env('TURNSTILE_SITE_KEY', '')),
+                'turnstile_secret_key' => trim(antrian_env('TURNSTILE_SECRET_KEY', '')),
+                'turnstile_hostnames' => array_values(array_filter(
+                    array_map(
+                        'trim',
+                        explode(
+                            ',',
+                            antrian_env(
+                                'TURNSTILE_HOSTNAMES',
+                                (string) (parse_url(antrian_env('APP_URL', 'http://127.0.0.1:8095'), PHP_URL_HOST) ?: '')
+                            )
+                        )
+                    ),
+                    static fn(string $v): bool => $v !== ''
+                )),
             ],
         ];
     }

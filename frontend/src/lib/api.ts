@@ -128,6 +128,7 @@ export const queueApi = {
     lng: number;
     accuracy_m: number;
     is_pwa_standalone: boolean;
+    turnstile_token?: string;
   }): Promise<LitigantStatusResponse> {
     return requestJson<LitigantStatusResponse>('/api/v1/queue.php?action=register', {
       method: 'POST',
@@ -192,10 +193,15 @@ export const staffApi = {
   login(
     username: string,
     password: string,
+    turnstileToken = '',
   ): Promise<{ ok: true; user: StaffUser; csrf_token: string }> {
     return requestJson('/api/v1/staff.php?action=login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({
+        username,
+        password,
+        ...(turnstileToken !== '' ? { turnstile_token: turnstileToken } : {}),
+      }),
     });
   },
 

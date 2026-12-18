@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { TurnstileWidget } from '../../components/turnstile-widget';
 import { staffApi } from '../../lib/api';
 import { formatDistanceId } from '../../lib/gps';
 import type { StaffBoardResponse, StaffEntry, StaffUser } from '../../types/queue';
@@ -52,6 +53,9 @@ export function StaffDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [tab, setTab] = useState<StaffTab>('queue');
   const [board, setBoard] = useState<StaffBoardResponse | null>(null);
@@ -80,6 +84,7 @@ export function StaffDashboard() {
         }
         setUser(me.user);
         setCsrfToken(me.csrf_token);
+        setTurnstileSiteKey(me.turnstile_site_key ?? '');
         if (me.authenticated) {
           const data = await staffApi.getBoard();
           if (alive) {
@@ -128,12 +133,14 @@ export function StaffDashboard() {
     setLoginBusy(true);
     setErrorMsg(null);
     try {
-      const res = await staffApi.login(username, password);
+      const res = await staffApi.login(username, password, turnstileToken);
+      setTurnstileToken('');
       setUser(res.user);
       setCsrfToken(res.csrf_token);
       setPassword('');
       await loadBoard();
     } catch (err) {
+      setTurnstileResetKey((k) => k + 1);
       if (err instanceof Error) {
         setErrorMsg(err.message);
       }
@@ -242,9 +249,16 @@ export function StaffDashboard() {
               </div>
             </div>
 
+            <TurnstileWidget
+              siteKey={turnstileSiteKey}
+              action="staff_login"
+              resetKey={turnstileResetKey}
+              onToken={setTurnstileToken}
+            />
+
             <button
               type="submit"
-              disabled={loginBusy}
+              disabled={loginBusy || (turnstileSiteKey !== '' && turnstileToken === '')}
               className="pa-btn-primary min-h-[46px] w-full py-2.5 text-sm"
             >
               {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}

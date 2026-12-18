@@ -11,6 +11,7 @@ use App\Core\Helpers;
 use App\Core\HttpResponse;
 use App\Core\SecurityGuard;
 use App\Services\QueueEngineService;
+use App\Services\TurnstileService;
 use App\Services\ZiMetricsService;
 
 try {
@@ -25,6 +26,8 @@ try {
     $engine = $rt['engine'];
     /** @var ZiMetricsService $zi */
     $zi = $rt['zi'];
+    /** @var TurnstileService $turnstile */
+    $turnstile = $rt['turnstile'];
 
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $action = strtolower(trim((string) ($_GET['action'] ?? 'status')));
@@ -61,6 +64,9 @@ try {
                 'gps_max_accuracy_meters' => (int) $settings['gps_max_accuracy_meters'],
                 'identity_min_score' => (float) $settings['identity_min_score'],
             ],
+            'security' => [
+                'turnstile_site_key' => $turnstile->siteKey(),
+            ],
         ]);
     }
 
@@ -94,6 +100,10 @@ try {
         }
 
         $body = HttpResponse::readJsonBody();
+        $tv = $turnstile->verify((string) ($body['turnstile_token'] ?? ''), 'litigant_register', $guard->clientIp());
+        if (!$tv['ok']) {
+            HttpResponse::error($tv['message'], 403, 'TURNSTILE_FAILED');
+        }
         $res = $engine->registerPreQueue($body, $today);
         if (!$res['ok']) {
             HttpResponse::error((string) ($res['message'] ?? 'Pendaftaran ditolak.'), 422, (string) ($res['code'] ?? 'REJECTED'));

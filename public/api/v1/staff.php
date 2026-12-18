@@ -16,6 +16,7 @@ use App\Services\DynamicQrService;
 use App\Services\GithubUpdaterService;
 use App\Services\QueueEngineService;
 use App\Services\StaffAuthService;
+use App\Services\TurnstileService;
 use App\Services\ZiMetricsService;
 
 try {
@@ -40,6 +41,8 @@ try {
     $updater = $rt['updater'];
     /** @var ConnectionHealthService $health */
     $health = $rt['health'];
+    /** @var TurnstileService $turnstile */
+    $turnstile = $rt['turnstile'];
 
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $action = strtolower(trim((string) ($_GET['action'] ?? 'me')));
@@ -55,6 +58,7 @@ try {
             'user' => $user,
             'csrf_token' => $guard->csrfToken(),
             'satker' => (string) $config['app']['satker'],
+            'turnstile_site_key' => $turnstile->siteKey(),
         ]);
     }
 
@@ -64,6 +68,10 @@ try {
 
     if ($method === 'POST' && $action === 'login') {
         $body = HttpResponse::readJsonBody();
+        $tv = $turnstile->verify((string) ($body['turnstile_token'] ?? ''), 'staff_login', $guard->clientIp());
+        if (!$tv['ok']) {
+            HttpResponse::error($tv['message'], 403, 'TURNSTILE_FAILED');
+        }
         $res = $staffAuth->login((string) ($body['username'] ?? ''), (string) ($body['password'] ?? ''));
         if (!$res['ok']) {
             $status = ($res['code'] ?? '') === 'RATE_LIMITED' ? 429 : 401;
