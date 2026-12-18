@@ -38,7 +38,9 @@ const STATUS_LABELS: Record<string, string> = {
 const METHOD_LABELS: Record<string, string> = {
   auto_geofence: 'Auto Geofence',
   qr_geofence: 'QR Ruang Tunggu',
+  QR_DYNAMIC: 'QR Dinamis',
   manual_staff: 'ACC Petugas',
+  NONE: 'Menunggu',
 };
 
 type StaffTab = 'queue' | 'map' | 'zi' | 'settings';
@@ -609,21 +611,33 @@ export function StaffDashboard() {
                           </p>
                           <p className="text-[11px] text-[var(--pa-ink-muted)]">
                             {item.pihak_role === 'pihak1' ? 'Penggugat/Pemohon' : 'Tergugat/Termohon'}{' '}
-                            • {item.nik_masked} • Skor {(item.match_score * 100).toFixed(0)}%
+                            • {item.nik_masked} • Skor{' '}
+                            {(item.match_score <= 1
+                              ? item.match_score * 100
+                              : item.match_score
+                            ).toFixed(0)}
+                            %
                           </p>
                         </td>
                         <td className="px-3 py-3">
                           <span
-                            className={`inline-block rounded-[2px] px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
-                              item.status === 'IN_SESSION'
-                                ? 'bg-[#0e1a15] text-[#faf9f6]'
-                                : item.status === 'ARRIVED_VERIFIED'
-                                  ? 'border border-[#166534]/30 bg-[#edf7f0] text-[#166534]'
-                                  : item.status === 'PRE_QUEUE'
-                                    ? 'border border-[#c9a252]/60 bg-[#faf7ef] text-[#866224]'
-                                    : 'border border-[#d8ddd9] bg-[#f1f3f2] text-[#676b69]'
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                              item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
+                                ? 'text-[#0b4f35]'
+                                : item.status === 'PRE_QUEUE'
+                                  ? 'text-[#676b69]'
+                                  : 'text-[#8a938f]'
                             }`}
                           >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
+                                  ? 'bg-[#0b4f35]'
+                                  : item.status === 'PRE_QUEUE'
+                                    ? 'bg-[#c9a252]'
+                                    : 'bg-[#9aa39e]'
+                              }`}
+                            />
                             {STATUS_LABELS[item.status] ?? item.status}
                           </span>
                           <p className="mt-1 tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
