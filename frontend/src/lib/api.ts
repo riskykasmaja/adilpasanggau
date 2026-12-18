@@ -190,11 +190,16 @@ export const staffApi = {
     return requestJson<StaffMeResponse>('/api/v1/staff.php?action=me');
   },
 
+  captcha(): Promise<{ ok: true; question: string }> {
+    return requestJson('/api/v1/staff.php?action=captcha');
+  },
+
   login(
     username: string,
     password: string,
     turnstileToken = '',
     totpCode = '',
+    captchaAnswer = '',
   ): Promise<{ ok: true; user: StaffUser; csrf_token: string }> {
     return requestJson('/api/v1/staff.php?action=login', {
       method: 'POST',
@@ -203,6 +208,7 @@ export const staffApi = {
         password,
         ...(turnstileToken !== '' ? { turnstile_token: turnstileToken } : {}),
         ...(totpCode !== '' ? { totp_code: totpCode } : {}),
+        ...(captchaAnswer !== '' ? { captcha_answer: captchaAnswer } : {}),
       }),
     });
   },

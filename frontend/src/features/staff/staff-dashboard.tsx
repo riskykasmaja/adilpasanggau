@@ -51,6 +51,8 @@ export function StaffDashboard() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
+  const [captchaQuestion, setCaptchaQuestion] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -129,19 +131,39 @@ export function StaffDashboard() {
     };
   }, [user, tab, loadBoard]);
 
+  const loadCaptcha = useCallback(async () => {
+    try {
+      const res = await staffApi.captcha();
+      setCaptchaQuestion(res.question);
+      setCaptchaAnswer('');
+    } catch {
+      setCaptchaQuestion('');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user === null && turnstileSiteKey === '') {
+      void loadCaptcha();
+    }
+  }, [user, turnstileSiteKey, loadCaptcha]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginBusy(true);
     setErrorMsg(null);
     try {
-      const res = await staffApi.login(username, password, turnstileToken, totpCode);
+      const res = await staffApi.login(username, password, turnstileToken, totpCode, captchaAnswer);
       setTurnstileToken('');
       setUser(res.user);
       setCsrfToken(res.csrf_token);
       setPassword('');
+      setCaptchaAnswer('');
       await loadBoard();
     } catch (err) {
       setTurnstileResetKey((k) => k + 1);
+      if (turnstileSiteKey === '') {
+        void loadCaptcha();
+      }
       if (err instanceof Error) {
         setErrorMsg(err.message);
       }
@@ -285,6 +307,40 @@ export function StaffDashboard() {
                   autoComplete="one-time-code"
                 />
               </div>
+
+              {turnstileSiteKey === '' && captchaQuestion !== '' && (
+                <div>
+                  <label
+                    htmlFor="staff-captcha"
+                    className="mb-1.5 block text-xs font-medium text-[#2c3531]"
+                  >
+                    Verifikasi Keamanan
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex min-w-[92px] items-center justify-center rounded-[2px] border border-[#dce3df] bg-[#f4f6f5] px-3 py-2 font-mono text-sm font-semibold text-[#0e1a15] select-none">
+                      {captchaQuestion}
+                    </span>
+                    <input
+                      id="staff-captcha"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Hasil"
+                      value={captchaAnswer}
+                      onChange={(e) => setCaptchaAnswer(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                      className="pa-sheet-input flex-1 font-mono"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void loadCaptcha()}
+                      className="rounded-[2px] border border-[#dce3df] px-2.5 py-2 text-xs text-[#676b69] hover:bg-[#f4f6f5]"
+                      aria-label="Muat ulang captcha"
+                    >
+                      ↻
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <TurnstileWidget
                 siteKey={turnstileSiteKey}

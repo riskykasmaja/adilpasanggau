@@ -62,15 +62,36 @@ try {
         ]);
     }
 
+    if ($method === 'GET' && $action === 'captcha') {
+        $guard->startStaffSession();
+        $a = random_int(2, 9);
+        $b = random_int(1, 9);
+        $_SESSION['staff_captcha_answer'] = $a + $b;
+        HttpResponse::json([
+            'ok' => true,
+            'question' => sprintf('%d + %d = ?', $a, $b),
+        ]);
+    }
+
     if ($method === 'POST' && !$guard->verifySameOrigin()) {
         HttpResponse::error('Permintaan lintas-origin tidak diizinkan.', 403, 'ORIGIN_FORBIDDEN');
     }
 
     if ($method === 'POST' && $action === 'login') {
         $body = HttpResponse::readJsonBody();
-        $tv = $turnstile->verify((string) ($body['turnstile_token'] ?? ''), 'staff_login', $guard->clientIp());
-        if (!$tv['ok']) {
-            HttpResponse::error($tv['message'], 403, 'TURNSTILE_FAILED');
+        if ($turnstile->siteKey() !== '') {
+            $tv = $turnstile->verify((string) ($body['turnstile_token'] ?? ''), 'staff_login', $guard->clientIp());
+            if (!$tv['ok']) {
+                HttpResponse::error($tv['message'], 403, 'TURNSTILE_FAILED');
+            }
+        } else {
+            $guard->startStaffSession();
+            $expected = $_SESSION['staff_captcha_answer'] ?? null;
+            unset($_SESSION['staff_captcha_answer']);
+            $given = trim((string) ($body['captcha_answer'] ?? ''));
+            if (!is_int($expected) || $given === '' || (int) $given !== $expected) {
+                HttpResponse::error('Jawaban verifikasi keamanan (Captcha) tidak sesuai.', 403, 'CAPTCHA_FAILED');
+            }
         }
         $res = $staffAuth->login(
             (string) ($body['username'] ?? ''),
