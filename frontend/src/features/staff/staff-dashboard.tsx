@@ -582,15 +582,15 @@ export function StaffDashboard() {
             <div className="overflow-x-auto rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
-                    <th className="px-3 py-2.5">Urutan</th>
-                    <th className="px-3 py-2.5">Perkara &amp; Ruang</th>
-                    <th className="px-3 py-2.5">Pihak &amp; Cocok SIPP</th>
-                    <th className="px-3 py-2.5">Status &amp; Jarak GPS</th>
-                    <th className="px-3 py-2.5">Aksi Petugas</th>
+                  <tr className="border-b border-[#eef2f0] bg-white text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#8a938f]">
+                    <th className="px-4 py-3 font-medium">Urutan</th>
+                    <th className="px-4 py-3 font-medium">Perkara &amp; Ruang</th>
+                    <th className="px-4 py-3 font-medium">Pihak &amp; Cocok SIPP</th>
+                    <th className="px-4 py-3 font-medium">Status &amp; Jarak GPS</th>
+                    <th className="px-4 py-3 font-medium">Aksi Petugas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--pa-border)]">
+                <tbody className="divide-y divide-[#f1f3f2]">
                   {filteredEntries.map((item: StaffEntry) => {
                     const busy = actionBusyId === item.id;
                     return (
