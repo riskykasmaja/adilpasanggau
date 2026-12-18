@@ -484,7 +484,7 @@ export function StaffDashboard() {
           {board !== null && (
             <div className="h-[280px] overflow-hidden rounded-[16px] border border-white/[0.08] bg-[#16161c]">
               <Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">Memuat peta...</div>}>
-                <OtwMap courtLat={Number(board.settings.court_lat)} courtLng={Number(board.settings.court_lng)} radiusMeters={Number(board.settings.court_radius_meters)} points={board.map_points} />
+                <OtwMap heightClass="h-[280px]" courtLat={Number(board.settings.court_lat)} courtLng={Number(board.settings.court_lng)} radiusMeters={Number(board.settings.court_radius_meters)} points={board.map_points} />
               </Suspense>
             </div>
           )}
@@ -702,6 +702,7 @@ export function StaffDashboard() {
               }
             >
               <OtwMap
+                heightClass="h-[560px]"
                 courtLat={board.settings.court_lat}
                 courtLng={board.settings.court_lng}
                 radiusMeters={board.settings.court_radius_meters}

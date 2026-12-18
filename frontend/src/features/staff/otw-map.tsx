@@ -8,9 +8,16 @@ interface OtwMapProps {
   courtLng: number;
   radiusMeters: number;
   points: MapPoint[];
+  heightClass?: string;
 }
 
-export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps) {
+export function OtwMap({
+  courtLat,
+  courtLng,
+  radiusMeters,
+  points,
+  heightClass = 'h-[460px]',
+}: OtwMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
@@ -33,8 +40,10 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
 
     mapRef.current = map;
     layerGroupRef.current = L.layerGroup().addTo(map);
+    const timer = window.setTimeout(() => map.invalidateSize(), 150);
 
     return () => {
+      window.clearTimeout(timer);
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
@@ -128,5 +137,5 @@ export function OtwMap({ courtLat, courtLng, radiusMeters, points }: OtwMapProps
     }
   }, [courtLat, courtLng, radiusMeters, points]);
 
-  return <div ref={containerRef} className="h-full min-h-[280px] w-full bg-[#0b120f]" />;
+  return <div ref={containerRef} className={`${heightClass} w-full bg-[#0b0b0e]`} />;
 }
