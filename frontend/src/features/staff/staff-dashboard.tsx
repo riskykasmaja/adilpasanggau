@@ -185,87 +185,105 @@ export function StaffDashboard() {
 
   if (user === null) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8">
-        <div className="pa-card w-full border-t-2 border-t-[#c9a252] p-6">
-          <div className="border-b border-[var(--pa-border)] pb-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#866224]">
-              Panel Petugas Sidang · PA Sanggau
-            </p>
-            <h1 className="font-brand mt-1 text-xl font-semibold tracking-[-0.01em] text-[#0e1a15]">
-              Masuk Panel Sidang
-            </h1>
-            <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
-              Gunakan kredensial petugas atau admin PA Sanggau.
+      <div className="mx-auto flex w-full max-w-4xl flex-1 items-center px-4 py-10">
+        <div className="grid w-full overflow-hidden rounded-[4px] border border-[#dce3df] bg-white shadow-sm md:grid-cols-12">
+          <div className="flex flex-col justify-between bg-[#0b120f] p-8 text-[#f4f6f5] md:col-span-5">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/brand/adil-mark-banana.png"
+                  alt="ADIL"
+                  className="h-8 w-8 object-contain"
+                />
+                <span className="font-brand text-base font-semibold tracking-tight text-white">
+                  ADIL
+                </span>
+              </div>
+              <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#9aa39e]">
+                Pengadilan Agama Sanggau
+              </p>
+              <h1 className="font-brand mt-2 text-2xl font-semibold leading-snug tracking-tight text-white">
+                Panel Kendali Sidang
+              </h1>
+              <p className="mt-2 text-xs leading-relaxed text-[#a8b2ad]">
+                Kelola antrean dinamis, validasi kehadiran QR, dan pantau pergerakan pihak secara
+                real-time.
+              </p>
+            </div>
+            <p className="mt-8 border-t border-white/10 pt-4 text-[11px] text-[#7d8782]">
+              Seluruh aktivitas tercatat dalam log audit Zona Integritas.
             </p>
           </div>
 
-          {errorMsg !== null && (
-            <div className="mt-4 border-l-2 border-[#b42318] bg-[#fef3f2] p-3 text-xs text-[#b42318]">
-              {errorMsg}
-            </div>
-          )}
+          <div className="p-8 md:col-span-7">
+            <h2 className="font-brand text-lg font-semibold text-[#0e1a15]">Masuk Akun Petugas</h2>
+            <p className="mt-1 text-xs text-[#676b69]">
+              Masukkan nama pengguna dan kata sandi resmi Anda.
+            </p>
 
-          <form onSubmit={(e) => void handleLogin(e)} className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="staff-user" className="mb-1 block text-xs font-semibold text-[#0e1a15]">
-                Nama Pengguna
-              </label>
-              <input
-                id="staff-user"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="pa-sheet-input"
-                autoComplete="username"
-                required
-              />
-            </div>
+            {errorMsg !== null && (
+              <div className="mt-4 border-l-2 border-[#b42318] bg-[#fef3f2] p-3 text-xs text-[#b42318]">
+                {errorMsg}
+              </div>
+            )}
 
-            <div>
-              <label htmlFor="staff-pass" className="mb-1 block text-xs font-semibold text-[#0e1a15]">
-                Kata Sandi
-              </label>
-              <div className="relative">
+            <form onSubmit={(e) => void handleLogin(e)} className="mt-6 space-y-4">
+              <div>
+                <label htmlFor="staff-user" className="mb-1.5 block text-xs font-medium text-[#2c3531]">
+                  Nama Pengguna
+                </label>
                 <input
-                  id="staff-pass"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pa-sheet-input pr-11"
-                  autoComplete="current-password"
+                  id="staff-user"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="pa-sheet-input"
+                  autoComplete="username"
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[2px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
-                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
               </div>
-            </div>
 
-            <TurnstileWidget
-              siteKey={turnstileSiteKey}
-              action="staff_login"
-              resetKey={turnstileResetKey}
-              onToken={setTurnstileToken}
-            />
+              <div>
+                <label htmlFor="staff-pass" className="mb-1.5 block text-xs font-medium text-[#2c3531]">
+                  Kata Sandi
+                </label>
+                <div className="relative">
+                  <input
+                    id="staff-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pa-sheet-input pr-11"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-[2px] p-1.5 text-[var(--pa-ink-muted)] hover:bg-[var(--pa-highlight)]"
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              disabled={loginBusy || (turnstileSiteKey !== '' && turnstileToken === '')}
-              className="pa-btn-primary min-h-[46px] w-full py-2.5 text-sm"
-            >
-              {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}
-            </button>
-          </form>
+              <TurnstileWidget
+                siteKey={turnstileSiteKey}
+                action="staff_login"
+                resetKey={turnstileResetKey}
+                onToken={setTurnstileToken}
+              />
 
-          <p className="mt-4 border-t border-[var(--pa-border)] pt-3 text-[11px] text-[var(--pa-ink-muted)]">
-            Seluruh aksi verifikasi dan pemanggilan tercatat otomatis dalam log audit Zona
-            Integritas.
-          </p>
+              <button
+                type="submit"
+                disabled={loginBusy || (turnstileSiteKey !== '' && turnstileToken === '')}
+                className="pa-btn-primary min-h-[44px] w-full py-2.5 text-sm"
+              >
+                {loginBusy ? 'Memverifikasi...' : 'Masuk Panel Petugas'}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
@@ -376,7 +394,7 @@ export function StaffDashboard() {
         <div className="space-y-4">
           <div className="pa-card grid grid-cols-2 divide-y divide-[#cfe0d7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#676b69]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
                 Total Terdaftar
               </span>
               <span className="font-brand tabular-nums text-2xl font-semibold text-[#0e1a15]">
@@ -384,29 +402,30 @@ export function StaffDashboard() {
               </span>
             </div>
             <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#166534]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#166534]" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
                 Sah Tiba
               </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#166534]">
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0b4f35]">
                 {countArrived}
               </span>
             </div>
             <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#866224]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c98a00]" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
                 Perjalanan
               </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#866224]">
+              <span className="font-brand tabular-nums text-2xl font-semibold text-[#0e1a15]">
                 {countOtw}
               </span>
             </div>
             <div className="flex items-baseline justify-between px-4 py-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b42318]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#b42318]" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#676b69]">
                 Anomali GPS
               </span>
-              <span className="font-brand tabular-nums text-2xl font-semibold text-[#b42318]">
+              <span
+                className={`font-brand tabular-nums text-2xl font-semibold ${
+                  countAnomaly > 0 ? 'text-[#b42318]' : 'text-[#676b69]'
+                }`}
+              >
                 {countAnomaly}
               </span>
             </div>
