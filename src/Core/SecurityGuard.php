@@ -13,11 +13,81 @@ final class SecurityGuard
     public const LITIGANT_COOKIE = 'antrian_pihak_session';
     public const STAFF_SESSION_NAME = 'ANTRIAN_STAFF_SESS';
 
+    /**
+     * @param array<int, string> $trustedProxyCidrs
+     */
     public function __construct(
         private readonly PDO $pdo,
         private readonly string $appKey,
-        private readonly string $driver = 'sqlite'
+        private readonly string $driver = 'sqlite',
+        private readonly array $trustedProxyCidrs = [],
+        private readonly string $appEnv = 'production'
     ) {
+    }
+
+    /**
+     * Mengembalikan IP klien asli dengan membaca CF-Connecting-IP hanya dari proxy/tunnel tepercaya.
+     */
+    public function clientIp(): string
+    {
+        $remote = trim((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'));
+        if ($remote === '' || $this->trustedProxyCidrs === [] || !$this->isTrustedProxy($remote)) {
+            return $remote !== '' ? $remote : '0.0.0.0';
+        }
+
+        $cfIp = trim((string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+        if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP) !== false) {
+            return $cfIp;
+        }
+
+        $xff = trim((string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+        if ($xff !== '') {
+            $first = trim(explode(',', $xff)[0]);
+            if ($first !== '' && filter_var($first, FILTER_VALIDATE_IP) !== false) {
+                return $first;
+            }
+        }
+
+        return $remote;
+    }
+
+    private function isTrustedProxy(string $ip): bool
+    {
+        foreach ($this->trustedProxyCidrs as $cidr) {
+            $cidr = trim($cidr);
+            if ($cidr !== '' && $this->ipMatchesCidr($ip, $cidr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function ipMatchesCidr(string $ip, string $cidr): bool
+    {
+        if (!str_contains($cidr, '/')) {
+            return $ip === $cidr;
+        }
+        [$subnet, $prefixRaw] = explode('/', $cidr, 2);
+        $ipBin = @inet_pton($ip);
+        $subBin = @inet_pton($subnet);
+        if ($ipBin === false || $subBin === false || strlen($ipBin) !== strlen($subBin)) {
+            return false;
+        }
+        $prefix = (int) $prefixRaw;
+        $maxBits = strlen($ipBin) * 8;
+        if ($prefix < 0 || $prefix > $maxBits) {
+            return false;
+        }
+        $bytes = intdiv($prefix, 8);
+        $remBits = $prefix % 8;
+        if ($bytes > 0 && substr($ipBin, 0, $bytes) !== substr($subBin, 0, $bytes)) {
+            return false;
+        }
+        if ($remBits === 0) {
+            return true;
+        }
+        $mask = (0xFF << (8 - $remBits)) & 0xFF;
+        return (ord($ipBin[$bytes]) & $mask) === (ord($subBin[$bytes]) & $mask);
     }
 
     /**
@@ -33,7 +103,7 @@ final class SecurityGuard
      */
     public function ipHash(?string $ip = null): string
     {
-        $resolved = $ip ?? (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+        $resolved = $ip ?? $this->clientIp();
         return $this->hmac($resolved, 'ip_audit');
     }
 
@@ -42,7 +112,7 @@ final class SecurityGuard
      */
     public function dailyVisitorHash(string $visitDate, ?string $ip = null, ?string $userAgent = null): string
     {
-        $resolvedIp = $ip ?? (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+        $resolvedIp = $ip ?? $this->clientIp();
         $resolvedUa = $userAgent ?? (string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown');
         return $this->hmac($visitDate . '|' . $resolvedIp . '|' . $resolvedUa, 'daily_visit');
     }
@@ -69,7 +139,9 @@ final class SecurityGuard
         if ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443) {
             return true;
         }
-        return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        $remote = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $proxyTrusted = $this->trustedProxyCidrs === [] || ($remote !== '' && $this->isTrustedProxy($remote));
+        return $proxyTrusted && strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     }
 
     /**
@@ -190,7 +262,8 @@ final class SecurityGuard
             $refHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
             return $refHost !== '' && $refHost === explode(':', $host)[0];
         }
-        return true;
+        // Fail-closed di produksi saat permintaan HTTP nyata tidak mengirim Origin maupun Referer.
+        return $this->appEnv !== 'production';
     }
 
     /**
@@ -202,9 +275,11 @@ final class SecurityGuard
         $now = $nowTs ?? time();
         $key = hash('sha256', $bucketName);
 
-        // Bersihkan bucket kadaluarsa secara ringan.
-        $cleanStmt = $this->pdo->prepare('DELETE FROM rate_limits WHERE expires_at < :now');
-        $cleanStmt->execute([':now' => $now]);
+        // Bersihkan bucket kadaluarsa secara probabilistik agar tidak membebani setiap request.
+        if (random_int(1, 25) === 1) {
+            $cleanStmt = $this->pdo->prepare('DELETE FROM rate_limits WHERE expires_at < :now');
+            $cleanStmt->execute([':now' => $now]);
+        }
 
         $stmt = $this->pdo->prepare(
             'SELECT hits, window_started_at, expires_at FROM rate_limits WHERE bucket_key = :key'

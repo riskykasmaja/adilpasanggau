@@ -58,6 +58,10 @@ try {
         ]);
     }
 
+    if ($method === 'POST' && !$guard->verifySameOrigin()) {
+        HttpResponse::error('Permintaan lintas-origin tidak diizinkan.', 403, 'ORIGIN_FORBIDDEN');
+    }
+
     if ($method === 'POST' && $action === 'login') {
         $body = HttpResponse::readJsonBody();
         $res = $staffAuth->login((string) ($body['username'] ?? ''), (string) ($body['password'] ?? ''));
@@ -72,10 +76,6 @@ try {
     $staff = $staffAuth->currentStaff();
     if ($staff === null) {
         HttpResponse::error('Sesi petugas belum aktif. Silakan masuk terlebih dahulu.', 401, 'UNAUTHORIZED');
-    }
-
-    if ($method === 'POST' && !$guard->verifySameOrigin()) {
-        HttpResponse::error('Permintaan lintas-origin tidak diizinkan.', 403, 'ORIGIN_FORBIDDEN');
     }
 
     if ($method === 'POST' && !$guard->verifyCsrf()) {

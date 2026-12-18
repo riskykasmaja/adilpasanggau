@@ -96,6 +96,12 @@ if (!function_exists('antrian_config')) {
                 'branch' => trim(antrian_env('GITHUB_UPDATE_BRANCH', 'main')),
                 'token' => trim(antrian_env('GITHUB_UPDATE_TOKEN', '')),
             ],
+            'security' => [
+                'trusted_proxy_cidrs' => array_values(array_filter(
+                    array_map('trim', explode(',', antrian_env('TRUSTED_PROXY_CIDRS', ''))),
+                    static fn(string $v): bool => $v !== ''
+                )),
+            ],
         ];
     }
 }

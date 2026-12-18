@@ -35,7 +35,10 @@ function antrian_runtime(): array
     $settings = Helpers::loadSettings($pdo, $defaults);
     $config['defaults'] = $settings;
 
-    $guard = new SecurityGuard($pdo, (string) $config['app']['key'], $db->driver());
+    $secCfg = is_array($config['security'] ?? null) ? $config['security'] : [];
+    $trustedCidrs = is_array($secCfg['trusted_proxy_cidrs'] ?? null) ? $secCfg['trusted_proxy_cidrs'] : [];
+    $appEnv = (string) ($config['app']['env'] ?? 'production');
+    $guard = new SecurityGuard($pdo, (string) $config['app']['key'], $db->driver(), $trustedCidrs, $appEnv);
     $sippRepo = new SippScheduleRepository($db, $config);
     $matcher = new IdentityMatcher((float) $settings['identity_min_score']);
     $geo = new GeoFenceService(

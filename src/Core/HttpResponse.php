@@ -39,7 +39,8 @@ final class HttpResponse
             $etag = '"' . hash('sha256', $etagSeed) . '"';
             header('ETag: ' . $etag);
             $clientTag = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
-            if ($clientTag === $etag) {
+            $normalizedClient = preg_replace('/^W\//i', '', $clientTag) ?? $clientTag;
+            if ($normalizedClient === $etag) {
                 http_response_code(304);
                 exit;
             }
