@@ -380,18 +380,16 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       <div className="pa-gadget-welcome bg-[#0b120f] text-[#faf9f6] sm:border-x sm:border-white/10">
         {/* Foto Fasad Asli 3/4 PA Sanggau menyesuaikan penuh layar vertikal atau samping horizontal */}
         <div className="pa-welcome-hero">
-          <motion.img
-            initial={{ scale: 1.05, opacity: 0.9 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          <img
             src="/hero-atrium.jpg"
             alt="Gedung Pengadilan Agama Sanggau"
             width={1376}
             height={768}
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover object-[54%_38%]"
+            className="pa-welcome-hero-img h-full w-full object-cover object-[54%_38%]"
           />
+          <div className="pa-welcome-sheen" aria-hidden="true" />
           <div className="pa-welcome-overlay" />
         </div>
 
