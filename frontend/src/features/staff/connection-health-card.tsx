@@ -38,7 +38,7 @@ export function ConnectionHealthCard() {
       : [];
 
   return (
-    <section className="pa-card p-5">
+    <section className="border-b border-[#e5eae7] pb-6">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--pa-border)] pb-3">
         <div>
           <div className="flex items-center gap-2">

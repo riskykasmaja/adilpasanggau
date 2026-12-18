@@ -97,7 +97,7 @@ export function SettingsAndAuditPanel({
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <section className="pa-card p-5 lg:col-span-5">
+      <section className="min-w-0 lg:col-span-5">
         <h2 className="text-base font-bold text-[var(--pa-emerald-deep)]">
           Pengaturan Geofence &amp; Operasional
         </h2>
@@ -263,7 +263,7 @@ export function SettingsAndAuditPanel({
         </form>
       </section>
 
-      <section className="pa-card overflow-x-auto p-5 lg:col-span-7">
+      <section className="min-w-0 overflow-x-auto lg:col-span-7 lg:border-l lg:border-[#e5eae7] lg:pl-6">
         <div className="mb-3 flex items-center gap-2">
           <ScrollText className="h-4 w-4 text-[var(--pa-emerald)]" />
           <h2 className="text-base font-bold text-[var(--pa-emerald-deep)]">
