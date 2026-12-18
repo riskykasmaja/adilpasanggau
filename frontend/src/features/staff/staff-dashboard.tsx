@@ -424,15 +424,15 @@ export function StaffDashboard() {
                   role="tab"
                   aria-selected={active}
                   title={item.label}
+                  aria-label={item.label}
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                     active
-                      ? 'bg-[#0b4f35] text-white shadow-sm'
-                      : 'text-[#5b6360] hover:bg-[#eef2f0] hover:text-[#0e1a15]'
+                      ? 'bg-[#0b4f35] text-white'
+                      : 'text-[#8a938f] hover:bg-[#eef2f0] hover:text-[#0e1a15]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">{item.label}</span>
+                  <Icon className="h-4 w-4 shrink-0" />
                 </button>
               );
             })}
@@ -524,7 +524,7 @@ export function StaffDashboard() {
             <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-[#0e1a15]">Antrean Teratas</p>
-                <span className="rounded-full bg-[#eef5f1] px-2 py-0.5 text-[10px] font-semibold text-[#0b4f35]">Live</span>
+                <span className="text-[11px] text-[#676b69]">Terbaru</span>
               </div>
               {topEntry !== undefined ? (
                 <div className="mt-3">
@@ -538,15 +538,15 @@ export function StaffDashboard() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-4 border-b border-[#e2e8e5] pb-2 text-xs">
             <span className="font-medium text-[#676b69]">Filter Ruang:</span>
             <button
               type="button"
               onClick={() => setRoomFilter('ALL')}
-              className={`rounded-full border px-3 py-1 transition-colors ${
+              className={`pb-1 transition-colors ${
                 roomFilter === 'ALL'
-                  ? 'border-[#0b4f35] bg-[#0b4f35] font-semibold text-white'
-                  : 'border-[#dce3df] bg-white text-[#454a48] hover:bg-[#eef2f0]'
+                  ? 'border-b-2 border-[#0b4f35] font-semibold text-[#0e1a15]'
+                  : 'text-[#676b69] hover:text-[#0e1a15]'
               }`}
             >
               Semua ({entries.length})
@@ -556,10 +556,10 @@ export function StaffDashboard() {
                 key={rn}
                 type="button"
                 onClick={() => setRoomFilter(rn)}
-                className={`rounded-full border px-3 py-1 transition-colors ${
+                className={`pb-1 transition-colors ${
                   roomFilter === rn
-                    ? 'border-[#0b4f35] bg-[#0b4f35] font-semibold text-white'
-                    : 'border-[#dce3df] bg-white text-[#454a48] hover:bg-[#eef2f0]'
+                    ? 'border-b-2 border-[#0b4f35] font-semibold text-[#0e1a15]'
+                    : 'text-[#676b69] hover:text-[#0e1a15]'
                 }`}
               >
                 {rn}
