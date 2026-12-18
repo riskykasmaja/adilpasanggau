@@ -579,7 +579,7 @@ export function StaffDashboard() {
               </p>
             </div>
           ) : (
-            <div className="pa-card overflow-x-auto">
+            <div className="overflow-x-auto rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
@@ -707,7 +707,7 @@ export function StaffDashboard() {
       )}
 
       {tab === 'map' && board !== null && (
-        <div className="pa-card p-5">
+        <div className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
           <h2 className="mb-3 text-base font-bold text-[var(--pa-emerald-deep)]">
             Peta Sebaran Posisi Pihak Aktif Hari Ini
           </h2>
@@ -729,7 +729,7 @@ export function StaffDashboard() {
       {tab === 'zi' && (
         <Suspense
           fallback={
-            <div className="pa-card p-8 text-center text-xs text-[#676b69]">
+            <div className="rounded-[14px] bg-white p-8 text-center text-xs text-[#676b69] shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
               Memuat panel eviden Zona Integritas...
             </div>
           }
@@ -741,7 +741,7 @@ export function StaffDashboard() {
       {tab === 'settings' && board !== null && (
         <Suspense
           fallback={
-            <div className="pa-card p-8 text-center text-xs text-[#676b69]">
+            <div className="rounded-[14px] bg-white p-8 text-center text-xs text-[#676b69] shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
               Memuat pengaturan dan log audit...
             </div>
           }
