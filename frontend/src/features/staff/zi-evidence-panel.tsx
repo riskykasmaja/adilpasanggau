@@ -71,7 +71,7 @@ export function ZiEvidencePanel() {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="pa-input text-sm"
+                className="rounded-[10px] border border-[#e2e8e5] bg-[#f8faf9] px-3 py-1.5 text-xs text-[#0e1a15] focus:border-[#0b4f35] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
@@ -83,7 +83,7 @@ export function ZiEvidencePanel() {
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="pa-input text-sm"
+                className="rounded-[10px] border border-[#e2e8e5] bg-[#f8faf9] px-3 py-1.5 text-xs text-[#0e1a15] focus:border-[#0b4f35] focus:bg-white focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -171,88 +171,80 @@ export function ZiEvidencePanel() {
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <div className="rounded-[10px] bg-[#f8faf9] p-3">
-                <p className="text-[11px] font-semibold text-[var(--pa-ink-muted)]">
-                  Total Pendaftar Antrean
-                </p>
-                <p className="tabular-nums mt-1 text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+              <div className="rounded-[12px] bg-[#f8faf9] p-4">
+                <p className="text-[11px] font-medium text-[#676b69]">Total Pendaftar</p>
+                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
                   {report.summary.total_pendaftar}
                 </p>
-                <p className="text-[11px] text-[var(--pa-ink-muted)]">
+                <p className="text-[11px] text-[#676b69]">
                   {report.summary.total_perkara_terlayani} perkara terlayani
                 </p>
               </div>
 
-              <div className="rounded-[3px] border border-[var(--pa-border)] bg-white p-3">
-                <p className="text-[11px] font-semibold text-[var(--pa-ink-muted)]">
-                  Hadir Terverifikasi
-                </p>
-                <p className="tabular-nums mt-1 text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+              <div className="rounded-[12px] bg-[#f8faf9] p-4">
+                <p className="text-[11px] font-medium text-[#676b69]">Hadir Terverifikasi</p>
+                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0b4f35]">
                   {report.summary.total_hadir_terverifikasi}
                 </p>
-                <p className="text-[11px] text-[var(--pa-emerald)]">
-                  Tingkat hadir {report.summary.tingkat_kehadiran_persen}% • Selesai:{' '}
-                  {report.summary.total_selesai_sidang}
+                <p className="text-[11px] text-[#676b69]">
+                  {report.summary.tingkat_kehadiran_persen}% hadir · {report.summary.total_selesai_sidang} selesai
                 </p>
               </div>
 
-              <div className="rounded-[3px] border border-[var(--pa-border)] bg-white p-3">
-                <p className="text-[11px] font-semibold text-[var(--pa-ink-muted)]">
-                  Pengunjung Unik Portal
-                </p>
-                <p className="tabular-nums mt-1 text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+              <div className="rounded-[12px] bg-[#f8faf9] p-4">
+                <p className="text-[11px] font-medium text-[#676b69]">Pengunjung Unik</p>
+                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
                   {report.summary.kunjungan_unik}
                 </p>
-                <p className="text-[11px] text-[var(--pa-ink-muted)]">
-                  {report.summary.pengguna_pwa_standalone} terpasang PWA •{' '}
-                  {report.summary.total_akses_halaman} akses
+                <p className="text-[11px] text-[#676b69]">
+                  {report.summary.pengguna_pwa_standalone} PWA · {report.summary.total_akses_halaman} akses
                 </p>
               </div>
 
-              <div className="rounded-[3px] border border-[var(--pa-border)] bg-white p-3">
-                <p className="text-[11px] font-semibold text-[var(--pa-ink-muted)]">
-                  Efisiensi Waktu &amp; Jarak
-                </p>
-                <p className="tabular-nums mt-1 text-2xl font-extrabold text-[var(--pa-emerald-deep)]">
+              <div className="rounded-[12px] bg-[#f8faf9] p-4">
+                <p className="text-[11px] font-medium text-[#676b69]">Efisiensi Tunggu</p>
+                <p className="font-brand tabular-nums mt-1 text-2xl font-bold text-[#0e1a15]">
                   {report.summary.rata_rata_tunggu_menit} mnt
                 </p>
-                <p className="text-[11px] text-[var(--pa-ink-muted)]">
-                  Rata-rata jarak daftar {report.summary.rata_rata_jarak_km} km
+                <p className="text-[11px] text-[#676b69]">
+                  Rata-rata jarak {report.summary.rata_rata_jarak_km} km
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-4">
-              <div className="rounded-[2px] border border-[#c9a252]/70 bg-[#faf7ef] px-3 py-2">
-                <span className="inline-flex items-center gap-1 font-semibold text-[var(--pa-gold-text)]">
-                  <Star className="h-3.5 w-3.5 fill-[var(--pa-gold-bright)] text-[var(--pa-gold)]" />
-                  Kepuasan Layanan:
-                </span>{' '}
-                <strong className="tabular-nums text-[var(--pa-emerald-deep)]">
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#eef2f0] pt-3.5 text-xs text-[#454a48]">
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="h-3.5 w-3.5 text-[#0b4f35]" />
+                Kepuasan:{' '}
+                <strong className="font-brand tabular-nums text-[#0e1a15]">
                   {report.summary.rata_rata_bintang.toFixed(2)} / 5,00
-                </strong>{' '}
-                <span className="text-[var(--pa-ink-muted)]">
-                  ({report.summary.indeks_kepuasan_persen}% • {report.summary.total_responden_survei} resp.)
+                </strong>
+                <span className="text-[#676b69]">
+                  ({report.summary.indeks_kepuasan_persen}% · {report.summary.total_responden_survei} resp.)
                 </span>
-              </div>
-              <div className="rounded-[3px] border border-[var(--pa-border)] px-3 py-2">
-                Validasi Mandiri (Auto GPS / QR):{' '}
-                <strong className="tabular-nums text-[var(--pa-emerald-deep)]">
+              </span>
+              <span>
+                Mandiri (GPS/QR):{' '}
+                <strong className="font-brand tabular-nums text-[#0e1a15]">
                   {report.summary.metode_auto_geofence} / {report.summary.metode_qr_geofence}
                 </strong>
-              </div>
-              <div className="rounded-[3px] border border-[var(--pa-border)] px-3 py-2">
-                Validasi Manual Petugas:{' '}
-                <strong className="tabular-nums text-[var(--pa-emerald-deep)]">
+              </span>
+              <span>
+                Manual Petugas:{' '}
+                <strong className="font-brand tabular-nums text-[#0e1a15]">
                   {report.summary.metode_manual_petugas}
                 </strong>
-              </div>
-              <div className="rounded-[3px] border border-[var(--pa-border)] px-3 py-2">
-                Anomali GPS Terdeteksi:{' '}
-                <strong className="tabular-nums text-[var(--pa-danger)]">
+              </span>
+              <span>
+                Anomali GPS:{' '}
+                <strong
+                  className={`font-brand tabular-nums ${
+                    report.summary.anomali_gps_terdeteksi > 0 ? 'text-[#b42318]' : 'text-[#0e1a15]'
+                  }`}
+                >
                   {report.summary.anomali_gps_terdeteksi}
                 </strong>
-              </div>
+              </span>
             </div>
           </div>
 
