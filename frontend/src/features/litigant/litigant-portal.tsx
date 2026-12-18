@@ -7,22 +7,22 @@ const PA_SANGGAU_WA_URL = 'https://wa.me/628115660040';
 const HERO_SLIDES = [
   {
     src: '/hero-atrium.jpg',
-    alt: 'Gedung Pengadilan Agama Sanggau tampak serong pagi',
+    alt: 'Gedung Pengadilan Agama Sanggau',
     pos: 'object-[54%_38%]',
   },
   {
-    src: '/hero-slide-2.jpg',
-    alt: 'Fasad utama dan halaman Pengadilan Agama Sanggau',
-    pos: 'object-[50%_40%]',
+    src: '/hero-func-arrival.jpg',
+    alt: 'Pihak pencari keadilan memantau antrean sidang lewat ponsel di halaman PA Sanggau',
+    pos: 'object-[46%_28%]',
   },
   {
-    src: '/hero-slide-4.jpg',
-    alt: 'Atrium dan ruang tunggu pelayanan Pengadilan Agama Sanggau',
-    pos: 'object-[50%_45%]',
+    src: '/hero-func-qr.jpg',
+    alt: 'Check-in kehadiran sidang dengan pindai QR di Pengadilan Agama Sanggau',
+    pos: 'object-[55%_42%]',
   },
   {
     src: '/hero-slide-3.jpg',
-    alt: 'Gedung Pengadilan Agama Sanggau pada suasana senja',
+    alt: 'Suasana senja gedung Pengadilan Agama Sanggau',
     pos: 'object-[54%_38%]',
   },
 ] as const;
@@ -418,7 +418,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
   if (entry === null) {
     return (
       <div className="pa-gadget-welcome bg-[#0b120f] text-[#faf9f6] sm:border-x sm:border-white/10">
-        {/* Galeri Fasad & Atrium PA Sanggau bergantian halus (Crossfade + Ken Burns) */}
+        {/* Galeri seamless bergaya video: crossfade 2.4s + Ken Burns halus tanpa penanda slide */}
         <div className="pa-welcome-hero">
           {HERO_SLIDES.map((slide, idx) => {
             const active = idx === heroIndex;
@@ -433,7 +433,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
                 fetchPriority={idx === 0 ? 'high' : 'low'}
                 decoding="async"
                 aria-hidden={!active}
-                className={`pa-welcome-hero-img absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ease-in-out ${slide.pos} ${
+                className={`pa-welcome-hero-img absolute inset-0 h-full w-full object-cover transition-opacity duration-[2400ms] ease-in-out ${slide.pos} ${
                   active ? 'opacity-100' : 'opacity-0'
                 }`}
               />
@@ -441,19 +441,6 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           })}
           <div className="pa-welcome-sheen" aria-hidden="true" />
           <div className="pa-welcome-overlay" />
-          <div
-            className="absolute inset-x-6 top-[max(0.85rem,env(safe-area-inset-top))] z-10 flex gap-1.5"
-            aria-hidden="true"
-          >
-            {HERO_SLIDES.map((slide, idx) => (
-              <span
-                key={slide.src}
-                className={`h-[2px] flex-1 transition-colors duration-700 ${
-                  idx === heroIndex ? 'bg-[#c9a252]' : 'bg-white/25'
-                }`}
-              />
-            ))}
-          </div>
         </div>
 
         {/* Zona Identitas + Judul Tenang + 1 Tombol Utama + Footer Hukum */}
