@@ -385,7 +385,7 @@ export function StaffDashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <div className="min-h-[82vh] overflow-hidden rounded-[16px] border border-[#dce3df] bg-[#f2f4f3] p-4 sm:p-5">
+      <div className="min-h-[82vh]">
         {/* Top Floating Bar ala ArgoLogics */}
         <header className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
           <div className="flex items-center gap-2.5">
