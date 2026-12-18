@@ -93,7 +93,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
     (hosting.has_curl || hosting.has_openssl);
 
   return (
-    <section className="border-b border-[#e5eae7] pb-6">
+    <section className="rounded-[14px] bg-white p-5 shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--pa-border)] pb-3">
         <div>
           <div className="flex items-center gap-2">

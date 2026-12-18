@@ -59,7 +59,7 @@ export function ZiEvidencePanel() {
 
   return (
     <div className="space-y-5">
-      <div className="no-print pa-card p-4">
+      <div className="no-print rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-end gap-3">
             <div>
@@ -146,13 +146,13 @@ export function ZiEvidencePanel() {
       )}
 
       {loading || report === null ? (
-        <div className="pa-card p-8 text-center text-sm text-[var(--pa-ink-muted)]">
+        <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-8 text-center text-sm text-[var(--pa-ink-muted)]">
           Menyusun statistik eviden Zona Integritas...
         </div>
       ) : (
         <div className="space-y-5">
           {/* Kop laporan eviden resmi saat ditampilkan maupun dicetak */}
-          <div className="pa-card border-l-4 border-l-[var(--pa-gold)] p-5">
+          <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase text-[var(--pa-gold-text)]">
@@ -257,7 +257,7 @@ export function ZiEvidencePanel() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="pa-card p-4">
+            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
               <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
                 Distribusi Survei Kepuasan (Bintang 1–5)
               </h3>
@@ -287,7 +287,7 @@ export function ZiEvidencePanel() {
               </div>
             </div>
 
-            <div className="pa-card p-4">
+            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
               <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
                 Masukan Anonim Masyarakat Terbaru
               </h3>
@@ -318,7 +318,7 @@ export function ZiEvidencePanel() {
             </div>
           </div>
 
-          <div className="pa-card overflow-x-auto p-4">
+          <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] overflow-x-auto p-4">
             <h3 className="mb-3 text-sm font-bold text-[var(--pa-emerald-deep)]">
               Rekapitulasi Harian Layanan
             </h3>
@@ -365,7 +365,7 @@ export function ZiEvidencePanel() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="pa-card p-4">
+            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
               <h3 className="mb-2.5 text-sm font-bold text-[var(--pa-emerald-deep)]">
                 Distribusi per Ruang Sidang
               </h3>
@@ -387,7 +387,7 @@ export function ZiEvidencePanel() {
               )}
             </div>
 
-            <div className="pa-card p-4">
+            <div className="rounded-[14px] bg-white shadow-[0_1px_2px_rgba(14,26,21,0.04)] p-4">
               <h3 className="mb-2.5 text-sm font-bold text-[var(--pa-emerald-deep)]">
                 Distribusi per Jenis Perkara
               </h3>
