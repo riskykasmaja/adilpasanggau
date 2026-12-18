@@ -169,7 +169,7 @@ export function SettingsAndAuditPanel({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#f59e0b] text-[#0b0b0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#fbbf24] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#f59e0b] px-4 py-2 text-xs font-semibold text-[#09090b] hover:bg-[#fbbf24] disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {saving ? 'Menyimpan...' : 'Simpan'}
@@ -257,20 +257,31 @@ export function SettingsAndAuditPanel({
                 </div>
                 <div className="flex items-center gap-2">
                   <input
-                    type="time"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                    maxLength={5}
+                    placeholder="07:30"
+                    aria-label="Jam buka layanan (HH:mm WIB)"
                     disabled={!isAdmin}
                     value={form.queue_open_time}
                     onChange={(e) => setForm({ ...form, queue_open_time: e.target.value })}
-                    className="rounded-[8px] border border-white/10 bg-[#0b0b0e] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="w-20 rounded-[4px] border border-white/[0.12] bg-[#0b0b0e] px-2.5 py-1.5 text-center font-mono text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                   />
                   <span className="text-xs text-[#6d7a73]">&ndash;</span>
                   <input
-                    type="time"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                    maxLength={5}
+                    placeholder="16:00"
+                    aria-label="Jam tutup layanan (HH:mm WIB)"
                     disabled={!isAdmin}
                     value={form.queue_close_time}
                     onChange={(e) => setForm({ ...form, queue_close_time: e.target.value })}
-                    className="rounded-[8px] border border-white/10 bg-[#0b0b0e] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="w-20 rounded-[4px] border border-white/[0.12] bg-[#0b0b0e] px-2.5 py-1.5 text-center font-mono text-xs text-white focus:border-[#f59e0b] focus:outline-none"
                   />
+                  <span className="font-mono text-[11px] text-[#8f9b95]">WIB</span>
                 </div>
               </div>
             </form>

@@ -50,9 +50,12 @@ export function OtwMap({
     mapRef.current = map;
     layerGroupRef.current = L.layerGroup().addTo(map);
     const timer = window.setTimeout(() => map.invalidateSize(), 150);
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(containerRef.current);
 
     return () => {
       window.clearTimeout(timer);
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;

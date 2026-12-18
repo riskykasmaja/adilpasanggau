@@ -470,3 +470,43 @@
     padding-top: 0.5rem;
   }
 }
+
+/* Override dark-mode untuk kontrol native browser & Leaflet pada panel /petugas */
+.staff-dark-shell {
+  color-scheme: dark;
+}
+
+.staff-dark-shell .leaflet-control-zoom {
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 4px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.staff-dark-shell .leaflet-control-zoom a {
+  background-color: #111113 !important;
+  color: #e4e4e7 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.staff-dark-shell .leaflet-control-zoom a:hover {
+  background-color: rgba(39, 43, 49, 0.95) !important;
+  color: #ffffff !important;
+}
+
+.staff-dark-shell .leaflet-control-attribution {
+  background: rgba(11, 11, 14, 0.72) !important;
+  color: #a1a1aa !important;
+  font-size: 10px !important;
+}
+
+.staff-dark-shell .leaflet-control-attribution a {
+  color: #d4d4d8 !important;
+}
+
+.staff-dark-shell .leaflet-popup-content-wrapper,
+.staff-dark-shell .leaflet-popup-tip {
+  background: #141619 !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}

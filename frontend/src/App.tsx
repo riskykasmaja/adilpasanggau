@@ -82,7 +82,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="flex min-h-screen flex-col bg-[#0b0b0e] text-[#f4f4f5]"
+        className="staff-dark-shell flex min-h-screen flex-col bg-[#0b0b0e] text-[#f4f4f5]"
         style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}
       >
         <main className="flex flex-1 flex-col">

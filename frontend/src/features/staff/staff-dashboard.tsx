@@ -387,16 +387,16 @@ export function StaffDashboard() {
     entries.find((e) => e.id === selectedMapEntryId) ?? topEntry;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <div className="min-h-[82vh]">
-        <header className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-white/[0.08] bg-[#16161c] px-4 py-2.5">
-          <div className="flex items-center gap-2.5">
+    <div className="min-h-screen w-full bg-[#09090b] text-[#f4f6f5]">
+      <header className="no-print sticky top-0 z-30 flex h-12 w-full items-center justify-between border-b border-white/[0.1] bg-[#0b0b0e] px-4">
+        <div className="flex h-full items-center gap-6 overflow-x-auto">
+          <div className="flex shrink-0 items-center gap-2">
             <img
               src="/brand/adil-mark-banana.png"
               alt="ADIL"
-              className="h-7 w-7 object-contain"
+              className="h-6 w-6 object-contain"
             />
-            <div className="leading-tight">
+            <div className="leading-none">
               <span className="font-brand text-sm font-bold tracking-tight text-white">ADIL</span>
               <span className="ml-1.5 text-[11px] font-medium text-[#8f9b95]">PA Sanggau</span>
             </div>
@@ -405,7 +405,7 @@ export function StaffDashboard() {
           <nav
             role="tablist"
             aria-label="Menu panel petugas"
-            className="flex items-center gap-1.5"
+            className="flex h-full items-center gap-1"
           >
             {[
               { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
@@ -428,10 +428,10 @@ export function StaffDashboard() {
                   title={item.label}
                   aria-label={item.label}
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex h-full shrink-0 items-center gap-1.5 border-b-2 px-3 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-white/15 text-white'
-                      : 'text-[#8f9b95] hover:bg-white/[0.06] hover:text-white'
+                      ? 'border-[#f59e0b] text-white'
+                      : 'border-transparent text-[#8f9b95] hover:text-white'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -440,262 +440,406 @@ export function StaffDashboard() {
               );
             })}
           </nav>
-
-          <div className="flex items-center gap-1.5">
-            <a
-              href="/display"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Buka Layar QR"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0b0b0e] text-[#9aa6a0] transition-colors hover:border-white/60 hover:text-[#f59e0b]"
-            >
-              <Monitor className="h-4 w-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => void loadBoard()}
-              title="Segarkan Data"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0b0b0e] text-[#9aa6a0] transition-colors hover:border-[#146c43] hover:text-white"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              title={`Keluar (${user.full_name})`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-[#0b0b0e] px-3 text-xs font-medium text-[#9aa6a0] transition-colors hover:border-[#b42318]/60 hover:text-[#fca5a5]"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Keluar</span>
-            </button>
-          </div>
-        </header>
-
-        <main className="min-w-0">
-
-      {errorMsg !== null && (
-        <div
-          role="alert"
-          className="no-print mb-4 border-l-2 border-[#b42318] bg-[#fef3f2] px-3.5 py-2.5 text-xs text-[#b42318]"
-        >
-          {errorMsg}
         </div>
-      )}
 
-      {tab === 'queue' && (
-        <div className="space-y-4">
-          {board !== null && (
-            <div className="h-[280px] overflow-hidden rounded-[16px] border border-white/[0.08] bg-[#16161c]">
-              <Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">Memuat peta...</div>}>
-                <OtwMap heightClass="h-[280px]" courtLat={Number(board.settings.court_lat)} courtLng={Number(board.settings.court_lng)} radiusMeters={Number(board.settings.court_radius_meters)} points={board.map_points} />
-              </Suspense>
-            </div>
-          )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <a
+            href="/display"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Buka Display TV"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/[0.12] bg-[#111113] px-2.5 text-xs font-medium text-[#d4d4d8] transition-colors hover:border-[#f59e0b]/60 hover:text-[#f59e0b]"
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Display TV</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => void loadBoard()}
+            title="Segarkan Data"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/[0.12] bg-[#111113] text-[#d4d4d8] transition-colors hover:border-white/30 hover:text-white"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            title={`Keluar (${user.full_name})`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/[0.12] bg-[#111113] px-2.5 text-xs font-medium text-[#d4d4d8] transition-colors hover:border-[#b42318]/70 hover:text-[#fca5a5]"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Keluar</span>
+          </button>
+        </div>
+      </header>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-[16px] border border-white/[0.08] bg-[#16161c] p-5">
-              <p className="text-xs font-medium text-[#8f9b95]">Volume Antrean Hari Ini</p>
-              <div className="mt-3 flex items-baseline gap-6">
-                <div>
-                  <p className="font-brand tabular-nums text-3xl font-bold text-white">{entries.length}</p>
-                  <p className="text-[11px] text-[#6d7a73]">Total Terdaftar</p>
-                </div>
-                <div>
-                  <p className="font-brand tabular-nums text-3xl font-bold text-[#22c55e]">{entries.length > 0 ? Math.round((countArrived / entries.length) * 100) : 0}%</p>
-                  <p className="text-[11px] text-[#6d7a73]">Tingkat Kehadiran</p>
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3 text-xs">
-                <div><span className="text-[#8f9b95]">Dalam Perjalanan</span><p className="font-brand tabular-nums text-base font-semibold text-white">{countOtw}</p></div>
-                <div><span className="text-[#8f9b95]">Anomali GPS</span><p className={`font-brand tabular-nums text-base font-semibold ${countAnomaly > 0 ? 'text-[#f59e0b]' : 'text-white'}`}>{countAnomaly}</p></div>
-              </div>
-            </div>
-
-            <div className="rounded-[16px] border border-white/[0.08] bg-[#16161c] p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-[#8f9b95]">Ruang Sidang Aktif</p>
-                <span className="text-[11px] text-[#6d7a73]">{roomNames.length} Ruang</span>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#22c55e]">{countArrived}</p><p className="text-[10px] text-[#8f9b95]">Sah Tiba</p></div>
-                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-white">{countOtw}</p><p className="text-[10px] text-[#8f9b95]">Menuju PA</p></div>
-                <div className="rounded-[12px] bg-white/[0.04] p-2.5"><p className="font-brand tabular-nums text-xl font-bold text-[#f59e0b]">45s</p><p className="text-[10px] text-[#8f9b95]">Rotasi QR</p></div>
-              </div>
-              <p className="mt-3 text-[11px] text-[#8f9b95]">Petugas aktif: <strong className="text-white">{user.full_name}</strong></p>
-            </div>
-
-            <div className="rounded-[16px] border border-white/[0.08] bg-[#16161c] p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-[#8f9b95]">Antrean Teratas</p>
-                <span className="text-[11px] text-[#f59e0b]">Terbaru</span>
-              </div>
-              {topEntry !== undefined ? (
-                <div className="mt-3">
-                  <p className="font-mono text-sm font-bold text-white">{topEntry.nomor_perkara}</p>
-                  <p className="mt-0.5 text-xs text-[#9aa6a0]">{topEntry.pihak_nama_masked} &middot; {topEntry.ruangan_nama}</p>
-                  <p className="mt-2 text-[11px] text-[#8f9b95]">Status: <strong className="text-[#22c55e]">{STATUS_LABELS[topEntry.status] ?? topEntry.status}</strong> &middot; Jarak {topEntry.last_distance_m ?? '-'} m</p>
-                </div>
-              ) : (
-                <p className="mt-4 text-xs text-[#6d7a73]">Belum ada pihak yang mendaftar hari ini.</p>
-              )}
-            </div>
+      <main className="min-w-0">
+        {errorMsg !== null && (
+          <div
+            role="alert"
+            className="no-print border-b border-[#b42318]/40 bg-[#2a1215] px-4 py-2 text-xs text-[#fca5a5]"
+          >
+            {errorMsg}
           </div>
+        )}
 
-          <div className="flex flex-wrap items-center gap-4 border-b border-white/[0.08] pb-2 text-xs">
-            <span className="font-medium text-[#8f9b95]">Filter Ruang:</span>
-            <button
-              type="button"
-              onClick={() => setRoomFilter('ALL')}
-              className={`pb-1 transition-colors ${
-                roomFilter === 'ALL'
-                  ? 'border-b-2 border-white font-semibold text-white'
-                  : 'text-[#8f9b95] hover:text-white'
-              }`}
+        {tab === 'queue' && (
+          <div>
+            <section
+              aria-label="Ringkasan telemetri antrean"
+              className="grid min-h-[46px] grid-cols-2 divide-x divide-y divide-white/[0.08] border-b border-white/[0.1] bg-[#111113] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0"
             >
-              Semua ({entries.length})
-            </button>
-            {roomNames.map((rn) => (
-              <button
-                key={rn}
-                type="button"
-                onClick={() => setRoomFilter(rn)}
-                className={`pb-1 transition-colors ${
-                  roomFilter === rn
-                    ? 'border-b-2 border-white font-semibold text-white'
-                    : 'text-[#8f9b95] hover:text-white'
-                }`}
-              >
-                {rn}
-              </button>
-            ))}
-          </div>
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">Terdaftar</span>
+                <span className="tabular-nums text-sm font-semibold text-white">{entries.length}</span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">Sah Tiba</span>
+                <span className="tabular-nums text-sm font-semibold text-[#22c55e]">{countArrived}</span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">OTW</span>
+                <span className="tabular-nums text-sm font-semibold text-[#f59e0b]">{countOtw}</span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">Anomali GPS</span>
+                <span className={`tabular-nums text-sm font-semibold ${countAnomaly > 0 ? 'text-[#f87171]' : 'text-white'}`}>
+                  {countAnomaly}
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">Rotasi QR</span>
+                <span className="tabular-nums text-sm font-semibold text-[#f59e0b]">45s</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-4 py-2">
+                <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">Petugas</span>
+                <span className="truncate text-xs font-semibold text-white" title={user.full_name}>
+                  {user.full_name}
+                </span>
+              </div>
+            </section>
 
-          {filteredEntries.length === 0 ? (
-            <div className="py-16 text-center">
-              <p className="font-brand text-sm font-medium text-[#0e1a15]">
-                Antrean Sidang Kosong
-              </p>
-              <p className="mt-1 text-xs text-[#676b69]">
-                Belum ada pihak yang terdaftar antrean online hari ini.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto rounded-[16px] border border-white/[0.08] bg-[#16161c]">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-white/[0.08] text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6d7a73]">
-                    <th className="px-4 py-3 font-medium">Urutan</th>
-                    <th className="px-4 py-3 font-medium">Perkara &amp; Ruang</th>
-                    <th className="px-4 py-3 font-medium">Pihak &amp; Cocok SIPP</th>
-                    <th className="px-4 py-3 font-medium">Status &amp; Jarak GPS</th>
-                    <th className="px-4 py-3 font-medium">Aksi Petugas</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06] text-[#f4f6f5]">
-                  {filteredEntries.map((item: StaffEntry) => {
-                    const busy = actionBusyId === item.id;
-                    return (
-                      <tr key={item.id} className="align-top hover:bg-white/[0.02]">
-                        <td className="tabular-nums px-4 py-3.5 text-base font-bold text-[#22c55e]">
-                          {item.queue_number !== null ? `#${item.queue_number}` : '—'}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <p className="font-semibold text-white">{item.nomor_perkara}</p>
-                          <p className="text-[11px] text-[#8f9b95]">
-                            {item.ruangan_nama} &middot; {item.jenis_perkara}
-                          </p>
-                          <p className="text-[11px] text-[#6d7a73]">{item.agenda}</p>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <p className="font-medium text-white">{item.pihak_nama_label}</p>
-                          <p className="text-[11px] text-[#8f9b95]">
-                            {item.pihak_role === 'pihak1' ? 'Penggugat/Pemohon' : 'Tergugat/Termohon'}{' '}
-                            &middot; {item.nik_masked} &middot; Skor{' '}
-                            {(item.match_score <= 1
-                              ? item.match_score * 100
-                              : item.match_score
-                            ).toFixed(0)}
-                            %
-                          </p>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span
-                            className={`text-xs ${
-                              item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
-                                ? 'font-semibold text-[#22c55e]'
-                                : 'font-medium text-[#9aa6a0]'
-                            }`}
-                          >
-                            {STATUS_LABELS[item.status] ?? item.status}
-                          </span>
-                          <p className="mt-1 tabular-nums text-[11px] text-[#8f9b95]">
-                            Jarak: <strong className="text-white">{formatDistanceId(item.last_distance_m)}</strong>
-                            {item.verification_method
-                              ? ` • ${METHOD_LABELS[item.verification_method] ?? item.verification_method}`
-                              : ''}
-                          </p>
-                          {item.status === 'PRE_QUEUE' && item.manual_acc_requested_at !== null && (
-                            <p className="mt-1 inline-flex items-center gap-1 rounded-[2px] border border-white/70 bg-[#faf7ef] px-2 py-0.5 text-[11px] font-semibold text-[#866224]">
-                              <UserCheck className="h-3 w-3" />
-                              Pihak Minta ACC Hadir ({item.manual_acc_requested_at.slice(11, 16)} WIB)
-                            </p>
-                          )}
-                          {item.gps_anomaly_flag && (
-                            <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#fca5a5]">
-                              <AlertTriangle className="h-3 w-3" />
-                              {item.gps_anomaly_reason ?? 'Anomali GPS'}
-                            </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div className="flex flex-wrap gap-1.5">
-                            {item.status === 'PRE_QUEUE' && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-[#0b4f35] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50"
-                              >
-                                <UserCheck className="h-3 w-3" />
-                                Konfirmasi Hadir
-                              </button>
-                            )}
-                            {(item.status === 'ARRIVED_VERIFIED' || item.status === 'IN_SESSION') && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void handleTransition(item.id, 'SKIP')}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-[#f4f6f5] transition-colors hover:bg-white/10 disabled:opacity-50"
-                              >
-                                <SkipForward className="h-3 w-3" />
-                                Geser / Tunda
-                              </button>
-                            )}
-                            {item.status === 'SKIPPED' && (
-                              <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-white/25"
-                              >
-                                <UserCheck className="h-3 w-3" />
-                                Aktifkan Hadir
-                              </button>
-                            )}
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              <section className="min-w-0 lg:col-span-8">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] bg-[#0d0d10] px-4 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#8f9b95]">
+                      Ruang:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRoomFilter('ALL')}
+                      className={`rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        roomFilter === 'ALL'
+                          ? 'border-[#f59e0b] bg-[#f59e0b] font-semibold text-[#09090b]'
+                          : 'border-white/[0.1] bg-[#111113] text-[#9aa6a0] hover:text-white'
+                      }`}
+                    >
+                      Semua ({entries.length})
+                    </button>
+                    {roomNames.map((rn) => (
+                      <button
+                        key={rn}
+                        type="button"
+                        onClick={() => setRoomFilter(rn)}
+                        className={`rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          roomFilter === rn
+                            ? 'border-[#f59e0b] bg-[#f59e0b] font-semibold text-[#09090b]'
+                            : 'border-white/[0.1] bg-[#111113] text-[#9aa6a0] hover:text-white'
+                        }`}
+                      >
+                        {rn}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="tabular-nums text-[11px] text-[#8f9b95]">
+                    Menampilkan {filteredEntries.length} perkara
+                  </span>
+                </div>
+
+                {filteredEntries.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <p className="font-brand text-sm font-medium text-white">Antrean Sidang Kosong</p>
+                    <p className="mt-1 text-xs text-[#8f9b95]">
+                      Belum ada pihak yang terdaftar antrean online hari ini.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-white/[0.1] bg-[#111113] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8f9b95]">
+                          <th className="px-4 py-2.5">Urutan</th>
+                          <th className="px-4 py-2.5">Perkara &amp; Ruang</th>
+                          <th className="px-4 py-2.5">Pihak &amp; Cocok SIPP</th>
+                          <th className="px-4 py-2.5">Status &amp; Jarak GPS</th>
+                          <th className="px-4 py-2.5">Aksi Petugas</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.06] text-[#f4f6f5]">
+                        {filteredEntries.map((item: StaffEntry) => {
+                          const busy = actionBusyId === item.id;
+                          const isSelected = activeMapEntry?.id === item.id;
+                          const isRoom2 = item.ruangan_nama.includes('2');
+                          const statusLabel = item.gps_anomaly_flag
+                            ? 'Perlu Verifikasi'
+                            : (STATUS_LABELS[item.status] ?? item.status);
+                          return (
+                            <tr
+                              key={item.id}
+                              onClick={() => setSelectedMapEntryId(item.id)}
+                              className={`cursor-pointer align-top transition-colors ${
+                                isSelected ? 'bg-white/[0.05]' : 'hover:bg-white/[0.025]'
+                              }`}
+                            >
+                              <td className="tabular-nums px-4 py-3 text-sm font-semibold text-[#f59e0b]">
+                                {item.queue_number !== null ? `#${item.queue_number}` : '—'}
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-mono font-semibold text-white">
+                                    {item.nomor_perkara}
+                                  </span>
+                                  <span
+                                    className={`inline-flex rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold ${
+                                      isRoom2
+                                        ? 'border-[#f59e0b]/40 bg-[#f59e0b]/15 text-[#f59e0b]'
+                                        : 'border-white/[0.15] bg-white/[0.06] text-[#d4d4d8]'
+                                    }`}
+                                  >
+                                    {item.ruangan_nama}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-[11px] text-[#8f9b95]">
+                                  {item.jenis_perkara} &middot; {item.agenda}
+                                </p>
+                              </td>
+                              <td className="px-4 py-3">
+                                <p className="font-medium text-white">{item.pihak_nama_label}</p>
+                                <p className="mt-0.5 tabular-nums text-[11px] text-[#8f9b95]">
+                                  {item.pihak_role === 'pihak1' ? 'Penggugat/Pemohon' : 'Tergugat/Termohon'}{' '}
+                                  &middot; {item.nik_masked} &middot; Skor{' '}
+                                  {(item.match_score <= 1 ? item.match_score * 100 : item.match_score).toFixed(0)}%
+                                </p>
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                                    item.gps_anomaly_flag
+                                      ? 'text-[#f87171]'
+                                      : item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
+                                        ? 'text-[#22c55e]'
+                                        : 'text-[#f59e0b]'
+                                  }`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      item.gps_anomaly_flag
+                                        ? 'bg-[#ef4444]'
+                                        : item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
+                                          ? 'bg-[#22c55e]'
+                                          : 'bg-[#f59e0b]'
+                                    }`}
+                                  />
+                                  {statusLabel}
+                                </span>
+                                <p className="mt-1 tabular-nums text-[11px] text-[#8f9b95]">
+                                  Jarak: <strong className="text-white">{formatDistanceId(item.last_distance_m)}</strong>
+                                  {item.verification_method
+                                    ? ` • ${METHOD_LABELS[item.verification_method] ?? item.verification_method}`
+                                    : ''}
+                                </p>
+                                {item.status === 'PRE_QUEUE' && item.manual_acc_requested_at !== null && (
+                                  <p className="mt-1 inline-flex items-center gap-1 rounded-[4px] border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-2 py-0.5 text-[11px] font-semibold text-[#f59e0b]">
+                                    <UserCheck className="h-3 w-3" />
+                                    Minta ACC ({item.manual_acc_requested_at.slice(11, 16)} WIB)
+                                  </p>
+                                )}
+                                {item.gps_anomaly_flag && (
+                                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#fca5a5]">
+                                    <AlertTriangle className="h-3 w-3 shrink-0" />
+                                    {item.gps_anomaly_reason ?? 'Anomali GPS terdeteksi'}
+                                  </p>
+                                )}
+                              </td>
+                              <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {item.status === 'PRE_QUEUE' && (
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
+                                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#f59e0b] px-2.5 py-1.5 text-[11px] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50"
+                                    >
+                                      <UserCheck className="h-3 w-3" />
+                                      Konfirmasi Hadir
+                                    </button>
+                                  )}
+                                  {(item.status === 'ARRIVED_VERIFIED' || item.status === 'IN_SESSION') && (
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => void handleTransition(item.id, 'SKIP')}
+                                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/[0.15] bg-[#16161c] px-2.5 py-1.5 text-[11px] font-medium text-[#f4f6f5] transition-colors hover:bg-white/10 disabled:opacity-50"
+                                    >
+                                      <SkipForward className="h-3 w-3" />
+                                      Geser / Tunda
+                                    </button>
+                                  )}
+                                  {item.status === 'SKIPPED' && (
+                                    <button
+                                      type="button"
+                                      disabled={busy}
+                                      onClick={() => void handleTransition(item.id, 'VERIFY_ARRIVAL')}
+                                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/[0.2] bg-white/10 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-white/20"
+                                    >
+                                      <UserCheck className="h-3 w-3" />
+                                      Aktifkan Hadir
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+
+              <aside className="border-t border-white/[0.1] bg-[#0e0e11] lg:col-span-4 lg:border-l lg:border-t-0">
+                <div className="lg:sticky lg:top-12">
+                  <div className="flex items-center justify-between border-b border-white/[0.1] bg-[#111113] px-4 py-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#d4d4d8]">
+                      Peta Live Geofence
+                    </span>
+                    <span className="tabular-nums text-[11px] text-[#8f9b95]">
+                      Radius {board?.settings.court_radius_meters ?? 150}m
+                    </span>
+                  </div>
+
+                  {board !== null && (
+                    <div className="h-[320px] w-full border-b border-white/[0.1] bg-[#0b0b0e]">
+                      <Suspense
+                        fallback={
+                          <div className="flex h-full items-center justify-center text-xs text-[#8f9b95]">
+                            Memuat peta...
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        }
+                      >
+                        <OtwMap
+                          heightClass="h-[320px]"
+                          selectedEntryId={selectedMapEntryId}
+                          courtLat={Number(board.settings.court_lat)}
+                          courtLng={Number(board.settings.court_lng)}
+                          radiusMeters={Number(board.settings.court_radius_meters)}
+                          points={board.map_points}
+                        />
+                      </Suspense>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-4 border-b border-white/[0.1] bg-[#111113] px-4 py-2 text-[11px] text-[#9aa6a0]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#f59e0b]" /> OTW
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#22c55e]" /> Sah Tiba
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#ef4444]" /> Anomali GPS
+                    </span>
+                  </div>
+
+                  <div className="p-4">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#8f9b95]">
+                      Detail Perkara Terpilih
+                    </p>
+                    {activeMapEntry !== undefined ? (
+                      <div className="mt-2.5 space-y-2.5 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-mono text-sm font-semibold text-white">
+                              {activeMapEntry.nomor_perkara}
+                            </p>
+                            <p className="mt-0.5 text-[#9aa6a0]">
+                              {activeMapEntry.pihak_nama_label} &middot; {activeMapEntry.ruangan_nama}
+                            </p>
+                          </div>
+                          <span className="tabular-nums rounded-[4px] border border-white/[0.12] bg-[#16161c] px-2 py-0.5 font-mono text-xs font-semibold text-[#f59e0b]">
+                            {activeMapEntry.queue_number !== null ? `#${activeMapEntry.queue_number}` : '—'}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 divide-x divide-white/[0.08] rounded-[4px] border border-white/[0.1] bg-[#111113]">
+                          <div className="p-2.5">
+                            <p className="text-[10px] uppercase tracking-[0.06em] text-[#8f9b95]">Status</p>
+                            <p
+                              className={`mt-0.5 font-semibold ${
+                                activeMapEntry.gps_anomaly_flag
+                                  ? 'text-[#f87171]'
+                                  : activeMapEntry.status === 'ARRIVED_VERIFIED' ||
+                                      activeMapEntry.status === 'IN_SESSION'
+                                    ? 'text-[#22c55e]'
+                                    : 'text-[#f59e0b]'
+                              }`}
+                            >
+                              {activeMapEntry.gps_anomaly_flag
+                                ? 'Perlu Verifikasi'
+                                : (STATUS_LABELS[activeMapEntry.status] ?? activeMapEntry.status)}
+                            </p>
+                          </div>
+                          <div className="p-2.5">
+                            <p className="text-[10px] uppercase tracking-[0.06em] text-[#8f9b95]">Jarak GPS</p>
+                            <p className="mt-0.5 tabular-nums font-semibold text-white">
+                              {formatDistanceId(activeMapEntry.last_distance_m)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1 border-t border-white/[0.08] pt-2.5 text-[11px] text-[#9aa6a0]">
+                          <p>
+                            Perkara: <span className="text-white">{activeMapEntry.jenis_perkara}</span>
+                          </p>
+                          <p>
+                            Agenda: <span className="text-white">{activeMapEntry.agenda}</span>
+                          </p>
+                          <p className="tabular-nums">
+                            Cocok SIPP:{' '}
+                            <span className="font-semibold text-white">
+                              {(activeMapEntry.match_score <= 1
+                                ? activeMapEntry.match_score * 100
+                                : activeMapEntry.match_score
+                              ).toFixed(0)}
+                              %
+                            </span>{' '}
+                            &middot; NIK {activeMapEntry.nik_masked}
+                          </p>
+                        </div>
+
+                        {activeMapEntry.gps_anomaly_flag && (
+                          <div className="rounded-[4px] border border-[#ef4444]/40 bg-[#2a1215] px-2.5 py-2 text-[11px] text-[#fca5a5]">
+                            <AlertTriangle className="mr-1 inline h-3 w-3" />
+                            {activeMapEntry.gps_anomaly_reason ?? 'Anomali GPS terdeteksi — verifikasi manual.'}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-[#6d7a73]">
+                        Klik baris perkara pada tabel untuk melihat detail dan fokus peta.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </aside>
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
       {tab === 'map' && board !== null && (
-        <div className="relative overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0b0b0e]">
+        <div className="p-4 sm:p-5">
+        <div className="relative overflow-hidden rounded-[4px] border border-white/[0.1] bg-[#0b0b0e]">
           <div className="h-[560px] w-full">
             <Suspense
               fallback={
@@ -715,9 +859,9 @@ export function StaffDashboard() {
             </Suspense>
           </div>
 
-          {/* Overlay Kiri & Kanan (Template 1 — Translucent & Clickable) */}
-          <div className="pointer-events-auto absolute top-4 left-4 z-[400] hidden w-64 space-y-2.5 lg:block">
-            <div className="rounded-[14px] border border-white/15 bg-[#141619]/60 p-3.5 backdrop-blur-md">
+          {/* Overlay Kiri & Kanan (Backdrop Pekat bg-zinc-950/85 & Sudut Tajam) */}
+          <div className="pointer-events-auto absolute top-4 left-4 z-[400] hidden w-64 space-y-2 lg:block">
+            <div className="rounded-[4px] border border-white/[0.15] bg-[#09090b]/85 p-3 backdrop-blur-sm">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f59e0b]">Pantauan Lokasi (OTW)</p>
               <p className="font-brand mt-0.5 text-sm font-semibold text-white">{entries.length} Pihak Aktif</p>
             </div>
@@ -729,15 +873,17 @@ export function StaffDashboard() {
                   key={e.id}
                   type="button"
                   onClick={() => setSelectedMapEntryId(e.id)}
-                  className={`block w-full rounded-[14px] border p-3.5 text-left backdrop-blur-md transition-colors ${
+                  className={`block w-full rounded-[4px] border p-3 text-left backdrop-blur-sm transition-colors ${
                     isSelected
-                      ? 'border-[#f59e0b]/70 bg-[#141619]/75'
-                      : 'border-white/15 bg-[#141619]/60 hover:border-white/30 hover:bg-[#141619]/70'
+                      ? 'border-[#f59e0b]/80 bg-[#09090b]/90'
+                      : 'border-white/[0.14] bg-[#09090b]/85 hover:border-white/30'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-white">{e.nomor_perkara}</span>
-                    <span className="text-[10px] font-medium text-[#22c55e]">{e.status === 'ARRIVED_VERIFIED' ? 'Tiba' : etaMin !== null ? `~${etaMin} mnt` : 'OTW'}</span>
+                    <span className={`text-[10px] font-semibold ${e.gps_anomaly_flag ? 'text-[#f87171]' : e.status === 'ARRIVED_VERIFIED' ? 'text-[#22c55e]' : 'text-[#f59e0b]'}`}>
+                      {e.gps_anomaly_flag ? 'Anomali' : e.status === 'ARRIVED_VERIFIED' ? 'Tiba' : etaMin !== null ? `~${etaMin} mnt` : 'OTW'}
+                    </span>
                   </div>
                   <p className="mt-1 text-[11px] text-[#d4d4d8]">{e.pihak_nama_masked} &middot; {e.ruangan_nama}</p>
                   <p className="mt-1 font-mono text-[10.5px] text-[#a1a1aa]">Jarak: {formatDistanceId(e.last_distance_m)}</p>
@@ -747,7 +893,7 @@ export function StaffDashboard() {
           </div>
 
           {activeMapEntry !== undefined && (
-            <div className="pointer-events-auto absolute top-4 right-4 z-[400] hidden w-64 rounded-[14px] border border-white/15 bg-[#141619]/60 p-4 backdrop-blur-md lg:block">
+            <div className="pointer-events-auto absolute top-4 right-4 z-[400] hidden w-64 rounded-[4px] border border-white/[0.15] bg-[#09090b]/85 p-3.5 backdrop-blur-sm lg:block">
               <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a1a1aa]">Laporan Posisi Terpilih</p>
               <p className="font-mono mt-1 text-xs font-semibold text-white">{activeMapEntry.nomor_perkara}</p>
               <p className="mt-0.5 text-[11px] text-[#d4d4d8]">{activeMapEntry.pihak_nama_masked}</p>
@@ -776,38 +922,42 @@ export function StaffDashboard() {
             </div>
           </div>
         </div>
+        </div>
       )}
 
       {tab === 'zi' && (
-        <Suspense
-          fallback={
-            <div className="rounded-[14px] bg-white p-8 text-center text-xs text-[#676b69] shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
-              Memuat panel eviden Zona Integritas...
-            </div>
-          }
-        >
-          <ZiEvidencePanel />
-        </Suspense>
+        <div className="p-4 sm:p-5">
+          <Suspense
+            fallback={
+              <div className="rounded-[4px] border border-white/[0.1] bg-[#111113] p-8 text-center text-xs text-[#8f9b95]">
+                Memuat panel eviden Zona Integritas...
+              </div>
+            }
+          >
+            <ZiEvidencePanel />
+          </Suspense>
+        </div>
       )}
 
       {tab === 'settings' && board !== null && (
-        <Suspense
-          fallback={
-            <div className="rounded-[14px] bg-white p-8 text-center text-xs text-[#676b69] shadow-[0_1px_2px_rgba(14,26,21,0.04)]">
-              Memuat pengaturan dan log audit...
-            </div>
-          }
-        >
-          <SettingsAndAuditPanel
-            initialSettings={board.settings}
-            isAdmin={user.role === 'admin'}
-            csrfToken={csrfToken}
-            onSettingsSaved={(updated) => setBoard({ ...board, settings: updated })}
-          />
-        </Suspense>
+        <div className="p-4 sm:p-5">
+          <Suspense
+            fallback={
+              <div className="rounded-[4px] border border-white/[0.1] bg-[#111113] p-8 text-center text-xs text-[#8f9b95]">
+                Memuat pengaturan dan log audit...
+              </div>
+            }
+          >
+            <SettingsAndAuditPanel
+              initialSettings={board.settings}
+              isAdmin={user.role === 'admin'}
+              csrfToken={csrfToken}
+              onSettingsSaved={(updated) => setBoard({ ...board, settings: updated })}
+            />
+          </Suspense>
+        </div>
       )}
-        </main>
-      </div>
+      </main>
     </div>
   );
 }

@@ -197,7 +197,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                 type="button"
                 disabled={!readyForUpdate || applying}
                 onClick={() => setConfirmApply(true)}
-                className="rounded-full bg-[#f59e0b] text-[#0b0b0e] font-medium text-white transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+                className="rounded-full bg-[#f59e0b] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
               >
                 <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
                 Pasang Update Sekarang
@@ -223,7 +223,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => void handleApply()}
-                  className="rounded-full bg-[#f59e0b] text-[#0b0b0e] font-medium text-white transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                  className="rounded-full bg-[#f59e0b] font-semibold text-[#09090b] transition-colors hover:bg-[#fbbf24] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   <CloudDownload className="h-3.5 w-3.5 text-[#f59e0b]" />
                   {applying ? 'Memasang Update...' : 'Ya, Pasang Sekarang'}
