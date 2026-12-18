@@ -455,13 +455,17 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="pa-welcome-body"
         >
-          <div className="flex items-center gap-3">
+          <div className="inline-flex items-center gap-3">
             <AdilMark variant="dark" />
-            <div>
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#c9a252]">
+            <span
+              className="h-7 w-px shrink-0 bg-gradient-to-b from-[#c9a252] via-[#c9a252]/45 to-transparent"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col justify-center">
+              <p className="text-[9px] font-semibold uppercase leading-none tracking-[0.26em] text-[#c9a252]">
                 PA Sanggau
               </p>
-              <p className="font-brand mt-0.5 text-[16px] font-semibold leading-none tracking-[-0.01em] text-[#faf9f6]">
+              <p className="font-brand mt-1 text-[21px] font-semibold leading-none tracking-[0.04em] text-[#faf9f6]">
                 ADIL
               </p>
             </div>
@@ -508,7 +512,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           <footer className="mt-3.5 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5 text-[10px] leading-snug text-[#8d9490]">
             <div>
               <p className="text-[#c8cdca]">&copy; 2026 Pengadilan Agama Sanggau</p>
-              <p>Nisrina Hasna&apos; Husnia &amp; Tim Inovasi PA Sanggau</p>
+              <p>Risky Kasmaja &amp; Tim Inovasi PA Sanggau</p>
             </div>
             <button
               type="button"

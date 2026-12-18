@@ -108,11 +108,15 @@ export function DisplayBoard() {
               height={44}
               className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
             />
+            <span
+              className="h-7 w-px shrink-0 bg-gradient-to-b from-[#c9a252] via-[#c9a252]/45 to-transparent"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#c9a252]">
+              <p className="text-[9.5px] font-semibold uppercase leading-none tracking-[0.24em] text-[#c9a252]">
                 {board?.satker ?? 'Pengadilan Agama Sanggau'}
               </p>
-              <p className="font-brand mt-0.5 text-lg font-medium tracking-[-0.01em] text-[#faf9f6] sm:text-xl">
+              <p className="font-brand mt-1 text-lg font-semibold leading-none tracking-[0.02em] text-[#faf9f6] sm:text-xl">
                 ADIL &middot; Check-In Kehadiran
               </p>
             </div>
