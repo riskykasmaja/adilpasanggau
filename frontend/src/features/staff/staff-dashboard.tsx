@@ -381,85 +381,115 @@ export function StaffDashboard() {
   const countAnomaly = entries.filter((e) => e.gps_anomaly_flag).length;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-8">
-      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#faf9f6]">
-            Kendali Antrean Sidang
-          </h1>
-          <p className="mt-0.5 text-xs text-[#9aa39e]">
-            Petugas: <strong className="text-[#faf9f6]">{user.full_name}</strong> ({user.role})
-            {' · '}
-            QR Ruangan:{' '}
-            <span className="font-mono font-medium text-[#c9a252]">Rotasi 45 dtk</span>
-          </p>
-        </div>
+    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
+      <div className="flex min-h-[78vh] flex-col overflow-hidden rounded-[4px] border border-[#dce3df] bg-white lg:flex-row">
+        <aside className="no-print flex w-full shrink-0 flex-col justify-between border-b border-[#e5eae7] bg-[#f8faf9] p-4 lg:w-60 lg:border-r lg:border-b-0">
+          <div>
+            <div className="mb-4 border-b border-[#e5eae7] pb-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#676b69]">
+                PA Sanggau
+              </p>
+              <h1 className="font-brand mt-0.5 text-base font-semibold tracking-tight text-[#0e1a15]">
+                Kendali Sidang
+              </h1>
+              <p className="mt-0.5 text-[11px] text-[#676b69]">
+                QR Ruangan · <span className="font-mono text-[#0b4f35]">45 dtk</span>
+              </p>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href="/display"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#faf9f6] transition-colors hover:border-[#c9a252]/60 hover:bg-white/10"
-          >
-            <Monitor className="h-3.5 w-3.5 text-[#c9a252]" />
-            Layar QR
-          </a>
-          <button
-            type="button"
-            onClick={() => void loadBoard()}
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#faf9f6] transition-colors hover:border-[#c9a252]/60 hover:bg-white/10"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Segarkan
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#d4d8d6] transition-colors hover:border-[#b42318]/60 hover:bg-white/10 hover:text-white"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Keluar
-          </button>
-        </div>
-      </div>
-
-      <nav
-        role="tablist"
-        aria-label="Menu panel petugas"
-        className="no-print mb-5 flex flex-wrap gap-6 border-b border-white/10"
-      >
-        {[
-          { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
-          { id: 'map' as const, label: 'Peta OTW', icon: MapIcon },
-          { id: 'zi' as const, label: 'Eviden ZI', icon: Award },
-          {
-            id: 'settings' as const,
-            label: user.role === 'admin' ? 'Pengaturan & Update GitHub' : 'Pengaturan & Audit',
-            icon: Settings,
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 border-b-2 pb-2.5 text-xs transition-colors ${
-                active
-                  ? 'border-[#c9a252] font-semibold text-[#faf9f6]'
-                  : 'border-transparent font-medium text-[#9aa39e] hover:text-[#faf9f6]'
-              }`}
+            <nav
+              role="tablist"
+              aria-label="Menu panel petugas"
+              className="flex flex-row gap-1 overflow-x-auto lg:flex-col"
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#c9a252]' : ''}`} />
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
+              {[
+                { id: 'queue' as const, label: 'Antrean Live', icon: ListOrdered },
+                { id: 'map' as const, label: 'Peta OTW', icon: MapIcon },
+                { id: 'zi' as const, label: 'Eviden ZI', icon: Award },
+                {
+                  id: 'settings' as const,
+                  label: user.role === 'admin' ? 'Pengaturan & GitHub' : 'Pengaturan & Audit',
+                  icon: Settings,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(item.id)}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-[3px] px-3 py-2 text-left text-xs transition-colors ${
+                      active
+                        ? 'bg-[#0b4f35]/10 font-semibold text-[#0b4f35]'
+                        : 'font-medium text-[#454a48] hover:bg-[#eef2f0] hover:text-[#0e1a15]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="mt-4 hidden border-t border-[#e5eae7] pt-3 lg:block">
+            <p className="truncate text-xs font-medium text-[#0e1a15]">{user.full_name}</p>
+            <p className="text-[11px] uppercase tracking-wider text-[#676b69]">{user.role}</p>
+            <div className="mt-3 flex flex-col gap-1">
+              <a
+                href="/display"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-[3px] px-2 py-1.5 text-xs font-medium text-[#454a48] hover:bg-[#eef2f0] hover:text-[#0e1a15]"
+              >
+                <Monitor className="h-3.5 w-3.5" />
+                Buka Layar QR
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="inline-flex items-center gap-2 rounded-[3px] px-2 py-1.5 text-left text-xs font-medium text-[#676b69] hover:bg-[#fef3f2] hover:text-[#b42318]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Keluar
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <main className="min-w-0 flex-1 bg-white p-5 sm:p-6">
+          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5eae7] pb-4">
+            <h2 className="font-brand text-lg font-semibold tracking-tight text-[#0e1a15]">
+              {tab === 'queue'
+                ? 'Antrean Sidang Hari Ini'
+                : tab === 'map'
+                  ? 'Peta Pergerakan Pihak (OTW)'
+                  : tab === 'zi'
+                    ? 'Eviden Zona Integritas'
+                    : 'Pengaturan & Audit Sistem'}
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void loadBoard()}
+                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#dce3df] bg-white px-3 py-1.5 text-xs font-medium text-[#2c3531] transition-colors hover:bg-[#f8faf9]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Segarkan
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#dce3df] bg-white px-3 py-1.5 text-xs font-medium text-[#676b69] transition-colors hover:text-[#b42318] lg:hidden"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Keluar
+              </button>
+            </div>
+          </div>
 
       {errorMsg !== null && (
         <div
@@ -705,6 +735,8 @@ export function StaffDashboard() {
           />
         </Suspense>
       )}
+        </main>
+      </div>
     </div>
   );
 }
