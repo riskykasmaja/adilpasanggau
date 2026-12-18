@@ -188,12 +188,9 @@ export function StaffDashboard() {
       <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8">
         <div className="pa-card w-full border-t-2 border-t-[#c9a252] p-6">
           <div className="border-b border-[var(--pa-border)] pb-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#866224]">
-                Otorisasi Petugas
-              </p>
-              <span className="font-mono text-[10px] font-medium text-[#676b69]">BETA</span>
-            </div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#866224]">
+              Panel Petugas Sidang · PA Sanggau
+            </p>
             <h1 className="font-brand mt-1 text-xl font-semibold tracking-[-0.01em] text-[#0e1a15]">
               Masuk Panel Sidang
             </h1>
@@ -289,14 +286,9 @@ export function StaffDashboard() {
     <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-8">
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#faf9f6]">
-              Kendali Antrean Sidang
-            </h1>
-            <span className="border border-[#c9a252]/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#c9a252]">
-              BETA
-            </span>
-          </div>
+          <h1 className="font-brand text-xl font-semibold tracking-[-0.01em] text-[#faf9f6]">
+            Kendali Antrean Sidang
+          </h1>
           <p className="mt-0.5 text-xs text-[#9aa39e]">
             Petugas: <strong className="text-[#faf9f6]">{user.full_name}</strong> ({user.role})
             {' · '}
