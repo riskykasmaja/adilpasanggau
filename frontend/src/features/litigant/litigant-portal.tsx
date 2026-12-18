@@ -166,9 +166,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
         if (updated.entry !== null) {
           void loadRoomBoard(updated.entry.ruangan_id);
         }
-        if (updated.auto_checked_in) {
-          setInfoMsg('Kehadiran Anda otomatis terkonfirmasi di area PA Sanggau.');
-        } else if (updated.auto_checkin_blocked_reason) {
+        if (updated.auto_checkin_blocked_reason) {
           setErrorMsg(updated.auto_checkin_blocked_reason);
         }
       } catch {
@@ -258,10 +256,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
           if (updated.entry !== null) {
             void loadRoomBoard(updated.entry.ruangan_id);
           }
-          if (updated.auto_checked_in) {
-            setAutoTrack(false);
-            setInfoMsg('Auto Check-In berhasil saat tiba di Pengadilan Agama Sanggau.');
-          } else if (updated.auto_checkin_blocked_reason) {
+          if (updated.auto_checkin_blocked_reason) {
             setErrorMsg(updated.auto_checkin_blocked_reason);
           }
         } catch {
@@ -339,10 +334,7 @@ export function LitigantPortal({ onOpenLegal }: LitigantPortalProps) {
       if (res.entry !== null) {
         void loadRoomBoard(res.entry.ruangan_id);
       }
-      if (res.auto_checked_in) {
-        setAutoTrack(false);
-        setInfoMsg('Auto Check-In berhasil — posisi Anda langsung naik ke prioritas hadir.');
-      } else if (res.auto_checkin_blocked_reason) {
+      if (res.auto_checkin_blocked_reason) {
         setErrorMsg(res.auto_checkin_blocked_reason);
       } else {
         setInfoMsg('Lokasi perjalanan diperbarui.');
