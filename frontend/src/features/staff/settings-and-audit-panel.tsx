@@ -250,7 +250,7 @@ export function SettingsAndAuditPanel({
             <button
               type="submit"
               disabled={saving}
-              className="pa-btn-primary inline-flex w-full items-center justify-center gap-1.5 py-2.5 text-sm"
+              className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex w-full items-center justify-center gap-1.5 py-2.5 text-sm"
             >
               <Save className="h-4 w-4" />
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
@@ -273,7 +273,7 @@ export function SettingsAndAuditPanel({
 
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
+            <tr className="border-b border-[#eef2f0] bg-white text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#8a938f]">
               <th className="px-2.5 py-2">Waktu</th>
               <th className="px-2.5 py-2">Aktor</th>
               <th className="px-2.5 py-2">Aksi</th>

@@ -58,7 +58,7 @@ export function ConnectionHealthCard() {
           type="button"
           disabled={checking}
           onClick={() => void runCheck()}
-          className="pa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+          className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 text-[#c9a252] ${checking ? 'animate-spin' : ''}`} />
           {checking ? 'Menguji...' : 'Uji Semua Koneksi'}

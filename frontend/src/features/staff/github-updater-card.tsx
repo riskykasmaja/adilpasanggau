@@ -112,7 +112,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
           type="button"
           disabled={checking || applying}
           onClick={() => void handleCheck()}
-          className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
           {checking ? 'Memeriksa GitHub...' : 'Cek Update GitHub'}
@@ -197,7 +197,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                 type="button"
                 disabled={!readyForUpdate || applying}
                 onClick={() => setConfirmApply(true)}
-                className="pa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+                className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
               >
                 <CloudDownload className="h-3.5 w-3.5 text-[#c9a252]" />
                 Pasang Update Sekarang
@@ -215,7 +215,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => setConfirmApply(false)}
-                  className="pa-btn-secondary px-3 py-1.5 text-xs"
+                  className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-3 py-1.5 text-xs"
                 >
                   Batal
                 </button>
@@ -223,7 +223,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => void handleApply()}
-                  className="pa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
+                  className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
                 >
                   <CloudDownload className="h-3.5 w-3.5 text-[#c9a252]" />
                   {applying ? 'Memasang Update...' : 'Ya, Pasang Sekarang'}

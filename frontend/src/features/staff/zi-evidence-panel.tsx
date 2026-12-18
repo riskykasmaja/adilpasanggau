@@ -90,21 +90,21 @@ export function ZiEvidencePanel() {
               <button
                 type="button"
                 onClick={() => applyPreset(isoDateDaysAgo(0), isoDateDaysAgo(0))}
-                className="pa-btn-secondary px-2.5 py-2 text-xs"
+                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
               >
                 Hari Ini
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset(isoDateDaysAgo(6), isoDateDaysAgo(0))}
-                className="pa-btn-secondary px-2.5 py-2 text-xs"
+                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
               >
                 7 Hari
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset(firstDayOfMonthIso(), isoDateDaysAgo(0))}
-                className="pa-btn-secondary px-2.5 py-2 text-xs"
+                className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-2.5 py-2 text-xs"
               >
                 Bulan Ini
               </button>
@@ -115,14 +115,14 @@ export function ZiEvidencePanel() {
             <button
               type="button"
               onClick={() => void loadReport(startDate, endDate)}
-              className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+              className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Muat Ulang
             </button>
             <a
               href={csvUrl}
-              className="pa-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+              className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
               Unduh CSV Eviden ZI
@@ -130,7 +130,7 @@ export function ZiEvidencePanel() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="pa-btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+              className="rounded-full bg-[#0b4f35] font-medium text-white transition-colors hover:bg-[#083b28] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-2 text-xs"
             >
               <Printer className="h-3.5 w-3.5" />
               Cetak Laporan ZI
@@ -171,7 +171,7 @@ export function ZiEvidencePanel() {
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <div className="rounded-[3px] border border-[var(--pa-border)] bg-[var(--pa-highlight)] p-3">
+              <div className="rounded-[10px] bg-[#f8faf9] p-3">
                 <p className="text-[11px] font-semibold text-[var(--pa-ink-muted)]">
                   Total Pendaftar Antrean
                 </p>
@@ -329,7 +329,7 @@ export function ZiEvidencePanel() {
             ) : (
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
+                  <tr className="border-b border-[#eef2f0] bg-white text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#8a938f]">
                     <th className="px-3 py-2">Tanggal</th>
                     <th className="px-3 py-2 text-right">Pendaftar</th>
                     <th className="px-3 py-2 text-right">Hadir Sah</th>
