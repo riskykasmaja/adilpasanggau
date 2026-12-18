@@ -27,11 +27,11 @@ const OUTRO_FRAMES = 90;
 
 export const TOTAL_DURATION_FRAMES =
   INTRO_FRAMES +
-  FLOW_FRAMES * 4 +
+  FLOW_FRAMES * 7 +
   UI_PORTAL_FRAMES +
   UI_DISPLAY_FRAMES +
   OUTRO_FRAMES -
-  7 * TRANSITION_FRAMES;
+  10 * TRANSITION_FRAMES;
 
 export interface AdilPromoProps {
   orientation: 'landscape' | 'portrait';
@@ -464,6 +464,20 @@ export function AdilPromo({ orientation, hasAudio }: AdilPromoProps) {
 
         <TransitionSeries.Sequence durationInFrames={FLOW_FRAMES}>
           <FlowScene
+            videoFile="05_ruang_tunggu.mp4"
+            headline={['Ruang Tunggu', 'Nyaman & Tertib.']}
+            subtitle="Tidak perlu berdesakan sambil menunggu giliran."
+            durationInFrames={FLOW_FRAMES}
+            isPortrait={isPortrait}
+          />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={FLOW_FRAMES}>
+          <FlowScene
             videoFile="03_qr.mp4"
             headline={['Check-In QR', 'Dinamis 45 Detik.']}
             subtitle="Prioritas otomatis bagi pihak yang telah sah tiba."
@@ -478,6 +492,34 @@ export function AdilPromo({ orientation, hasAudio }: AdilPromoProps) {
 
         <TransitionSeries.Sequence durationInFrames={UI_DISPLAY_FRAMES}>
           <UiShowcaseScene mode="display" isPortrait={isPortrait} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={FLOW_FRAMES}>
+          <FlowScene
+            videoFile="06_ptsp.mp4"
+            headline={['Pelayanan Ramah', '& Terukur.']}
+            subtitle="Petugas memantau kedatangan dan verifikasi secara transparan."
+            durationInFrames={FLOW_FRAMES}
+            isPortrait={isPortrait}
+          />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITION_FRAMES })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={FLOW_FRAMES}>
+          <FlowScene
+            videoFile="07_ruang_sidang.mp4"
+            headline={['Persidangan', 'Tepat Waktu.']}
+            subtitle="Alur panggilan terstruktur menjaga wibawa ruang sidang."
+            durationInFrames={FLOW_FRAMES}
+            isPortrait={isPortrait}
+          />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
           presentation={fade()}
