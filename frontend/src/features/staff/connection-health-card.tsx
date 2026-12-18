@@ -47,7 +47,7 @@ export function ConnectionHealthCard() {
               Cek Koneksi &amp; Kesehatan Infrastruktur (Admin Only)
             </h2>
           </div>
-          <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+          <p className="mt-0.5 text-xs text-[#8f9b95]">
             Uji langsung koneksi DB aplikasi, SIPP Read-Only, API GitHub, SSL HTTPS, dan izin{' '}
             <code>.env</code>.
             {data !== null ? ` · Terakhir diuji ${data.checked_at}` : ''}
@@ -94,7 +94,7 @@ export function ConnectionHealthCard() {
                     {item.ok ? 'TERHUBUNG' : 'BERMASALAH'}
                   </span>
                 </div>
-                <p className="mt-1 break-words text-[11.5px] leading-relaxed text-[var(--pa-ink-muted)]">
+                <p className="mt-1 break-words text-[11.5px] leading-relaxed text-[#8f9b95]">
                   {item.detail}
                 </p>
               </div>

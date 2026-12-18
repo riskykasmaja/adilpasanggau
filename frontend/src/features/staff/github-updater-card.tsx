@@ -102,7 +102,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
               Pembaruan Sistem dari GitHub (Admin Only)
             </h2>
           </div>
-          <p className="mt-0.5 text-xs text-[var(--pa-ink-muted)]">
+          <p className="mt-0.5 text-xs text-[#8f9b95]">
             Pembaruan aman tanpa SSH/git CLI (cURL + ZipArchive PHP). Berkas <code>.env</code> dan
             folder <code>storage/</code> tidak pernah ditimpa.
           </p>
@@ -112,7 +112,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
           type="button"
           disabled={checking || applying}
           onClick={() => void handleCheck()}
-          className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+          className="rounded-full border border-white/10 bg-white/[0.05] font-medium text-[#c4ccc8] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
           {checking ? 'Memeriksa GitHub...' : 'Cek Update GitHub'}
@@ -138,14 +138,14 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
               v{diag.app_version}
               {diag.installed_short_sha !== '' ? ` · ${diag.installed_short_sha}` : ' · awal'}
             </p>
-            <p className="text-[11px] text-[var(--pa-ink-muted)]">
+            <p className="text-[11px] text-[#8f9b95]">
               Sumber:{' '}
               <code className="font-mono text-[#0e1a15]">
                 {diag.repo}@{diag.branch}
               </code>
             </p>
             {diag.installed_at !== '' && (
-              <p className="text-[11px] text-[var(--pa-ink-muted)]">
+              <p className="text-[11px] text-[#8f9b95]">
                 Terakhir diperbarui: {diag.installed_at}
               </p>
             )}
@@ -179,15 +179,15 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
       )}
 
       {remote !== null && (
-        <div className="mt-4 border border-[var(--pa-border)] bg-white p-3.5 text-xs">
+        <div className="mt-4 border border-white/[0.08] bg-white/[0.03] p-3.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-semibold text-[#0e1a15]">
                 Commit Terbaru GitHub:{' '}
                 <code className="font-mono text-[#866224]">{remote.short_sha}</code>
               </p>
-              <p className="mt-0.5 text-[var(--pa-ink)]">{remote.message}</p>
-              <p className="mt-0.5 text-[11px] text-[var(--pa-ink-muted)]">
+              <p className="mt-0.5 text-white">{remote.message}</p>
+              <p className="mt-0.5 text-[11px] text-[#8f9b95]">
                 {remote.author} · {remote.date}
               </p>
             </div>
@@ -215,7 +215,7 @@ export function GithubUpdaterCard({ csrfToken, onUpdated }: GithubUpdaterCardPro
                   type="button"
                   disabled={applying}
                   onClick={() => setConfirmApply(false)}
-                  className="rounded-full border border-[#dce3df] bg-white font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-3 py-1.5 text-xs"
+                  className="rounded-full border border-white/10 bg-white/[0.05] font-medium text-[#c4ccc8] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50 px-3 py-1.5 text-xs"
                 >
                   Batal
                 </button>

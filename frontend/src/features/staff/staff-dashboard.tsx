@@ -592,24 +592,22 @@ export function StaffDashboard() {
                   {filteredEntries.map((item: StaffEntry) => {
                     const busy = actionBusyId === item.id;
                     return (
-                      <tr key={item.id} className="align-top">
-                        <td className="tabular-nums px-3 py-3 text-base font-extrabold text-[var(--pa-emerald-deep)]">
+                      <tr key={item.id} className="align-top hover:bg-white/[0.02]">
+                        <td className="tabular-nums px-4 py-3.5 text-base font-bold text-[#34d399]">
                           {item.queue_number !== null ? `#${item.queue_number}` : '—'}
                         </td>
-                        <td className="px-3 py-3">
-                          <p className="font-bold text-[var(--pa-ink)]">{item.nomor_perkara}</p>
-                          <p className="text-[11px] text-[var(--pa-ink-muted)]">
-                            {item.ruangan_nama} • {item.jenis_perkara}
+                        <td className="px-4 py-3.5">
+                          <p className="font-semibold text-white">{item.nomor_perkara}</p>
+                          <p className="text-[11px] text-[#8f9b95]">
+                            {item.ruangan_nama} &middot; {item.jenis_perkara}
                           </p>
-                          <p className="text-[11px] text-[var(--pa-ink-muted)]">{item.agenda}</p>
+                          <p className="text-[11px] text-[#6d7a73]">{item.agenda}</p>
                         </td>
-                        <td className="px-3 py-3">
-                          <p className="font-semibold text-[var(--pa-ink)]">
-                            {item.pihak_nama_label}
-                          </p>
-                          <p className="text-[11px] text-[var(--pa-ink-muted)]">
+                        <td className="px-4 py-3.5">
+                          <p className="font-medium text-white">{item.pihak_nama_label}</p>
+                          <p className="text-[11px] text-[#8f9b95]">
                             {item.pihak_role === 'pihak1' ? 'Penggugat/Pemohon' : 'Tergugat/Termohon'}{' '}
-                            • {item.nik_masked} • Skor{' '}
+                            &middot; {item.nik_masked} &middot; Skor{' '}
                             {(item.match_score <= 1
                               ? item.match_score * 100
                               : item.match_score
@@ -621,14 +619,14 @@ export function StaffDashboard() {
                           <span
                             className={`text-xs ${
                               item.status === 'IN_SESSION' || item.status === 'ARRIVED_VERIFIED'
-                                ? 'font-semibold text-[#0e1a15]'
-                                : 'font-medium text-[#676b69]'
+                                ? 'font-semibold text-[#34d399]'
+                                : 'font-medium text-[#9aa6a0]'
                             }`}
                           >
                             {STATUS_LABELS[item.status] ?? item.status}
                           </span>
-                          <p className="mt-1 tabular-nums text-[11px] text-[var(--pa-ink-muted)]">
-                            Jarak: <strong>{formatDistanceId(item.last_distance_m)}</strong>
+                          <p className="mt-1 tabular-nums text-[11px] text-[#8f9b95]">
+                            Jarak: <strong className="text-white">{formatDistanceId(item.last_distance_m)}</strong>
                             {item.verification_method
                               ? ` • ${METHOD_LABELS[item.verification_method] ?? item.verification_method}`
                               : ''}
@@ -664,7 +662,7 @@ export function StaffDashboard() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => void handleTransition(item.id, 'SKIP')}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-[#dce3df] bg-white px-3 py-1.5 text-[11px] font-medium text-[#454a48] transition-colors hover:bg-[#f2f4f3] disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-[#f4f6f5] transition-colors hover:bg-white/10 disabled:opacity-50"
                               >
                                 <SkipForward className="h-3 w-3" />
                                 Geser / Tunda
