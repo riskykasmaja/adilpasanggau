@@ -452,12 +452,17 @@ export function StaffDashboard() {
             ))}
           </div>
 
-          <div className="pa-card overflow-x-auto">
-            {filteredEntries.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[var(--pa-ink-muted)]">
+          {filteredEntries.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="font-brand text-sm font-medium text-[#0e1a15]">
+                Antrean Sidang Kosong
+              </p>
+              <p className="mt-1 text-xs text-[#676b69]">
                 Belum ada pihak yang terdaftar antrean online hari ini.
-              </div>
-            ) : (
+              </p>
+            </div>
+          ) : (
+            <div className="pa-card overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--pa-border)] bg-[var(--pa-highlight)] text-[var(--pa-emerald-deep)]">
@@ -567,8 +572,8 @@ export function StaffDashboard() {
                   })}
                 </tbody>
               </table>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
 
