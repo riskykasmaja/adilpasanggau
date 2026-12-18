@@ -1,0 +1,15 @@
+# Kecualikan berkas internal pengembangan & dokumen non-runtime dari arsip ZIP GitHub
+# (Tidak memengaruhi working repo Git; langsung membersihkan main.zip, Release ZIP, & GitHub Updater.)
+
+.gitattributes export-ignore
+.gitignore export-ignore
+.agents export-ignore
+GEMINI.md export-ignore
+CODING_STANDARDS.md export-ignore
+frontend export-ignore
+tests export-ignore
+docs/promosi export-ignore
+docs/sinova export-ignore
+scripts/periksa_sintaks.php export-ignore
+scripts/sync_frontend.sh export-ignore
+scripts/launch_adil_app.sh export-ignore
