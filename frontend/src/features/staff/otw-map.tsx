@@ -24,6 +24,7 @@ export function OtwMap({
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<number, L.CircleMarker>>(new Map());
+  const hasFittedRef = useRef(false);
 
   useEffect(() => {
     if (containerRef.current === null || mapRef.current !== null) {
@@ -140,10 +141,13 @@ export function OtwMap({
       bounds.extend([pt.lat, pt.lng]);
     }
 
-    if (points.length > 0) {
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
-    } else {
-      map.setView([courtLat, courtLng], 15);
+    if (!hasFittedRef.current) {
+      if (points.length > 0) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+      } else {
+        map.setView([courtLat, courtLng], 15);
+      }
+      hasFittedRef.current = true;
     }
   }, [courtLat, courtLng, radiusMeters, points]);
 
